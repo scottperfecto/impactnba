@@ -201,8 +201,8 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   </div>
 
   <div id="v-scatter" hidden>
-    <p class="cs">Up and right: good lineups, and better than the replacement. Down and right: good lineups, but the replacement does about as well. Dot area = minutes. Tap a dot to open his card.</p>
-    <div class="legend" style="margin:0 2px 10px">Color by <div class="seg" id="cby"><button data-c="sign" aria-pressed="true">IMPACT +/−</button><button data-c="pos" aria-pressed="false">Position</button></div></div>
+    <p class="cs">Up and right is always better: on defense both axes are flipped so lower ratings read as better. Lower right: good lineups, but the replacement does about as well. Dot area = minutes. Tap a dot to open his card.</p>
+    <div class="legend" style="margin:0 2px 10px;flex-wrap:wrap;gap:8px 10px">View <div class="seg" id="smode"><button data-m="net" aria-pressed="true">Net</button><button data-m="off" aria-pressed="false">Offense</button><button data-m="def" aria-pressed="false">Defense</button></div> Color by <div class="seg" id="cby"><button data-c="sign" aria-pressed="true">IMPACT +/−</button><button data-c="pos" aria-pressed="false">Position</button></div></div>
     <div class="fig" id="fig"><svg id="sv" role="img" aria-label="NET-IMPACT versus On Net scatter plot"></svg><div class="tip2" id="tt"></div></div>
   </div>
 </div></section>
@@ -250,6 +250,10 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const o = opts(), teams = rangeOn() ? rangeTeams() : st.data.teams;
     $("lev").disabled = rangeOn();
     st.rows = teams.flatMap(t => IMPACT.computeTeam(t, o));
+    // league-average ratings for the scatter's center lines (same luck settings)
+    let P = 0, OP = 0, OPP = 0, DP = 0;
+    for (const t of teams) for (const l of t[o.lev] || t.all) { P += l[3] + 3 * o.offLuck * (l[6] * o.lg3 - l[5]); OPP += l[4] + 3 * o.defLuck * (l[8] * o.lg3 - l[7]); OP += l[1]; DP += l[2]; }
+    st.lgO = OP ? 100 * P / OP : 0; st.lgD = DP ? 100 * OPP / DP : 0;
     render();
   }
   function filtered() {
@@ -323,30 +327,41 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   function renderScatter(r) {
     st.scat = r; drawScatter();
   }
+  const SMODE = {
+    net: { xk: "on_net", yk: "net100", xs: 1, ys: 1, xc: () => 0, xl: "On Net (per 100)", yl: "NET-IMPACT (per 100)", sx: true, title: "NET-IMPACT vs On Net" },
+    off: { xk: "on_o", yk: "o100", xs: 1, ys: 1, xc: () => st.lgO, xl: "On ORtg (center line = league average)", yl: "O-IMPACT (per 100)", sx: false, title: "O-IMPACT vs On ORtg" },
+    def: { xk: "on_d", yk: "d100", xs: -1, ys: -1, xc: () => st.lgD, xl: "On DRtg, reversed: lower (better) to the right", yl: "D-IMPACT, reversed: lower (better) up", sx: false, title: "D-IMPACT vs On DRtg" }
+  };
+  st.smode = "net";
   function drawScatter() {
     const s = $("sv"), r = st.scat || [], W = s.clientWidth, H = s.clientHeight;
     if (!W || !H) return;
-    const m = { l: 46, r: 14, t: 14, b: 40 };
+    const M = SMODE[st.smode], xc = M.xc() || 0, m = { l: 46, r: 14, t: 14, b: 40 };
     if (!r.length) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" font-size="14">No players match these filters.</text>`; return; }
-    const xs = r.map(x => x.on_net ?? 0), ys = r.map(x => x.net100);
+    // transformed space: center at 0, and "better" is always up and to the right
+    const tx = x => M.xs * ((x[M.xk] ?? xc) - xc), ty = x => M.ys * (x[M.yk] ?? 0);
+    const xs = r.map(tx), ys = r.map(ty);
     const pad = v => Math.max(5, Math.ceil(v / 5) * 5);
-    const x0 = -pad(-Math.min(...xs, 0)), x1 = pad(Math.max(...xs, 0)), y0 = -pad(-Math.min(...ys, 0)), y1 = pad(Math.max(...ys, 0));
+    const x0 = -pad(-Math.min(...xs, 0)), x1 = pad(Math.max(...xs, 0)), y0 = -pad(-Math.min(...ys, 0)), y1 = pad(Math.max(...ys, 0) * 1.08 + 2);
     const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
     const maxMin = Math.max(...r.map(x => x.min), 1), narrow = W < 520;
-    const tick = (a, b) => { const step = (b - a) > 40 ? 10 : 5, out = []; for (let v = Math.ceil(a / step) * step; v <= b; v += step) out.push(v); return out; };
-    const q = (xa, xb, ya, yb, c, o) => `<rect x="${X(xa)}" y="${Y(yb)}" width="${X(xb) - X(xa)}" height="${Y(ya) - Y(yb)}" fill="var(--${c})" fill-opacity="${o}"/>`;
-    const ql = (x, y, a, t, c) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="11" font-weight="600" fill="var(--${c})">${t}</text>`;
+    // ticks at round values of the original scale
+    const ticks = (a, b, c, sg) => { const o1 = c + a / sg, o2 = c + b / sg, lo = Math.min(o1, o2), hi = Math.max(o1, o2), step = (hi - lo) > 40 ? 10 : 5, out = [];
+      for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push([sg * (v - c), v]); return out; };
+    const q = (xa, xb, ya, yb, cl, o) => `<rect x="${X(xa)}" y="${Y(yb)}" width="${X(xb) - X(xa)}" height="${Y(ya) - Y(yb)}" fill="var(--${cl})" fill-opacity="${o}"/>`;
+    const ql = (x, y, a, t, cl) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="11" font-weight="600" fill="var(--${cl})">${t}</text>`;
     let g = q(0, x1, 0, y1, "pos", .13) + q(x0, 0, 0, y1, "pos", .05) + q(0, x1, y0, 0, "neg", .05) + q(x0, 0, y0, 0, "neg", .13)
       + ql(X(x1) - 8, Y(y1) + 16, "end", narrow ? "Good" : "Good lineups · better than replacement", "pos")
       + ql(X(x0) + 8, Y(y0) - 8, "start", narrow ? "Bad" : "Poor lineups · worse than replacement", "neg");
-    for (const v of tick(x0, x1)) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)" ${v === 0 ? 'stroke-width="2"' : ""}/>${narrow && v % 10 ? "" : `<text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle" font-size="11" fill="var(--mut)">${v > 0 ? "+" : ""}${v}</text>`}`;
-    for (const v of tick(y0, y1)) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v === 0 ? 'stroke-width="2"' : ""}/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${v > 0 ? "+" : ""}${v}</text>`;
-    g += `<text x="${(W + m.l) / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mut)">On Net (per 100)</text><text transform="translate(12 ${(H - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mut)">NET-IMPACT (per 100)</text>`;
+    for (const [t, v] of ticks(x0, x1, xc, M.xs)) g += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)"/>${narrow && Math.round(v) % 10 ? "" : `<text x="${X(t)}" y="${H - m.b + 16}" text-anchor="middle" font-size="11" fill="var(--mut)">${M.sx && v > 0 ? "+" : ""}${Math.round(v)}</text>`}`;
+    for (const [t, v] of ticks(y0, y1, 0, M.ys)) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(t) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${v > 0 ? "+" : ""}${Math.round(v)}</text>`;
+    g += `<line x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--mut)" stroke-width="1.5"/><line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)" stroke-width="1.5"/>`;
+    if (!M.sx) g += `<text x="${X(0) + 4}" y="${H - m.b - 6}" font-size="11" fill="var(--mut)">Lg avg ${xc.toFixed(1)}</text>`;
+    g += `<text x="${(W + m.l) / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mut)">${M.xl}</text><text transform="translate(12 ${(H - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mut)">${M.yl}</text>`;
     const RMAX = narrow ? 12 : 16, rad = mn => Math.max(2.5, RMAX * Math.sqrt(mn / maxMin));
-    const POSC = { G: "#1d7fd1", F: "#e8a317", C: "#8a4fd6" }, colr = x => st.cby === "pos" ? (POSC[x.pos] || "#888888") : x.net100 >= 0 ? "var(--pos)" : "var(--neg)";
-    pts = r.map(x => ({ x, cx: X(x.on_net ?? 0), cy: Y(x.net100), rr: rad(x.min) })).sort((a, b) => b.rr - a.rr);
+    const POSC = { G: "#1d7fd1", F: "#e8a317", C: "#8a4fd6" }, colr = x => st.cby === "pos" ? (POSC[x.pos] || "#888888") : ty(x) >= 0 ? "var(--pos)" : "var(--neg)";
+    pts = r.map(x => ({ x, cx: X(tx(x)), cy: Y(ty(x)), rr: rad(x.min), v: ty(x) })).sort((a, b) => b.rr - a.rr);
     g += pts.map((p, i) => `<circle data-i="${i}" cx="${p.cx}" cy="${p.cy}" r="${p.rr}" fill="${colr(p.x)}" fill-opacity=".5" stroke="var(--card)" stroke-width="1" style="cursor:pointer"/>`).join("");
-    // legend: three reference sizes, plus position colors when used
     const nice = v => v >= 1000 ? Math.round(v / 500) * 500 : Math.max(50, Math.round(v / 100) * 100);
     const refs = [...new Set([nice(maxMin / 4), nice(maxMin / 2), nice(maxMin)])].filter(v => v <= maxMin * 1.15);
     const lx = m.l + 12, ly = m.t + 10, lw = refs.reduce((a, v) => a + rad(v) * 2 + 34, 0) + 16, lh = RMAX * 2 + 30 + (st.cby === "pos" ? 20 : 0);
@@ -355,11 +370,16 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     let ox = lx;
     for (const v of refs) { const rr = rad(v), cy = ly + 16 + RMAX; g += `<circle cx="${ox + rr}" cy="${cy}" r="${rr}" fill="none" stroke="var(--mut)"/><text x="${ox + rr * 2 + 4}" y="${cy + 4}" font-size="11" fill="var(--mut)">${v}</text>`; ox += rr * 2 + 34; }
     if (st.cby === "pos") { let px = lx; for (const [k, c] of Object.entries(POSC)) { const cy = ly + RMAX * 2 + 30; g += `<circle cx="${px + 5}" cy="${cy}" r="5" fill="${c}"/><text x="${px + 14}" y="${cy + 4}" font-size="11" fill="var(--mut)">${k}</text>`; px += 40; } }
-    const lab = [...pts].sort((a, b) => Math.abs(b.x.net100) * b.x.min - Math.abs(a.x.net100) * a.x.min).slice(0, narrow ? 5 : 10);
-    g += lab.map(p => { const nm = p.x.player.split(" ").slice(-1)[0], left = p.cx + p.rr + 8 + nm.length * 6.5 > W - m.r;
-      return `<text x="${left ? p.cx - p.rr - 3 : p.cx + p.rr + 3}" y="${p.cy + 4}" text-anchor="${left ? "end" : "start"}" font-size="11" fill="var(--ink)" style="pointer-events:none">${esc(nm)}</text>`; }).join("");
+    const lab = [...pts].sort((a, b) => Math.abs(b.v) * b.x.min - Math.abs(a.v) * a.x.min).slice(0, narrow ? 5 : 10);
+    const boxes = [[X(x1) - 230, Y(y1), X(x1), Y(y1) + 22]];
+    g += lab.map(p => { const nm = p.x.player.split(" ").slice(-1)[0], w = nm.length * 6.5, left = p.cx + p.rr + 8 + w > W - m.r;
+      const bx = left ? [p.cx - p.rr - 3 - w, p.cy - 8, p.cx - p.rr - 3, p.cy + 6] : [p.cx + p.rr + 3, p.cy - 8, p.cx + p.rr + 3 + w, p.cy + 6];
+      if (boxes.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1])) return "";
+      boxes.push(bx);
+      return `<text x="${left ? p.cx - p.rr - 3 : p.cx + p.rr + 3}" y="${p.cy + 4}" text-anchor="${left ? "end" : "start"}" font-size="11" fill="var(--ink)" stroke="var(--card)" stroke-width="3" paint-order="stroke" style="pointer-events:none">${esc(nm)}</text>`; }).join("");
     s.innerHTML = g;
   }
+  $("smode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.smode = b.dataset.m; $("smode").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawScatter(); });
   st.cby = "sign";
   $("cby").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.cby = b.dataset.c; $("cby").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawScatter(); });
   const ro = new ResizeObserver(() => { if (st.tab === "scatter") drawScatter(); }); ro.observe($("sv"));
@@ -367,7 +387,10 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const c = e.target.closest("circle"), tt = $("tt");
     if (!c) { tt.style.display = "none"; return; }
     const p = pts[+c.dataset.i], b = $("fig").getBoundingClientRect();
-    tt.textContent = `${p.x.player} (${p.x.team}) · IMPACT ${fmt(p.x.net100)} · On Net ${fmt(p.x.on_net)} · ${p.x.min} min`;
+    const M = SMODE[st.smode];
+    tt.textContent = st.smode === "net" ? `${p.x.player} (${p.x.team}) · IMPACT ${fmt(p.x.net100)} · On Net ${fmt(p.x.on_net)} · ${p.x.min} min`
+      : st.smode === "off" ? `${p.x.player} (${p.x.team}) · O-IMPACT ${fmt(p.x.o100)} · On ORtg ${fmt(p.x.on_o, 1, false)} · ${p.x.min} min`
+      : `${p.x.player} (${p.x.team}) · D-IMPACT ${fmt(p.x.d100)} · On DRtg ${fmt(p.x.on_d, 1, false)} · ${p.x.min} min`;
     tt.style.display = "block"; tt.style.left = Math.min(e.clientX - b.left + 10, b.width - tt.offsetWidth - 4) + "px"; tt.style.top = (e.clientY - b.top - 34) + "px";
   });
   $("sv").addEventListener("click", e => {
@@ -496,7 +519,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       const xml = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" font-family="Inter, sans-serif">${m}</svg>`;
       const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml); await img.decode();
       const W = w + 48, H = h + 126; c.width = W * S; c.height = H * S; ctx.scale(S, S);
-      frame(ctx, W, H, { ...o, title: "IMPACT vs On Net (per 100)" }); ctx.drawImage(img, 24, 70, w, h); watermark(ctx, W, H);
+      frame(ctx, W, H, { ...o, title: SMODE[st.smode].title + " (per 100)" }); ctx.drawImage(img, 24, 70, w, h); watermark(ctx, W, H);
     } else {
       const MAX = o.max || 60, rows = o.rows.slice(0, MAX), all = [...rows, ...(o.foot ? [o.foot] : [])];
       ctx.font = "13px Inter, sans-serif";
