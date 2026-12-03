@@ -97,6 +97,7 @@ tr.pr{cursor:pointer}
 .notes p{margin:0}
 .tip{font-size:12px;color:var(--mut);margin:6px 2px 0}
 [hidden]{display:none!important}
+.tc{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--line)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;font-size:14px}
 .top a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}.top a:hover{text-decoration:underline}
 .top nav{display:flex;gap:18px}.top .brand{font:700 20px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:6px;letter-spacing:.5px}.dl-ta{color:var(--neg)}
@@ -202,7 +203,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
 
   <div id="v-scatter" hidden>
     <p class="cs">Up and right is always better: on defense both axes are flipped so lower ratings read as better. Lower right: good lineups, but the replacement does about as well. Dot area = minutes. Tap a dot to open his card.</p>
-    <div class="legend" style="margin:0 2px 10px;flex-wrap:wrap;gap:8px 10px">View <div class="seg" id="smode"><button data-m="net" aria-pressed="true">Net</button><button data-m="off" aria-pressed="false">Offense</button><button data-m="def" aria-pressed="false">Defense</button></div> Color by <div class="seg" id="cby"><button data-c="sign" aria-pressed="true">IMPACT +/−</button><button data-c="pos" aria-pressed="false">Position</button></div></div>
+    <div class="legend" style="margin:0 2px 10px;flex-wrap:wrap;gap:8px 10px">View <div class="seg" id="smode"><button data-m="net" aria-pressed="true">Net</button><button data-m="off" aria-pressed="false">Offense</button><button data-m="def" aria-pressed="false">Defense</button></div> Color by <div class="seg" id="cby"><button data-c="sign" aria-pressed="true">IMPACT +/−</button><button data-c="pos" aria-pressed="false">Position</button><button data-c="team" aria-pressed="false">Team</button></div></div>
     <div class="fig" id="fig"><svg id="sv" role="img" aria-label="NET-IMPACT versus On Net scatter plot"></svg><div class="tip2" id="tt"></div></div>
   </div>
 </div></section>
@@ -223,6 +224,10 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   const fmt = (v, d = 1, sign = true) => v == null || !isFinite(v) ? "–" : (sign && v > 0 ? "+" : "") + v.toFixed(d);
   const fmtp = (v, d = 1) => v == null || !isFinite(v) ? "–" : v < 0 ? `(${Math.abs(v).toFixed(d)})` : v.toFixed(d);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // team colors (primary, secondary): colors only, no logos
+  const TEAMC = { ATL: ["#E03A3E", "#C1D32F"], BOS: ["#007A33", "#BA9653"], BKN: ["#000000", "#FFFFFF"], CHA: ["#1D1160", "#00788C"], CHI: ["#CE1141", "#000000"], CLE: ["#860038", "#FDBB30"], DAL: ["#00538C", "#B8C4CA"], DEN: ["#0E2240", "#FEC524"], DET: ["#C8102E", "#1D42BA"], GSW: ["#1D428A", "#FFC72C"], HOU: ["#CE1141", "#000000"], IND: ["#002D62", "#FDBB30"], LAC: ["#C8102E", "#1D428A"], LAL: ["#552583", "#FDB927"], MEM: ["#5D76A9", "#12173F"], MIA: ["#98002E", "#F9A01B"], MIL: ["#00471B", "#EEE1C6"], MIN: ["#0C2340", "#78BE20"], NOP: ["#0C2340", "#C8102E"], NYK: ["#006BB6", "#F58426"], OKC: ["#007AC1", "#EF3B24"], ORL: ["#0077C0", "#000000"], PHI: ["#006BB6", "#ED174C"], PHX: ["#1D1160", "#E56020"], POR: ["#E03A3E", "#000000"], SAC: ["#5A2D81", "#63727A"], SAS: ["#000000", "#C4CED4"], TOR: ["#CE1141", "#000000"], UTA: ["#3E2680", "#000000"], WAS: ["#002B5C", "#E31837"] };
+  const chip = t => { const c = TEAMC[t]; return c ? `<i class="tc" style="--a:${c[0]};--b:${c[1]}" aria-hidden="true"></i>` : ""; };
+  const tm = t => `${chip(t)}${esc(t)}`;
   const cls = (v, good) => v == null ? "" : (good ? v > 0 : v < 0) ? "p" : "n";
   const key = k => ({ o: { "100": "o100", pg: "o_pg", tot: "o_tot" }, d: { "100": "d100", pg: "d_pg", tot: "d_tot" }, net: { "100": "net100", pg: "net_pg", tot: "net_tot" } }[k]?.[st.view] || k);
   const bar = (n, mx) => { const w = Math.min(50, Math.abs(n) / mx * 50); return `<i aria-hidden="true"><b style="${n >= 0 ? `left:50%;width:${w}%;background:var(--pos)` : `right:50%;width:${w}%;background:var(--neg)`}"></b></i>`; };
@@ -279,7 +284,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     document.querySelectorAll("#t th").forEach(th => th.dataset.k === st.sort ? th.setAttribute("aria-sort", st.dir < 0 ? "descending" : "ascending") : th.removeAttribute("aria-sort"));
     $("tb").innerHTML = r.length ? r.map((x, ri) => {
       const n = x[nk], uid = x.id + "|" + x.team, open = st.open === uid;
-      return `<tr class="row${open ? " open" : ""}" data-u="${esc(uid)}" tabindex="0" aria-expanded="${open}"><td class="l name"><span class="rk">${ri + 1}</span>${esc(x.player)}</td><td class="l">${esc(x.team)}</td><td class="l opt">${esc(x.pos)}</td><td class="opt">${x.gp}</td><td>${x.min}</td>
+      return `<tr class="row${open ? " open" : ""}" data-u="${esc(uid)}" tabindex="0" aria-expanded="${open}"><td class="l name"><span class="rk">${ri + 1}</span>${esc(x.player)}</td><td class="l">${tm(x.team)}</td><td class="l opt">${esc(x.pos)}</td><td class="opt">${x.gp}</td><td>${x.min}</td>
       <td class="grp opt ${cls(x[key("o")], 1)}">${fmt(x[key("o")], dig)}</td><td class="opt ${cls(x[key("d")], 0)}">${fmt(x[key("d")], dig)}</td>
       <td class="grp-m"><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n, dig)}</b></span>${bar(n, mx)}</span></td>
       <td class="grp opt">${fmt(x.on_o, 1, false)}</td><td class="opt">${fmt(x.on_d, 1, false)}</td><td class="${cls(x.on_net, 1)}">${fmt(x.on_net)}</td><td class="opt ${cls(x.onoff_net, 1)}">${fmt(x.onoff_net)}</td></tr>${open ? card(x) : ""}`;
@@ -359,9 +364,9 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     if (!M.sx) g += `<text x="${X(0) + 4}" y="${H - m.b - 6}" font-size="11" fill="var(--mut)">Lg avg ${xc.toFixed(1)}</text>`;
     g += `<text x="${(W + m.l) / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mut)">${M.xl}</text><text transform="translate(12 ${(H - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mut)">${M.yl}</text>`;
     const RMAX = narrow ? 12 : 16, rad = mn => Math.max(2.5, RMAX * Math.sqrt(mn / maxMin));
-    const POSC = { G: "#1d7fd1", F: "#e8a317", C: "#8a4fd6" }, colr = x => st.cby === "pos" ? (POSC[x.pos] || "#888888") : ty(x) >= 0 ? "var(--pos)" : "var(--neg)";
+    const POSC = { G: "#1d7fd1", F: "#e8a317", C: "#8a4fd6" }, colr = x => st.cby === "team" ? (TEAMC[x.team] || ["#888888"])[0] : st.cby === "pos" ? (POSC[x.pos] || "#888888") : ty(x) >= 0 ? "var(--pos)" : "var(--neg)";
     pts = r.map(x => ({ x, cx: X(tx(x)), cy: Y(ty(x)), rr: rad(x.min), v: ty(x) })).sort((a, b) => b.rr - a.rr);
-    g += pts.map((p, i) => `<circle data-i="${i}" cx="${p.cx}" cy="${p.cy}" r="${p.rr}" fill="${colr(p.x)}" fill-opacity=".5" stroke="var(--card)" stroke-width="1" style="cursor:pointer"/>`).join("");
+    g += pts.map((p, i) => `<circle data-i="${i}" cx="${p.cx}" cy="${p.cy}" r="${p.rr}" fill="${colr(p.x)}" fill-opacity="${st.cby === "team" ? .75 : .5}" stroke="${st.cby === "team" ? (TEAMC[p.x.team] || [0, "#888"])[1] : "var(--card)"}" stroke-width="${st.cby === "team" ? 2 : 1}" style="cursor:pointer"/>`).join("");
     const nice = v => v >= 1000 ? Math.round(v / 500) * 500 : Math.max(50, Math.round(v / 100) * 100);
     const refs = [...new Set([nice(maxMin / 4), nice(maxMin / 2), nice(maxMin)])].filter(v => v <= maxMin * 1.15);
     const lx = m.l + 12, ly = m.t + 10, lw = refs.reduce((a, v) => a + rad(v) * 2 + 34, 0) + 16, lh = RMAX * 2 + 30 + (st.cby === "pos" ? 20 : 0);
@@ -420,11 +425,11 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       const imp = on != null && off != null ? on - off : null;
       const mn = b => b && b[4] ? Math.round(b[4] / 60) : "–";
       const dt = new Date(g[1] + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
-      return `<tr><td class="opt">${n + 1}</td><td class="l">${dt}</td><td class="l">${esc(opp)}</td><td class="${cls(imp, 1)}">${fmtp(imp)}</td><td>${fmtp(on)}</td><td>${fmtp(off)}</td><td>${d ? mn(d.on) : "–"}</td><td>${d ? mn(d.off) : "–"}</td></tr>`;
+      return `<tr><td class="opt">${n + 1}</td><td class="l">${dt}</td><td class="l">${opp.startsWith("@") ? "@" + tm(opp.slice(1)) : tm(opp)}</td><td class="${cls(imp, 1)}">${fmtp(imp)}</td><td>${fmtp(on)}</td><td>${fmtp(off)}</td><td>${d ? mn(d.on) : "–"}</td><td>${d ? mn(d.off) : "–"}</td></tr>`;
     }).join("");
     const tOn = net(tot.on), tOff = net(tot.off), tImp = tOn != null && tOff != null ? tOn - tOff : null;
     st.log = { title: `${name(pid)}'s impact on ${name(tid)}`, sub: `${team} · ${rangeOn() ? `${$("from").value || G.first} to ${$("to").value || G.last}` : "season to date"} · Impact = On Net − Off Net (raw)`,
-      headers: ["Game", "Date", "Opponent", "Impact", "On Net", "Off Net", "On Min", "Off Min"], align: "rllrrrrr", color: [0, 0, 0, 1, 0, 0, 0, 0],
+      headers: ["Game", "Date", "Opponent", "Impact", "On Net", "Off Net", "On Min", "Off Min"], align: "rllrrrrr", color: [0, 0, 0, 1, 0, 0, 0, 0], teamCol: 2,
       rows: tg.map(([g, i], n) => { const d = per[i], on = d && d.on[0] ? net(d.on) : null, off = d && d.off[0] ? net(d.off) : null;
         return [n + 1, g[1], g[2] === team ? g[3] : "@" + g[2], on != null && off != null ? on - off : null, on, off, d && d.on[4] ? Math.round(d.on[4] / 60) : null, d && d.off[4] ? Math.round(d.off[4] / 60) : null]; }),
       foot: ["Total", "", "", tImp, tOn, tOff, Math.round(tot.on[4] / 60), Math.round(tot.off[4] / 60)] };
@@ -476,7 +481,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     }
     const r = sorted(filtered());
     return { title: `IMPACT leaderboard (${unit})`, sub: settingsLine(), scatter: st.tab === "scatter", max: 15,
-      headers: ["Player", "Team", "Pos", "GP", "Min", "O-IMPACT", "D-IMPACT", "NET-IMPACT", "On ORtg", "On DRtg", "On Net", "On/Off Net"], align: "lllrrrrrrrrr", color: [0, 0, 0, 0, 0, 1, -1, 1, 0, 0, 1, 1],
+      headers: ["Player", "Team", "Pos", "GP", "Min", "O-IMPACT", "D-IMPACT", "NET-IMPACT", "On ORtg", "On DRtg", "On Net", "On/Off Net"], align: "lllrrrrrrrrr", color: [0, 0, 0, 0, 0, 1, -1, 1, 0, 0, 1, 1], teamCol: 1,
       rows: r.map(x => [x.player, x.team, x.pos, x.gp, x.min, x[key("o")], x[key("d")], x[key("net")], x.on_o, x.on_d, x.on_net, x.onoff_net]) };
   }
   const today = () => new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
@@ -523,17 +528,21 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     } else {
       const MAX = o.max || 60, rows = o.rows.slice(0, MAX), all = [...rows, ...(o.foot ? [o.foot] : [])];
       ctx.font = "13px Inter, sans-serif";
-      const widths = o.headers.map((h, i) => Math.max(ctx.measureText(h).width, ...all.map(r => ctx.measureText(cellTxt(r[i])).width)) + 20);
+      const widths = o.headers.map((h, i) => Math.max(ctx.measureText(h).width, ...all.map(r => ctx.measureText(cellTxt(r[i])).width)) + 20 + (o.teamCol === i ? 14 : 0));
       const W = Math.max(widths.reduce((a, b) => a + b, 0) + 48, 600), RH = 26, top = o.note ? 94 : 76;
       const H = top + RH * (all.length + 1) + (o.rows.length > MAX ? 22 : 0) + 66;
       c.width = W * S; c.height = H * S; ctx.scale(S, S); frame(ctx, W, H, o);
       const drawRow = (row, y, head, bold) => {
         let x = 24;
         row.forEach((v, i) => {
-          const t = head ? v : cellTxt(v), right = o.align[i] === "r";
+          let t = head ? v : cellTxt(v); const right = o.align[i] === "r";
           ctx.font = (head || bold ? "600 " : "") + (head ? "12px" : "13px") + " Inter, sans-serif";
           ctx.fillStyle = head ? "#4c6873" : o.color[i] && typeof v === "number" ? ((o.color[i] > 0 ? v > 0 : v < 0) ? "#0b6f8f" : "#ff2e7e") : "#06222e";
-          ctx.textAlign = right ? "right" : "left"; ctx.fillText(t, right ? x + widths[i] - 10 : x + (i ? 10 : 0), y);
+          let tx0 = right ? x + widths[i] - 10 : x + (i ? 10 : 0);
+          const tcol = !head && o.teamCol === i && TEAMC[String(v).replace("@", "")];
+          if (tcol) { const cx = tx0 + 5 + (String(v).startsWith("@") ? ctx.measureText("@").width + 1 : 0), cy = y - 4; ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.clip(); ctx.fillStyle = tcol[0]; ctx.fillRect(cx - 5, cy - 5, 10, 10); ctx.fillStyle = tcol[1]; ctx.beginPath(); ctx.moveTo(cx + 5, cy - 5); ctx.lineTo(cx + 5, cy + 5); ctx.lineTo(cx - 5, cy + 5); ctx.fill(); ctx.restore(); ctx.strokeStyle = "#c4dfe8"; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.stroke(); ctx.fillStyle = head ? "#4c6873" : "#06222e";
+            if (String(v).startsWith("@")) { ctx.fillText("@", tx0, y); tx0 += ctx.measureText("@").width + 1; t = t.slice(1); } tx0 += 14; }
+          ctx.textAlign = right ? "right" : "left"; ctx.fillText(t, tx0, y);
           x += widths[i];
         });
         ctx.textAlign = "left"; ctx.fillStyle = "#c4dfe8"; ctx.fillRect(24, y + 8, W - 48, 1);
