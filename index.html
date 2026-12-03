@@ -8,8 +8,14 @@
 <meta property="og:title" content="IMPACT · NBA player impact from on/off data">
 <meta property="og:description" content="A pure on/off impact metric: how much better each player's lineups are than whoever replaces him. By Scott Perfecto (@beermonkey).">
 <meta property="og:url" content="https://impactnba.com/">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@beermonkey">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:image" content="https://impactnba.com/assets/og.png">
+<meta name="twitter:image" content="https://impactnba.com/assets/og.png">
+<meta name="theme-color" content="#06222e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -92,7 +98,7 @@ tr.pr{cursor:pointer}
 [hidden]{display:none!important}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;font-size:14px}
 .top a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}.top a:hover{text-decoration:underline}
-.top nav{display:flex;gap:18px}.top .brand{font:700 18px "Space Grotesk",sans-serif}
+.top nav{display:flex;gap:18px}.top .brand{font:700 20px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:6px;letter-spacing:.5px}.dl-ta{color:var(--neg)}
 a{color:var(--pos)}
 .acts{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;align-items:center}
 .acts .btn{min-height:40px}
@@ -135,7 +141,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
 </head>
 <body>
 <section class="band"><div class="wrap">
-  <div class="top"><a class="brand" href="./">IMPACT</a><nav><a href="./" aria-current="page">Leaderboard</a><a href="about.html">Methodology</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
+  <div class="top"><a class="brand" href="./" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="./" aria-current="page">Leaderboard</a><a href="about.html">Methodology</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
   <h1>IMPACT leaderboard</h1>
   <p class="sub">How much better each player's lineups are than his replacement's, next to every teammate. Pure on/off data, no box score. <a href="about.html">How it works</a></p>
 
@@ -414,7 +420,6 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   // snapshots: copy, CSV, image (credit line ready for a future watermark)
   const SITE_URL = "impactnba.com";
   const CREDIT = `IMPACT model developed by Scott Perfecto${SITE_URL ? " at " + SITE_URL : ""}. Follow on X @beermonkey`;
-  const MARK = "IMPACT · @beermonkey";
   let dlr = null;
   // Inside Claude's viewer, files go through its downloads capability; on the public site, through a normal browser download.
   const native = { save: ({ filename, data }) => { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: "text/csv" })); const a = document.createElement("a"); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return Promise.resolve({ status: "saved" }); } };
@@ -460,16 +465,22 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     ctx.fillStyle = "#06222e"; ctx.font = "700 20px 'Space Grotesk', Inter, sans-serif"; ctx.fillText(o.title, 24, 38);
     ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; ctx.fillText(o.sub, 24, 58);
     ctx.fillStyle = "#06222e"; ctx.fillRect(0, H - 50, W, 50);
-    ctx.fillStyle = "#ffffff"; ctx.font = "600 12px Inter, sans-serif"; ctx.fillText(CREDIT, 24, H - 29);
-    ctx.fillStyle = "#93b4c0"; ctx.font = "11px Inter, sans-serif"; ctx.fillText(`Data: pbpstats.com · ${today()}`, 24, H - 12);
+    drawMark(ctx, 36, H - 25, 11);
+    ctx.fillStyle = "#ffffff"; ctx.font = "600 12px Inter, sans-serif"; ctx.fillText(CREDIT, 58, H - 29);
+    ctx.fillStyle = "#93b4c0"; ctx.font = "11px Inter, sans-serif"; ctx.fillText(`Data: pbpstats.com · ${today()}`, 58, H - 12);
+    ctx.font = "700 16px 'Space Grotesk', Inter, sans-serif"; ctx.textAlign = "right";
+    const wx = W - 24; ctx.fillStyle = "#06222e"; ctx.fillText("CT", wx, 38); const w1 = ctx.measureText("CT").width;
+    ctx.fillStyle = "#ff2e7e"; ctx.fillText("Δ", wx - w1, 38); const w2 = ctx.measureText("Δ").width;
+    ctx.fillStyle = "#06222e"; ctx.fillText("IMP", wx - w1 - w2, 38); ctx.textAlign = "left";
+  }
+  // the IMPACT mark: two overlapping circles (a player and a teammate)
+  function drawMark(ctx, cx, cy, r, alpha = 1) {
+    ctx.save(); ctx.globalAlpha = alpha * 0.92; ctx.fillStyle = "#0b6f8f"; ctx.beginPath(); ctx.arc(cx - 0.39 * r, cy, r, 0, 7); ctx.fill();
+    ctx.globalAlpha = alpha * 0.82; ctx.fillStyle = "#ff2e7e"; ctx.beginPath(); ctx.arc(cx + 0.39 * r, cy, r, 0, 7); ctx.fill(); ctx.restore();
   }
   function watermark(ctx, W, H) {
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 64, W, H - 114); ctx.clip();
-    ctx.translate(W / 2, H / 2); ctx.rotate(-Math.PI / 6);
-    ctx.fillStyle = "rgba(6,34,46,0.07)"; ctx.font = "700 22px 'Space Grotesk', Inter, sans-serif"; ctx.textAlign = "center";
-    const span = Math.hypot(W, H);
-    for (let y = -span / 2; y < span / 2; y += 110) for (let x = -span / 2; x < span / 2; x += 340) ctx.fillText(MARK, x + (Math.round(y / 110) % 2 ? 170 : 0), y);
-    ctx.restore();
+    const r = Math.min(W * 0.2, (H - 120) * 0.38);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 64, W, H - 114); ctx.clip(); drawMark(ctx, W / 2, 64 + (H - 114) / 2, r, 0.07); ctx.restore();
   }
   async function toPng(o) {
     const c = document.createElement("canvas"), ctx = c.getContext("2d"), S = 2;
