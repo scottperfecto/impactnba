@@ -97,6 +97,15 @@ tr.pr{cursor:pointer}
 .notes p{margin:0}
 .tip{font-size:12px;color:var(--mut);margin:6px 2px 0}
 [hidden]{display:none!important}
+.ms{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500;position:relative}
+.msb{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 30px 0 10px;text-align:left;cursor:pointer;min-width:130px;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.msb::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg)}
+.msp{position:absolute;top:100%;left:0;z-index:5;margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(6,34,46,.18);padding:8px;width:min(340px,90vw)}
+.msa{display:flex;gap:6px;margin-bottom:6px}.msa button{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;min-height:34px;padding:0 10px;cursor:pointer}
+.msl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;max-height:min(400px,60vh);overflow:auto}
+.msl label{display:flex!important;flex-direction:row!important;align-items:center;gap:6px!important;padding:6px;border-radius:6px;color:var(--ink)!important;font-size:14px!important;cursor:pointer;min-height:36px}
+.msl label:hover{background:var(--hi)}.msl input{width:16px;height:16px;min-height:0;accent-color:var(--pos);margin:0}
+.mxh{font:600 16px "Space Grotesk",sans-serif;margin:14px 2px 6px}
 .tc{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--line)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;font-size:14px}
 .top a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}.top a:hover{text-decoration:underline}
@@ -124,6 +133,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   .top{margin-bottom:6px;flex-wrap:nowrap}.top nav{gap:12px;font-size:13px}.top a{padding:8px 0}
   .ctrl{gap:8px;padding:10px}.ctrl label{flex:1 1 28%;font-size:12px;gap:2px}.ctrl .grow{flex:1 1 55%}.more{flex:0 0 auto;margin:0;align-self:end}
   .ctrl select,.ctrl input{padding:0 6px}
+  .ms{flex:1 1 28%;font-size:12px;gap:2px}.msb{max-width:none;width:100%;min-width:0;padding-left:6px}.msp{left:auto;right:0}.msl{grid-template-columns:repeat(3,minmax(0,1fr))}
   .adv fieldset label{flex:1 1 40%}
   select,input{width:100%}input[type=range]{width:100%}.chk input{width:20px}
   fieldset label{flex:1 1 40%}
@@ -143,14 +153,15 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
 </head>
 <body>
 <section class="band"><div class="wrap">
-  <div class="top"><a class="brand" href="./" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="./" aria-current="page">Leaderboard</a><a href="about.html">Methodology</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
+  <div class="top"><a class="brand" href="./" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="./" aria-current="page" class="lg">Leaderboard</a><a href="about.html">Methodology</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
   <h1>IMPACT leaderboard</h1>
   <p class="sub">How much better each player's lineups are than his replacement's, next to every teammate. Pure on/off data, no box score. <a href="about.html">How it works</a></p>
 
   <div class="ctrl" role="group" aria-label="Filters">
     <label>Season<select id="season"></select></label>
     <label>Type<select id="stype"><option value="rs">Regular</option><option value="po">Playoffs</option></select></label>
-    <label>Team<select id="team"><option value="">All teams</option></select></label>
+    <div class="ms" id="teamms"><span class="mslab" id="teamlab">Team</span><button class="msb" id="teamb" type="button" aria-haspopup="true" aria-expanded="false" aria-labelledby="teamlab teamb">All teams</button>
+      <div class="msp" id="teamp" hidden><div class="msa"><button type="button" data-a="all">All teams</button><button type="button" data-a="none">Clear</button></div><div class="msl" id="teaml" role="group" aria-label="Teams"></div></div></div>
     <label class="grow">Search<input id="q" type="search" placeholder="Player" autocomplete="off"></label>
     <button class="btn more" id="more" type="button" aria-expanded="false" aria-controls="adv"><span class="lg">Filters &amp; settings</span><span class="sm">Settings</span><span id="advn"></span></button>
   </div>
@@ -262,8 +273,8 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     render();
   }
   function filtered() {
-    const q = $("q").value.trim().toLowerCase(), tm = $("team").value, ps = $("pos").value, mm = +$("minmin").value || 0;
-    return st.rows.filter(x => x.min >= mm && (!tm || x.team === tm) && (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q)));
+    const q = $("q").value.trim().toLowerCase(), sel = st.teams, ps = $("pos").value, mm = +$("minmin").value || 0;
+    return st.rows.filter(x => x.min >= mm && (!sel.size || sel.has(x.team)) && (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q)));
   }
   function badge() {
     const n = [rangeOn(), $("pos").value, +$("minmin").value !== 150, $("lev").checked && !rangeOn(), +$("pad").value !== 0, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
@@ -309,12 +320,16 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     </div></td></tr>`;
   }
 
-  // Pair matrix for one team
+  // Pair matrix: one grid per selected team
   function renderMatrix() {
-    const tm = $("team").value, mm = +$("minmin").value || 0;
-    if (!tm) { $("mx").innerHTML = `<p class="empty">Pick a team in the Team filter to see its pair matrix.</p>`; return; }
+    const teams = [...st.teams].sort();
+    if (!teams.length) { $("mx").innerHTML = `<p class="empty">Pick one or more teams in the Team filter to see their pair matrices.</p>`; return; }
+    $("mx").innerHTML = teams.map(t => (teams.length > 1 ? `<p class="mxh">${tm(t)}</p>` : "") + matrixFor(t)).join("");
+  }
+  function matrixFor(tm) {
+    const mm = +$("minmin").value || 0;
     const ps = st.rows.filter(x => x.team === tm && x.min >= mm).sort((a, b) => b.min - a.min);
-    if (!ps.length) { $("mx").innerHTML = `<p class="empty">No players meet the minutes filter.</p>`; return; }
+    if (!ps.length) return `<p class="empty">${esc(tm)}: no players meet the minutes filter.</p>`;
     const ids = ps.map(x => x.id), short = n => n.split(" ").slice(-1)[0];
     const cell = (x, tid) => {
       if (x.id === tid) return `<td class="self"></td>`;
@@ -323,7 +338,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       const n = q.pO - q.pD, a = Math.min(1, Math.abs(n) / 15), col = n >= 0 ? `rgba(29,155,196,${a})` : `rgba(255,46,126,${a})`;
       return `<td style="background:${col}"><button data-p="${esc(x.id)}" data-t="${esc(tid)}" data-team="${esc(tm)}" title="${esc(x.player)} changes ${esc(q.name)}'s Net Rating by ${fmt(n)} per 100 (${q.poss} poss together)">${fmt(n, 0)}</button></td>`;
     };
-    $("mx").innerHTML = `<table class="mx"><thead><tr><th class="rh corner" rowspan="2">This player ↓</th><th class="ax" colspan="${ps.length}">…changes the Net Rating of this teammate →</th></tr><tr>${ps.map(x => `<th class="v">${esc(short(x.player))}</th>`).join("")}</tr></thead>
+    return `<table class="mx"><thead><tr><th class="rh corner" rowspan="2">This player ↓</th><th class="ax" colspan="${ps.length}">…changes the Net Rating of this teammate →</th></tr><tr>${ps.map(x => `<th class="v">${esc(short(x.player))}</th>`).join("")}</tr></thead>
       <tbody>${ps.map(x => `<tr><th class="rh">${esc(x.player)}</th>${ids.map(t => cell(x, t)).join("")}</tr>`).join("")}</tbody></table>`;
   }
 
@@ -473,8 +488,9 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     if (!st.data) return null;
     const unit = st.view === "100" ? "per 100" : st.view === "pg" ? "per game" : "total";
     if (st.tab === "matrix") {
-      const tm = $("team").value, mm = +$("minmin").value || 0;
-      if (!tm) return null;
+      const mm = +$("minmin").value || 0;
+      if (st.teams.size !== 1) return null;
+      const tm = [...st.teams][0];
       const ps = st.rows.filter(x => x.team === tm && x.min >= mm).sort((a, b) => b.min - a.min);
       return { title: `${tm}: how each player changes his teammates' Net Rating`, sub: settingsLine(), note: "Read across: the player on the left changes the Net Rating of the teammate at the top by this much (per 100).", headers: ["Player ↓  /  teammate →", ...ps.map(x => x.player.split(" ").slice(-1)[0])], align: "l" + "r".repeat(ps.length), color: [0, ...ps.map(() => 1)],
         rows: ps.map(x => [x.player, ...ps.map(t => { if (t.id === x.id) return null; const q = x.pairs.find(p => p.id === t.id); return q ? q.pO - q.pD : null; })]) };
@@ -558,7 +574,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   async function doExport(btn) {
     const scope = btn.dataset.s, kind = btn.dataset.x, msg = $(scope === "log" ? "gmsg" : "xmsg"), o = snapshot(scope);
     const say = t => { msg.textContent = t; clearTimeout(msg._t); msg._t = setTimeout(() => msg.textContent = "", 4000); };
-    if (!o) return say(st.tab === "matrix" ? "Pick a team first." : "Nothing to export yet.");
+    if (!o) return say(st.tab === "matrix" ? "Pick exactly one team to export its matrix." : "Nothing to export yet.");
     try {
       if (kind === "copy") {
         const text = toText(o, "\t");
@@ -600,7 +616,23 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   $("lev").addEventListener("change", recompute);
   ["from", "to"].forEach(id => $(id).addEventListener("change", recompute));
   $("clr").addEventListener("click", () => { if (st.games) { $("from").value = st.games.first; $("to").value = st.games.last; } recompute(); });
-  ["q", "team", "pos", "minmin"].forEach(id => $(id).addEventListener("input", render));
+  ["q", "pos", "minmin"].forEach(id => $(id).addEventListener("input", render));
+  // Team multi-select
+  st.teams = new Set();
+  const teamLabel = () => { const n = st.teams.size; $("teamb").textContent = !n ? "All teams" : n <= 3 ? [...st.teams].sort().join(", ") : `${n} teams`; };
+  function buildTeams(abbrs) {
+    st.teams = new Set([...st.teams].filter(a => abbrs.includes(a)));
+    $("teaml").innerHTML = abbrs.map(a => `<label><input type="checkbox" value="${esc(a)}"${st.teams.has(a) ? " checked" : ""}>${tm(a)}</label>`).join("");
+    teamLabel();
+  }
+  const openTeams = open => { $("teamp").hidden = !open; $("teamb").setAttribute("aria-expanded", open); };
+  $("teamb").addEventListener("click", () => openTeams($("teamp").hidden));
+  $("teaml").addEventListener("change", e => { const c = e.target; if (c.checked) st.teams.add(c.value); else st.teams.delete(c.value); teamLabel(); render(); });
+  $("teamp").addEventListener("click", e => { const a = e.target.closest("[data-a]"); if (!a) return;
+    const all = a.dataset.a === "all"; st.teams.clear(); $("teaml").querySelectorAll("input").forEach(c => c.checked = false);
+    teamLabel(); render(); if (all) openTeams(false); });
+  document.addEventListener("click", e => { if (!$("teamms").contains(e.target)) openTeams(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("teamp").hidden) { openTeams(false); $("teamb").focus(); } });
   $("view").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.view = b.dataset.v; $("view").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
   function setTab(t) {
     st.tab = t;
@@ -634,8 +666,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       if (g) { g.first = g.games[0][1]; g.last = g.games[g.games.length - 1][1]; }
       ["from", "to"].forEach(id => { $(id).disabled = !g; $(id).min = g ? g.first : ""; $(id).max = g ? g.last : ""; });
       $("from").value = g ? g.first : ""; $("to").value = g ? g.last : ""; $("clr").disabled = !g;
-      const cur = $("team").value, abbrs = d.teams.map(t => t.abbr).sort();
-      $("team").innerHTML = `<option value="">All teams</option>` + abbrs.map(a => `<option${a === cur ? " selected" : ""}>${esc(a)}</option>`).join("");
+      buildTeams(d.teams.map(t => t.abbr).sort());
       $("asof").textContent = `${d.season} ${d.type.toLowerCase()} · ${manifest.asof[f] || ""}${g ? "" : " · date ranges and game logs not yet available for this season"}`;
       recompute();
     }).catch(() => { $("tb").innerHTML = `<tr><td colspan="12" class="empty">Couldn't load the data file.</td></tr>`; });
