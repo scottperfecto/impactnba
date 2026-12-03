@@ -33,7 +33,7 @@ input[type=range]{padding:0;min-height:44px;accent-color:var(--pos);width:150px}
 input:disabled{opacity:.45}
 input:focus-visible,select:focus-visible,button:focus-visible,th:focus-visible,td:focus-visible,tr:focus-visible{outline:2px solid var(--neg);outline-offset:2px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{font:500 14px Inter,sans-serif;border:0;background:transparent;color:var(--ink);min-height:44px;padding:0 12px;cursor:pointer}
+.seg button{white-space:nowrap;font:500 14px Inter,sans-serif;border:0;background:transparent;color:var(--ink);min-height:44px;padding:0 12px;cursor:pointer}
 .seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .btn{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer}
 .chk{flex-direction:row!important;align-items:center;min-height:44px;gap:8px!important;color:var(--ink)!important}
@@ -84,7 +84,7 @@ tr.pr{cursor:pointer}
 .ov{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:none;align-items:flex-start;justify-content:center;padding:4vh 10px;z-index:9;overflow:auto}
 .ov.on{display:flex}
 .dlg{background:var(--bg);border-radius:14px;max-width:760px;width:100%;padding:16px 16px 20px;border:1px solid var(--line)}
-.dlg .hd{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.dlg .hd{display:flex;justify-content:space-between;gap:10px;align-items:start}.dlg .hd>div{flex:1}.dlg .hd .btn{flex:none}.dlg{overflow-x:hidden}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;font-size:15px;color:var(--mut)}
 .notes h2{font:600 17px "Space Grotesk",sans-serif;color:var(--ink);margin:0 0 4px}
 .notes p{margin:0}
@@ -97,50 +97,90 @@ a{color:var(--pos)}
 .acts{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;align-items:center}
 .acts .btn{min-height:40px}
 .msg{font-size:12px;color:var(--mut);min-width:0}
-@media(max-width:600px){.ctrl{gap:10px}input[type=range]{width:120px}.bar i{width:50px}th,td{padding:7px 8px}.mx td button{width:40px}}
+.ctrl .grow{flex:1 1 180px}.ctrl .grow input{width:100%}
+.more{margin-left:auto;font-weight:600}.more[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+#advn:not(:empty){display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:10px;background:var(--neg);color:#fff;font-size:12px;line-height:20px}
+.adv{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px 22px;align-items:start}
+.adv[hidden]{display:none}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;min-width:0}
+legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6px;width:100%}
+.adv .tip{grid-column:1/-1;margin:0}
+.tabs{justify-content:space-between}
+.msg{margin:6px 2px 0;min-height:1em}
+.acts .btn{text-transform:none}
+.rk{display:inline-block;width:2.2em;color:var(--mut);font-weight:500;font-size:12px}
+.sm{display:none}
+@media(max-width:700px){
+  .band{padding:16px 12px}
+  h1{font-size:28px}.sub{font-size:15px;margin-bottom:12px}
+  .top{margin-bottom:6px;flex-wrap:nowrap}.top nav{gap:12px;font-size:13px}.top a{padding:8px 0}
+  .ctrl{gap:8px;padding:10px}.ctrl label{flex:1 1 28%;font-size:12px;gap:2px}.ctrl .grow{flex:1 1 55%}.more{flex:0 0 auto;margin:0;align-self:end}
+  .ctrl select,.ctrl input{padding:0 6px}
+  .adv fieldset label{flex:1 1 40%}
+  select,input{width:100%}input[type=range]{width:100%}.chk input{width:20px}
+  fieldset label{flex:1 1 40%}
+  .opt{display:none}.lg{display:none}.sm{display:inline}
+  .tabs{gap:8px;margin-top:12px}#tabs{flex:1 1 100%}.tabs>.seg button{flex:1;padding:0 6px;min-height:40px}
+  #view{flex:1 1 auto}.acts{margin-left:0;flex:0 0 auto;gap:6px}.acts .btn{padding:0 10px}
+  .meta{font-size:12px;margin-top:8px}
+  .bar i{display:none}th,td{padding:7px 6px}table{font-size:13px}
+  .grp-m{border-left:2px solid var(--line)}td.name{max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+  .cardin{position:sticky;left:0;width:calc(100vw - 40px);padding:12px 10px 14px}
+  .mx td button{width:38px;height:30px;font-size:11px}
+  .ov{padding:0}.dlg{border-radius:0;min-height:100%;max-width:none;padding:14px 10px}
+  .fig{min-height:360px}
+  .notes{font-size:14px}
+}
 </style>
 </head>
 <body>
 <section class="band"><div class="wrap">
   <div class="top"><a class="brand" href="./">IMPACT</a><nav><a href="./" aria-current="page">Leaderboard</a><a href="about.html">Methodology</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
   <h1>IMPACT leaderboard</h1>
-  <p class="sub">Individual Marginal Pairwise-Adjusted Contribution Total: how much better each player's lineups are than whoever replaces him next to each teammate, weighted by shared possessions and how much the team depends on that teammate. No box-score stats.</p>
+  <p class="sub">How much better each player's lineups are than his replacement's, next to every teammate. Pure on/off data, no box score. <a href="about.html">How it works</a></p>
 
   <div class="ctrl" role="group" aria-label="Filters">
     <label>Season<select id="season"></select></label>
-    <label>Type<select id="stype"><option value="rs">Regular season</option><option value="po">Playoffs</option></select></label>
-    <label>From<input id="from" type="date"></label>
-    <label>To<input id="to" type="date"></label>
-    <button class="btn" id="clr" type="button">Full season</button>
-    <label>Search<input id="q" type="search" placeholder="Player" autocomplete="off"></label>
+    <label>Type<select id="stype"><option value="rs">Regular</option><option value="po">Playoffs</option></select></label>
     <label>Team<select id="team"><option value="">All teams</option></select></label>
-    <label>Position<select id="pos"><option value="">All</option><option value="G">Guards</option><option value="F">Forwards</option><option value="C">Centers</option></select></label>
-    <label>Min. minutes<input id="minmin" type="number" min="0" step="25" value="150" style="width:100px"></label>
-    <label>View<div class="seg" id="view">
-      <button data-v="100" aria-pressed="true">Per 100</button><button data-v="pg" aria-pressed="false">Per game</button><button data-v="tot" aria-pressed="false">Total</button>
-    </div></label>
-    <label class="chk"><input id="lev" type="checkbox">Exclude Low Leverage</label>
-    <label>Offensive 3P luck adj. <span class="val" id="olv">0</span><input id="ol" type="range" min="0" max="100" step="5" value="0"></label>
-    <label>Defensive 3P luck adj. <span class="val" id="dlv">0</span><input id="dl" type="range" min="0" max="100" step="5" value="0"></label>
-    <label>Padding <span class="val" id="padv">800 poss</span><input id="pad" type="range" min="0" max="1600" step="100" value="800"></label>
-    <label>Blend toward own on/off <span class="val" id="blv">0</span><input id="bl" type="range" min="0" max="100" step="5" value="0"></label>
+    <label class="grow">Search<input id="q" type="search" placeholder="Player" autocomplete="off"></label>
+    <button class="btn more" id="more" type="button" aria-expanded="false" aria-controls="adv"><span class="lg">Filters &amp; settings</span><span class="sm">Settings</span><span id="advn"></span></button>
   </div>
-  <p class="tip" id="rangenote">Luck sliders blend actual 3P% (own or opponent) with the league average: 0 = actual, 100 = league average. Padding applies to IMPACT and the on-court ratings alike; 0 shows pure, unshrunk results. Blend pulls each pairing toward the player's overall on/off: 0 = purely pairwise. Date ranges use game-by-game data; Exclude Low Leverage is only available for full seasons.</p>
+  <div class="ctrl adv" id="adv" hidden>
+    <fieldset><legend>Filter</legend>
+      <label>From<input id="from" type="date"></label>
+      <label>To<input id="to" type="date"></label>
+      <button class="btn" id="clr" type="button">Full season</button>
+      <label>Position<select id="pos"><option value="">All</option><option value="G">Guards</option><option value="F">Forwards</option><option value="C">Centers</option></select></label>
+      <label>Min. minutes<input id="minmin" type="number" min="0" step="25" value="150" inputmode="numeric" style="width:110px"></label>
+      <label class="chk"><input id="lev" type="checkbox">Exclude Low Leverage</label>
+    </fieldset>
+    <fieldset><legend>Model</legend>
+      <label>Padding <span class="val" id="padv">800 poss</span><input id="pad" type="range" min="0" max="1600" step="100" value="800"></label>
+      <label>Blend toward own on/off <span class="val" id="blv">0</span><input id="bl" type="range" min="0" max="100" step="5" value="0"></label>
+      <label>Offensive 3P luck adj. <span class="val" id="olv">0</span><input id="ol" type="range" min="0" max="100" step="5" value="0"></label>
+      <label>Defensive 3P luck adj. <span class="val" id="dlv">0</span><input id="dl" type="range" min="0" max="100" step="5" value="0"></label>
+      <button class="btn" id="reset" type="button">Reset to defaults</button>
+    </fieldset>
+    <p class="tip" id="rangenote">Padding adds team-average possessions to every sample (0 = pure, unshrunk). Blend pulls each pairing toward the player's overall on/off (0 = purely pairwise). Luck sliders blend actual 3P% with the league average (0 = actual, 100 = league average). Date ranges use game-by-game data; Exclude Low Leverage is for full seasons only.</p>
+  </div>
 
   <div class="tabs"><div class="seg" role="tablist" id="tabs">
-    <button role="tab" data-t="board" aria-selected="true">Leaderboard</button><button role="tab" data-t="matrix" aria-selected="false">Pair matrix</button><button role="tab" data-t="scatter" aria-selected="false">Scatter</button>
+    <button role="tab" data-t="board" aria-selected="true">Leaderboard</button><button role="tab" data-t="matrix" aria-selected="false">Pairs</button><button role="tab" data-t="scatter" aria-selected="false">Scatter</button>
   </div>
-  <div class="acts" aria-label="Snapshot"><span class="msg" id="xmsg" role="status"></span><button class="btn" data-x="copyimg" data-s="view" type="button">Copy</button><button class="btn" data-x="copy" data-s="view" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="view" type="button" hidden>Download CSV</button><button class="btn dl" data-x="png" data-s="view" type="button" hidden>Download image</button></div></div>
+  <div class="seg" id="view" aria-label="Units"><button data-v="100" aria-pressed="true">Per 100</button><button data-v="pg" aria-pressed="false">Per game</button><button data-v="tot" aria-pressed="false">Total</button></div>
+  <div class="acts" aria-label="Snapshot"><button class="btn" data-x="copyimg" data-s="view" type="button" title="Copy as image">Copy</button><button class="btn" data-x="copy" data-s="view" type="button" title="Copy data for a spreadsheet"><span class="lg">Copy data</span><span class="sm">Data</span></button><button class="btn dl" data-x="csv" data-s="view" type="button" hidden>CSV</button><button class="btn dl" data-x="png" data-s="view" type="button" hidden>Image</button></div></div>
+  <p class="msg" id="xmsg" role="status"></p>
   <div class="meta"><span id="count">Loading data…</span><span id="asof"></span></div>
 
   <div id="v-board">
     <div class="scroll">
       <table id="t">
         <thead><tr>
-          <th class="l" data-k="player">Player</th><th class="l" data-k="team">Team</th><th class="l" data-k="pos">Pos</th>
-          <th data-k="gp">GP</th><th data-k="min">Min</th>
-          <th class="grp" data-k="o">O-IMPACT</th><th data-k="d">D-IMPACT</th><th data-k="net">NET-IMPACT</th>
-          <th class="grp" data-k="on_o">On ORtg</th><th data-k="on_d">On DRtg</th><th data-k="on_net">On Net</th><th data-k="onoff_net">On/Off Net</th>
+          <th class="l" data-k="player">Player</th><th class="l" data-k="team">Team</th><th class="l opt" data-k="pos">Pos</th>
+          <th class="opt" data-k="gp">GP</th><th data-k="min">Min</th>
+          <th class="grp opt" data-k="o">O-IMPACT</th><th class="opt" data-k="d">D-IMPACT</th><th class="grp-m" data-k="net"><span class="lg">NET-IMPACT</span><span class="sm">IMPACT</span></th>
+          <th class="grp opt" data-k="on_o">On ORtg</th><th class="opt" data-k="on_d">On DRtg</th><th data-k="on_net">On Net</th><th class="opt" data-k="onoff_net">On/Off Net</th>
         </tr></thead>
         <tbody id="tb"><tr><td colspan="12" class="empty">Loading…</td></tr></tbody>
       </table>
@@ -209,7 +249,13 @@ a{color:var(--pos)}
     const q = $("q").value.trim().toLowerCase(), tm = $("team").value, ps = $("pos").value, mm = +$("minmin").value || 0;
     return st.rows.filter(x => x.min >= mm && (!tm || x.team === tm) && (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q)));
   }
+  function badge() {
+    const n = [rangeOn(), $("pos").value, +$("minmin").value !== 150, $("lev").checked && !rangeOn(), +$("pad").value !== 800, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
+    $("advn").textContent = n ? n : "";
+    $("more").setAttribute("aria-label", n ? `Filters and settings, ${n} changed` : "Filters and settings");
+  }
   function render() {
+    badge();
     const r = filtered();
     const rng = rangeOn() ? ` · ${$("from").value || st.games.first} to ${$("to").value || st.games.last}` : "";
     $("count").textContent = `${r.length} players · ${st.view === "100" ? "per 100 possessions" : st.view === "pg" ? "per game" : "total"}${rng}`;
@@ -220,12 +266,12 @@ a{color:var(--pos)}
     r = sorted(r);
     const nk = key("net"), mx = Math.max(1, ...r.map(x => Math.abs(x[nk])));
     document.querySelectorAll("#t th").forEach(th => th.dataset.k === st.sort ? th.setAttribute("aria-sort", st.dir < 0 ? "descending" : "ascending") : th.removeAttribute("aria-sort"));
-    $("tb").innerHTML = r.length ? r.map(x => {
+    $("tb").innerHTML = r.length ? r.map((x, ri) => {
       const n = x[nk], uid = x.id + "|" + x.team, open = st.open === uid;
-      return `<tr class="row${open ? " open" : ""}" data-u="${esc(uid)}" tabindex="0" aria-expanded="${open}"><td class="l name">${esc(x.player)}</td><td class="l">${esc(x.team)}</td><td class="l">${esc(x.pos)}</td><td>${x.gp}</td><td>${x.min}</td>
-      <td class="grp ${cls(x[key("o")], 1)}">${fmt(x[key("o")], dig)}</td><td class="${cls(x[key("d")], 0)}">${fmt(x[key("d")], dig)}</td>
-      <td><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n, dig)}</b></span>${bar(n, mx)}</span></td>
-      <td class="grp">${fmt(x.on_o, 1, false)}</td><td>${fmt(x.on_d, 1, false)}</td><td class="${cls(x.on_net, 1)}">${fmt(x.on_net)}</td><td class="${cls(x.onoff_net, 1)}">${fmt(x.onoff_net)}</td></tr>${open ? card(x) : ""}`;
+      return `<tr class="row${open ? " open" : ""}" data-u="${esc(uid)}" tabindex="0" aria-expanded="${open}"><td class="l name"><span class="rk">${ri + 1}</span>${esc(x.player)}</td><td class="l">${esc(x.team)}</td><td class="l opt">${esc(x.pos)}</td><td class="opt">${x.gp}</td><td>${x.min}</td>
+      <td class="grp opt ${cls(x[key("o")], 1)}">${fmt(x[key("o")], dig)}</td><td class="opt ${cls(x[key("d")], 0)}">${fmt(x[key("d")], dig)}</td>
+      <td class="grp-m"><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n, dig)}</b></span>${bar(n, mx)}</span></td>
+      <td class="grp opt">${fmt(x.on_o, 1, false)}</td><td class="opt">${fmt(x.on_d, 1, false)}</td><td class="${cls(x.on_net, 1)}">${fmt(x.on_net)}</td><td class="opt ${cls(x.onoff_net, 1)}">${fmt(x.onoff_net)}</td></tr>${open ? card(x) : ""}`;
     }).join("") : `<tr><td colspan="12" class="empty">No players match these filters.</td></tr>`;
   }
   function card(x) {
@@ -234,16 +280,16 @@ a{color:var(--pos)}
     const can = !!st.games;
     const rows = ps.map(q => {
       const n = q.pO - q.pD;
-      return `<tr class="${can ? "pr" : ""}" ${can ? `tabindex="0" data-p="${esc(x.id)}" data-t="${esc(q.id)}" data-team="${esc(x.team)}"` : ""}><td class="l">${esc(q.name)}${can ? " ›" : ""}</td><td>${q.poss}</td><td>${q.depO.toFixed(1)}</td><td>${q.depD.toFixed(1)}</td>
-      <td class="${cls(q.pO, 1)}">${fmt(q.pO)}</td><td class="${cls(q.pD, 0)}">${fmt(q.pD)}</td>
+      return `<tr class="${can ? "pr" : ""}" ${can ? `tabindex="0" data-p="${esc(x.id)}" data-t="${esc(q.id)}" data-team="${esc(x.team)}"` : ""}><td class="l">${esc(q.name)}${can ? " ›" : ""}</td><td>${q.poss}</td><td class="opt">${q.depO.toFixed(1)}</td><td class="opt">${q.depD.toFixed(1)}</td>
+      <td class="opt ${cls(q.pO, 1)}">${fmt(q.pO)}</td><td class="opt ${cls(q.pD, 0)}">${fmt(q.pD)}</td>
       <td><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n)}</b></span>${bar(n, m)}</span></td>
       <td>${((q.shO + q.shD) * 50).toFixed(0)}%</td><td class="${cls(q.contrib, 1)}">${fmt(q.contrib, 2)}</td></tr>`;
     }).join("");
     return `<tr class="cardrow"><td colspan="12" class="card"><div class="cardin">
       <h3>${esc(x.player)} · teammate breakdown</h3>
       <p class="cs">Each row compares lineups with ${esc(x.player)} and this teammate against the teammate's lineups without him (per 100 possessions). Weight = share of the score, from possessions together × the teammate's dependence. Contribution = weight × pair score; contributions add up to NET-IMPACT per 100.${can ? " Tap a teammate for the game-by-game log." : ""}</p>
-      <div class="scroll"><table><thead><tr><th class="l">Teammate</th><th>Poss together</th><th>Dep O</th><th>Dep D</th><th>Pair O</th><th>Pair D</th><th>Pair Net</th><th>Weight</th><th>Contribution</th></tr></thead>
-      <tbody>${rows}</tbody><tfoot><tr><td class="l" colspan="8">NET-IMPACT per 100</td><td class="${cls(x.net100, 1)}">${fmt(x.net100, 2)}</td></tr></tfoot></table></div>
+      <div class="scroll"><table><thead><tr><th class="l">Teammate</th><th>Poss<span class="lg"> together</span></th><th class="opt">Dep O</th><th class="opt">Dep D</th><th class="opt">Pair O</th><th class="opt">Pair D</th><th>Pair Net</th><th>Weight</th><th>Contrib<span class="lg">ution</span></th></tr></thead>
+      <tbody>${rows}</tbody><tfoot><tr><td class="l" colspan="2">NET-IMPACT per 100</td><td class="opt" colspan="4"></td><td colspan="2"></td><td class="${cls(x.net100, 1)}">${fmt(x.net100, 2)}</td></tr></tfoot></table></div>
     </div></td></tr>`;
   }
 
@@ -340,7 +386,7 @@ a{color:var(--pos)}
       const imp = on != null && off != null ? on - off : null;
       const mn = b => b && b[4] ? Math.round(b[4] / 60) : "–";
       const dt = new Date(g[1] + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
-      return `<tr><td>${n + 1}</td><td class="l">${dt}</td><td class="l">${esc(opp)}</td><td class="${cls(imp, 1)}">${fmtp(imp)}</td><td>${fmtp(on)}</td><td>${fmtp(off)}</td><td>${d ? mn(d.on) : "–"}</td><td>${d ? mn(d.off) : "–"}</td></tr>`;
+      return `<tr><td class="opt">${n + 1}</td><td class="l">${dt}</td><td class="l">${esc(opp)}</td><td class="${cls(imp, 1)}">${fmtp(imp)}</td><td>${fmtp(on)}</td><td>${fmtp(off)}</td><td>${d ? mn(d.on) : "–"}</td><td>${d ? mn(d.off) : "–"}</td></tr>`;
     }).join("");
     const tOn = net(tot.on), tOff = net(tot.off), tImp = tOn != null && tOff != null ? tOn - tOff : null;
     st.log = { title: `${name(pid)}'s impact on ${name(tid)}`, sub: `${team} · ${rangeOn() ? `${$("from").value || G.first} to ${$("to").value || G.last}` : "season to date"} · Impact = On Net − Off Net (raw)`,
@@ -353,10 +399,10 @@ a{color:var(--pos)}
     $("dlg").innerHTML = `<div class="hd"><div><h3 id="gl-h">${esc(name(pid))}'s impact on ${esc(name(tid))}</h3>
       <p class="cs">${esc(team)} · ${rangeOn() ? `${esc($("from").value || G.first)} to ${esc($("to").value || G.last)}` : "season to date"}. Impact = On Net − Off Net, raw (no padding). On Net = team Net Rating with both on the court. Off Net = ${esc(tn)} on, ${esc(pn)} off. Minutes are ${esc(tn)}'s minutes with and without ${esc(pn)}.</p></div>
       <button class="btn" id="glx" type="button" aria-label="Close">Close</button></div>
-      <div class="acts" style="margin:0 0 10px"><span class="msg" id="gmsg" role="status"></span><button class="btn" data-x="copyimg" data-s="log" type="button">Copy</button><button class="btn" data-x="copy" data-s="log" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="log" type="button" ${dlr ? "" : "hidden"}>Download CSV</button><button class="btn dl" data-x="png" data-s="log" type="button" ${dlr ? "" : "hidden"}>Download image</button></div>
-      <div class="scroll"><table><thead><tr><th>Game</th><th class="l">Date</th><th class="l">Opponent</th><th>Impact</th><th>On Net</th><th>Off Net</th><th>On Min</th><th>Off Min</th></tr></thead>
+      <div class="acts" style="margin:0"><button class="btn" data-x="copyimg" data-s="log" type="button">Copy<span class="sm"> image</span></button><button class="btn" data-x="copy" data-s="log" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="log" type="button" ${dlr ? "" : "hidden"}>CSV</button><button class="btn dl" data-x="png" data-s="log" type="button" ${dlr ? "" : "hidden"}>Image</button></div><p class="msg" id="gmsg" role="status" style="margin:4px 0 8px"></p>
+      <div class="scroll"><table><thead><tr><th class="opt">Game</th><th class="l">Date</th><th class="l">Opponent</th><th>Impact</th><th>On Net</th><th>Off Net</th><th>On Min</th><th>Off Min</th></tr></thead>
       <tbody>${body || `<tr><td colspan="8" class="empty">No games in this range.</td></tr>`}</tbody>
-      <tfoot><tr><td class="l" colspan="3">Total</td><td class="${cls(tImp, 1)}">${fmtp(tImp)}</td><td>${fmtp(tOn)}</td><td>${fmtp(tOff)}</td><td>${Math.round(tot.on[4] / 60)}</td><td>${Math.round(tot.off[4] / 60)}</td></tr></tfoot></table></div>`;
+      <tfoot><tr><td class="opt"></td><td class="l" colspan="2">Total</td><td class="${cls(tImp, 1)}">${fmtp(tImp)}</td><td>${fmtp(tOn)}</td><td>${fmtp(tOff)}</td><td>${Math.round(tot.on[4] / 60)}</td><td>${Math.round(tot.off[4] / 60)}</td></tr></tfoot></table></div>`;
     $("ov").classList.add("on"); $("glx").focus();
   }
   const closeLog = () => $("ov").classList.remove("on");
@@ -513,6 +559,10 @@ a{color:var(--pos)}
     ["board", "matrix", "scatter"].forEach(k => $("v-" + k).hidden = k !== t);
     render();
   }
+  $("more").addEventListener("click", () => { const open = $("adv").hidden; $("adv").hidden = !open; $("more").setAttribute("aria-expanded", open); });
+  $("reset").addEventListener("click", () => {
+    [["pad", 800], ["bl", 0], ["ol", 0], ["dl", 0]].forEach(([id, v]) => { $(id).value = v; $(id).dispatchEvent(new Event("input")); });
+  });
   $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTab(b.dataset.t); });
   document.querySelectorAll("#t th").forEach(th => {
     th.tabIndex = 0;
