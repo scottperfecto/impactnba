@@ -77,6 +77,7 @@ tr.pr{cursor:pointer}
 .mx th{font-size:11px;padding:6px;position:static;background:var(--card)}
 .mx th.v{writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;height:120px;vertical-align:bottom}
 .mx th.rh{text-align:left;position:sticky;left:0;z-index:1}
+.mx th.ax{text-align:left;font-size:12px;color:var(--ink);background:var(--hi)}.mx th.corner{vertical-align:bottom;font-size:12px;color:var(--ink)}
 .mx td button{all:unset;display:block;width:46px;height:34px;text-align:center;font-size:12px;cursor:pointer;color:var(--ink)}
 .mx td button:focus-visible{outline:2px solid var(--neg)}
 .mx td.self{background:var(--line)}
@@ -162,7 +163,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       <label class="chk"><input id="lev" type="checkbox">Exclude Low Leverage</label>
     </fieldset>
     <fieldset><legend>Model</legend>
-      <label>Padding <span class="val" id="padv">800 poss</span><input id="pad" type="range" min="0" max="1600" step="100" value="800"></label>
+      <label>Padding <span class="val" id="padv">0 (pure)</span><input id="pad" type="range" min="0" max="1600" step="100" value="0"></label>
       <label>Blend toward own on/off <span class="val" id="blv">0</span><input id="bl" type="range" min="0" max="100" step="5" value="0"></label>
       <label>Offensive 3P luck adj. <span class="val" id="olv">0</span><input id="ol" type="range" min="0" max="100" step="5" value="0"></label>
       <label>Defensive 3P luck adj. <span class="val" id="dlv">0</span><input id="dl" type="range" min="0" max="100" step="5" value="0"></label>
@@ -194,7 +195,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   </div>
 
   <div id="v-matrix" hidden>
-    <p class="cs">Each cell is the pair score (Net per 100): the row player's lineups with the column teammate, minus that teammate's lineups without him. Uses the padding and luck settings above. Tap a cell for the game-by-game log.</p>
+    <p class="cs"><strong>Read across each row.</strong> Each cell shows how much the player on the left changes the Net Rating of the teammate at the top of that column: the teammate's lineups with him, minus the teammate's lineups without him (per 100). Uses the padding and luck settings above. Tap a cell for the game-by-game log.</p>
     <div class="legend"><span>Worse</span><i></i><span>Better</span></div>
     <div class="scroll" id="mx"></div>
   </div>
@@ -208,7 +209,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
 
 <section class="band" style="padding-top:0"><div class="wrap notes">
   <div><h2>Reading a score</h2><p>O-IMPACT +10 means his team scores about 10 more points per 100 possessions with him than with his replacement, averaged across his teammates. For D-IMPACT, negative is good. NET-IMPACT = O-IMPACT − D-IMPACT. It measures impact relative to the roster, not talent: compare it with On Net.</p></div>
-  <div><h2>Settings</h2><p>Defaults (tuned on split-half 2025-26 data): 800 possessions of team-average padding per sample, no blend, dependence floor of 2 points. Less padding is purer but noisier. Per 100 inflates low-minute players, so read it alongside Min.</p></div>
+  <div><h2>Settings</h2><p>Defaults show pure, unpadded results, with no blend and a dependence floor of 2 points. Turning Padding up (800 tested best on split-half 2025-26 data) makes small samples steadier. Per 100 inflates low-minute players, so read it alongside Min.</p></div>
   <div><h2>Data</h2><p>Lineup possessions and points from <a href="https://www.pbpstats.com">pbpstats.com</a>, refreshed daily; positions from ESPN rosters. Free, for information only; not affiliated with the NBA. Full details on the <a href="about.html">methodology page</a>. IMPACT model developed by Scott Perfecto; follow on X <a href="https://x.com/beermonkey">@beermonkey</a>. Exclude Low Leverage removes possessions pbpstats tags as Low leverage; it is not a garbage-time rule.</p></div>
 </div></section>
 
@@ -256,7 +257,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     return st.rows.filter(x => x.min >= mm && (!tm || x.team === tm) && (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q)));
   }
   function badge() {
-    const n = [rangeOn(), $("pos").value, +$("minmin").value !== 150, $("lev").checked && !rangeOn(), +$("pad").value !== 800, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
+    const n = [rangeOn(), $("pos").value, +$("minmin").value !== 150, $("lev").checked && !rangeOn(), +$("pad").value !== 0, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
     $("advn").textContent = n ? n : "";
     $("more").setAttribute("aria-label", n ? `Filters and settings, ${n} changed` : "Filters and settings");
   }
@@ -311,9 +312,9 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       const q = x.pairs.find(p => p.id === tid);
       if (!q) return `<td></td>`;
       const n = q.pO - q.pD, a = Math.min(1, Math.abs(n) / 15), col = n >= 0 ? `rgba(29,155,196,${a})` : `rgba(255,46,126,${a})`;
-      return `<td style="background:${col}"><button data-p="${esc(x.id)}" data-t="${esc(tid)}" data-team="${esc(tm)}" title="${esc(x.player)} with ${esc(q.name)}: ${fmt(n)} per 100 · ${q.poss} poss together">${fmt(n, 0)}</button></td>`;
+      return `<td style="background:${col}"><button data-p="${esc(x.id)}" data-t="${esc(tid)}" data-team="${esc(tm)}" title="${esc(x.player)} changes ${esc(q.name)}'s Net Rating by ${fmt(n)} per 100 (${q.poss} poss together)">${fmt(n, 0)}</button></td>`;
     };
-    $("mx").innerHTML = `<table class="mx"><thead><tr><th class="rh">Player ↓ with teammate →</th>${ps.map(x => `<th class="v">${esc(short(x.player))}</th>`).join("")}</tr></thead>
+    $("mx").innerHTML = `<table class="mx"><thead><tr><th class="rh corner" rowspan="2">This player ↓</th><th class="ax" colspan="${ps.length}">…changes the Net Rating of this teammate →</th></tr><tr>${ps.map(x => `<th class="v">${esc(short(x.player))}</th>`).join("")}</tr></thead>
       <tbody>${ps.map(x => `<tr><th class="rh">${esc(x.player)}</th>${ids.map(t => cell(x, t)).join("")}</tr>`).join("")}</tbody></table>`;
   }
 
@@ -443,11 +444,11 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       const tm = $("team").value, mm = +$("minmin").value || 0;
       if (!tm) return null;
       const ps = st.rows.filter(x => x.team === tm && x.min >= mm).sort((a, b) => b.min - a.min);
-      return { title: `${tm} pair matrix (pair Net per 100)`, sub: settingsLine(), headers: ["Player", ...ps.map(x => x.player.split(" ").slice(-1)[0])], align: "l" + "r".repeat(ps.length), color: [0, ...ps.map(() => 1)],
+      return { title: `${tm}: how each player changes his teammates' Net Rating`, sub: settingsLine(), note: "Read across: the player on the left changes the Net Rating of the teammate at the top by this much (per 100).", headers: ["Player ↓  /  teammate →", ...ps.map(x => x.player.split(" ").slice(-1)[0])], align: "l" + "r".repeat(ps.length), color: [0, ...ps.map(() => 1)],
         rows: ps.map(x => [x.player, ...ps.map(t => { if (t.id === x.id) return null; const q = x.pairs.find(p => p.id === t.id); return q ? q.pO - q.pD : null; })]) };
     }
     const r = sorted(filtered());
-    return { title: `IMPACT leaderboard (${unit})`, sub: settingsLine(), scatter: st.tab === "scatter",
+    return { title: `IMPACT leaderboard (${unit})`, sub: settingsLine(), scatter: st.tab === "scatter", max: 15,
       headers: ["Player", "Team", "Pos", "GP", "Min", "O-IMPACT", "D-IMPACT", "NET-IMPACT", "On ORtg", "On DRtg", "On Net", "On/Off Net"], align: "lllrrrrrrrrr", color: [0, 0, 0, 0, 0, 1, -1, 1, 0, 0, 1, 1],
       rows: r.map(x => [x.player, x.team, x.pos, x.gp, x.min, x[key("o")], x[key("d")], x[key("net")], x.on_o, x.on_d, x.on_net, x.onoff_net]) };
   }
@@ -464,6 +465,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = "#06222e"; ctx.font = "700 20px 'Space Grotesk', Inter, sans-serif"; ctx.fillText(o.title, 24, 38);
     ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; ctx.fillText(o.sub, 24, 58);
+    if (o.note) { ctx.fillStyle = "#06222e"; ctx.font = "600 12px Inter, sans-serif"; ctx.fillText(o.note, 24, 78); }
     ctx.fillStyle = "#06222e"; ctx.fillRect(0, H - 50, W, 50);
     drawMark(ctx, 36, H - 25, 11);
     ctx.fillStyle = "#ffffff"; ctx.font = "600 12px Inter, sans-serif"; ctx.fillText(CREDIT, 58, H - 29);
@@ -492,10 +494,10 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       const W = w + 48, H = h + 126; c.width = W * S; c.height = H * S; ctx.scale(S, S);
       frame(ctx, W, H, { ...o, title: "IMPACT vs On Net (per 100)" }); ctx.drawImage(img, 24, 70, w, h); watermark(ctx, W, H);
     } else {
-      const MAX = 60, rows = o.rows.slice(0, MAX), all = [...rows, ...(o.foot ? [o.foot] : [])];
+      const MAX = o.max || 60, rows = o.rows.slice(0, MAX), all = [...rows, ...(o.foot ? [o.foot] : [])];
       ctx.font = "13px Inter, sans-serif";
       const widths = o.headers.map((h, i) => Math.max(ctx.measureText(h).width, ...all.map(r => ctx.measureText(cellTxt(r[i])).width)) + 20);
-      const W = Math.max(widths.reduce((a, b) => a + b, 0) + 48, 600), RH = 26, top = 76;
+      const W = Math.max(widths.reduce((a, b) => a + b, 0) + 48, 600), RH = 26, top = o.note ? 94 : 76;
       const H = top + RH * (all.length + 1) + (o.rows.length > MAX ? 22 : 0) + 66;
       c.width = W * S; c.height = H * S; ctx.scale(S, S); frame(ctx, W, H, o);
       const drawRow = (row, y, head, bold) => {
@@ -512,7 +514,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       drawRow(o.headers, top + 16, true);
       rows.forEach((r, i) => drawRow(r, top + 16 + RH * (i + 1)));
       if (o.foot) drawRow(o.foot, top + 16 + RH * (rows.length + 1), false, true);
-      if (o.rows.length > MAX) { ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; ctx.fillText(`First ${MAX} of ${o.rows.length} rows · download the CSV for all of them`, 24, top + 16 + RH * (all.length + 1)); }
+      if (o.rows.length > MAX) { ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; ctx.fillText(`Top ${MAX} of ${o.rows.length} · download the CSV for all of them`, 24, top + 16 + RH * (all.length + 1)); }
       watermark(ctx, W, H);
     }
     return new Promise(res => c.toBlob(res, "image/png"));
@@ -572,7 +574,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   }
   $("more").addEventListener("click", () => { const open = $("adv").hidden; $("adv").hidden = !open; $("more").setAttribute("aria-expanded", open); });
   $("reset").addEventListener("click", () => {
-    [["pad", 800], ["bl", 0], ["ol", 0], ["dl", 0]].forEach(([id, v]) => { $(id).value = v; $(id).dispatchEvent(new Event("input")); });
+    [["pad", 0], ["bl", 0], ["ol", 0], ["dl", 0]].forEach(([id, v]) => { $(id).value = v; $(id).dispatchEvent(new Event("input")); });
   });
   $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTab(b.dataset.t); });
   document.querySelectorAll("#t th").forEach(th => {
