@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMPACT · Methodology</title>
+<meta name="description" content="How IMPACT works: a pure on/off NBA impact metric built from pairwise with-or-without-you comparisons, weighted by how much a team depends on each teammate.">
+<meta property="og:title" content="How IMPACT works">
+<meta property="og:url" content="https://impactnba.com/about.html">
+<meta name="twitter:creator" content="@beermonkey">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a long-form explainer from a stats desk: calm, exact, readable.
+   IDEA: the methods box of a newspaper analytics story, opened up.
+   PICTURE: the three-player worked example as a small pairing diagram.
+   COLOUR and TYPE: the leaderboard's ice ground, ink, hot-pink accent; Space Grotesk + Inter.
+   LAYOUT: one reading column with section links; formula and tables set off in cards. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0b2f3e);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#4c6873,#93b4c0);--line:light-dark(#c4dfe8,#1a4556);--pos:light-dark(#0b6f8f,#5cc8ea);--neg:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px;font-size:14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}.top a:hover{text-decoration:underline}
+.top nav{display:flex;gap:18px}.top .brand{font:700 18px "Space Grotesk",sans-serif}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px;text-wrap:balance}
+h2{font:700 26px/1.15 "Space Grotesk",sans-serif;margin:44px 0 10px;text-wrap:balance}
+h3{font:600 18px "Space Grotesk",sans-serif;margin:22px 0 6px}
+p{margin:0 0 14px}
+a{color:var(--pos)}
+.lede{font-size:19px;color:var(--mut)}
+.scroll{overflow-x:auto;display:flex;gap:16px;font-size:14px;padding:8px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0 6px}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;padding:8px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.hook{border-left:4px solid var(--neg)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;color:var(--mut);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+.p{color:var(--pos)}.n{color:var(--neg)}
+.fig{margin:10px 0 18px}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+ul{padding-left:20px;margin:0 0 14px}li{margin:4px 0}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--line);margin-top:48px;padding-top:18px}
+@media(min-width:900px){.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:72px}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top"><a class="brand" href="./">IMPACT</a><nav><a href="./">Leaderboard</a><a href="about.html" aria-current="page">Methodology</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
+
+  <h1>How IMPACT works</h1>
+  <p class="lede">IMPACT (Individual Marginal Pairwise-Adjusted Contribution Total) measures how much a player changes his team's results when he's on the floor. It uses only on/off lineup data. It doesn't use a single box-score stat.</p>
+
+  <nav class="scroll" aria-label="Sections"><a href="#idea">The idea</a><a href="#pairs">Pairs</a><a href="#weights">Weights</a><a href="#formula">Formula</a><a href="#settings">Settings</a><a href="#read">Reading the site</a><a href="#limits">Limits</a><a href="#data">Data</a></nav>
+
+  <h2 id="idea">The idea</h2>
+  <div class="box hook"><p><strong>Picture a player who averages 0 points, 0 rebounds and 0 assists, and shoots 0%.</strong> Yet over hundreds of games and thousands of minutes, his team's Net Rating goes up by 20 points every time he steps on the floor.</p><p style="margin:0">Box-score metrics would call him worthless. He'd actually be one of the most valuable players in the league. IMPACT is built to find him.</p></div>
+  <p>The hard part isn't deciding whether a +20 is valuable. It's deciding whether that +20 belongs to <em>him</em> or to the teammates and opponents he played with. IMPACT handles that by checking the player against every teammate, one pair at a time. If the improvement holds up next to everyone, it's his. If it only shows up next to one star, it's probably about that partnership.</p>
+  <p>IMPACT measures <strong>impact, not talent</strong>. A very good player whose backup also plays in great lineups will show modest impact. A player with a weak backup will show a lot. That's why the site always shows a player's raw on-court Net Rating next to his IMPACT.</p>
+
+  <h2 id="pairs">Step 1: compare every pair</h2>
+  <p>For a player P and each teammate T, IMPACT asks: with T on the floor, how much better are the lineups with P than the lineups where someone else replaces P?</p>
+  <pre>Pair(P, T) = Rating(P and T on together) − Rating(T on, P off)</pre>
+  <p>That's calculated separately for offense (points scored per 100 possessions) and defense (points allowed per 100).</p>
+
+  <h3>A three-player example</h3>
+  <p>Imagine a league where only three players exist and two play at a time: Fox, Wembanyama and Castle.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 640 230" role="img" aria-label="Three pairings: Fox and Wembanyama +20, Castle and Wembanyama +14, Fox and Castle −10">
+      <g font-family="Inter, sans-serif" font-size="15">
+        <line x1="120" y1="60" x2="520" y2="60" stroke="var(--pos)" stroke-width="10" stroke-linecap="round"/>
+        <line x1="120" y1="60" x2="320" y2="190" stroke="var(--neg)" stroke-width="6" stroke-linecap="round"/>
+        <line x1="520" y1="60" x2="320" y2="190" stroke="var(--pos)" stroke-width="8" stroke-linecap="round" stroke-opacity=".7"/>
+        <circle cx="120" cy="60" r="34" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="120" y="65" text-anchor="middle" fill="var(--ink)" font-weight="600">Fox</text>
+        <circle cx="520" cy="60" r="34" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="520" y="65" text-anchor="middle" fill="var(--ink)" font-weight="600">Wemby</text>
+        <circle cx="320" cy="190" r="34" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="320" y="195" text-anchor="middle" fill="var(--ink)" font-weight="600">Castle</text>
+        <rect x="282" y="30" width="76" height="26" rx="6" fill="var(--bg)"/><text x="320" y="49" text-anchor="middle" fill="var(--pos)" font-weight="700">+20 Net</text>
+        <rect x="160" y="112" width="76" height="26" rx="6" fill="var(--bg)"/><text x="198" y="131" text-anchor="middle" fill="var(--neg)" font-weight="700">−10 Net</text>
+        <rect x="404" y="112" width="76" height="26" rx="6" fill="var(--bg)"/><text x="442" y="131" text-anchor="middle" fill="var(--pos)" font-weight="700">+14 Net</text>
+      </g>
+    </svg>
+    <figcaption>Fox + Wemby: ORtg 105, DRtg 85. Fox + Castle: 90, 100. Castle + Wemby: 102, 88.</figcaption>
+  </figure>
+  <p>Fox's pair score with Wemby compares Fox + Wemby with Wemby's minutes without Fox (Castle + Wemby): offense <span class="p">+3</span>, defense <span class="p">−3</span> (fewer points allowed is good), net <span class="p">+6</span>. Doing that for every pair gives Wemby +30 with Fox and +24 with Castle, Fox +6 and −24, and Castle −6 and −30. Wemby drives this team, Fox adds a little on top, and Castle is the weak link.</p>
+  <p>Each player is measured against his replacement, not against zero. So Fox-with-Wemby and Wemby-with-Fox share the same "together" lineups but have different baselines, and nothing is counted twice.</p>
+
+  <h2 id="weights">Step 2: weight by what matters</h2>
+  <p>Not every pairing matters equally. A +10 next to the team's best player over 25 minutes a night should count for more than a −10 next to a deep reserve over 4 minutes. Each pair score is weighted by:</p>
+  <ul>
+    <li><strong>Possessions together.</strong> More shared time means more weight.</li>
+    <li><strong>How much the team depends on that teammate.</strong> This is the gap between the team's overall rating and its rating without him, calculated separately for offense and defense. It uses the size of the gap, so a teammate who drags the team down still counts as important: the team's results depend on his minutes either way. The minimum is 2 points.</li>
+  </ul>
+  <p>The weighted average of a player's offensive pair scores is his <strong>O-IMPACT</strong>, and the defensive version is his <strong>D-IMPACT</strong>. <strong>NET-IMPACT</strong> is the difference.</p>
+
+  <h2 id="formula">The formula</h2>
+<pre>            Σ_T  w_O(P,T) × [ ORtg(P &amp; T on) − ORtg(T on, P off) ]
+O-IMPACT =  ──────────────────────────────────────────────────────
+                            Σ_T  w_O(P,T)
+
+            Σ_T  w_D(P,T) × [ DRtg(P &amp; T on) − DRtg(T on, P off) ]
+D-IMPACT =  ──────────────────────────────────────────────────────
+                            Σ_T  w_D(P,T)
+
+NET-IMPACT = O-IMPACT − D-IMPACT
+
+w_O(P,T) = OffPoss(P &amp; T on) × max( |ORtg(team) − ORtg(team, T off)| , 2 )
+w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 )</pre>
+  <p>Signs follow the usual on/off convention: positive is good on offense, negative is good on defense, positive is good for NET. Scores are per 100 possessions. <strong>Total</strong> multiplies by the player's possessions, and <strong>Per game</strong> divides that by games played.</p>
+  <p>In each player's card on the leaderboard, every teammate's <strong>contribution</strong> (weight share × pair score) is listed, and they add up exactly to his NET-IMPACT.</p>
+
+  <h2 id="settings">Settings you can change</h2>
+  <h3>Padding (default 800 possessions)</h3>
+  <p>Small samples are noisy. Before each rating is calculated, the sample gets this many possessions of team-average play added. Big samples barely move, and small ones get pulled toward average. Set it to 0 for pure, unpadded results. On-court ratings shown beside IMPACT use the same padding.</p>
+  <pre>ORtg(sample) = 100 × [ Points + k × TeamORtg/100 ] / [ OffPoss + k ]</pre>
+  <h3>Blend toward own on/off (default 0)</h3>
+  <p>This pulls each pair score part of the way toward the player's overall on/off. It makes results more stable, at the cost of making IMPACT look more like plain on/off. At 0 the score is purely pairwise.</p>
+  <h3>3P luck adjustments (default 0)</h3>
+  <p>These follow the convention popularized by DataBallr. The offensive slider blends a lineup's actual 3P% with the league average (0 = actual, 50 = half and half, 100 = league average) and recalculates points. The defensive slider does the same for opponents' threes. It's simplified on purpose and doesn't model shot quality.</p>
+  <h3>Exclude Low Leverage</h3>
+  <p>This drops possessions that pbpstats tags as low leverage. It's similar to a garbage-time filter, but it isn't the same as any one site's garbage-time definition. It's available for full seasons, not custom date ranges.</p>
+
+  <h2 id="read">Reading the site</h2>
+  <ul>
+    <li><strong>Leaderboard:</strong> sort, search and filter by team, position, minutes and dates. Switch between Per 100, Per game and Total.</li>
+    <li><strong>Player card:</strong> tap a player to see each teammate's pair scores, weight and contribution.</li>
+    <li><strong>Pair game log:</strong> tap a teammate in the card for game-by-game Impact (On Net − Off Net, raw) with minutes together and apart.</li>
+    <li><strong>Pair matrix:</strong> a whole roster's pair scores at a glance.</li>
+    <li><strong>Scatter:</strong> On Net against NET-IMPACT. Dots in the lower right belong to players in good lineups whose replacement does about as well. Dot size is minutes.</li>
+    <li><strong>Copy and download:</strong> every view can be copied as an image or downloaded as an image or CSV, with the settings printed on it.</li>
+  </ul>
+
+  <h2 id="limits">Limits, honestly</h2>
+  <p>We tested stability by splitting the 2025-26 season into alternating two-week halves and checking how well each player's score in one half predicts the other:</p>
+  <div class="box" style="padding:6px 10px"><table>
+    <thead><tr><th>Setting</th><th>Split-half correlation</th></tr></thead>
+    <tbody><tr><td>Raw on/off Net (for reference)</td><td>0.25</td></tr><tr><td>IMPACT, no padding to speak of</td><td>0.15</td></tr><tr><td>IMPACT, default (800 padding)</td><td>0.20</td></tr><tr><td>IMPACT, 800 padding + strong blend</td><td>0.24</td></tr></tbody>
+  </table></div>
+  <ul>
+    <li><strong>It's noisy.</strong> Every on/off measure is noisy over a partial season, and IMPACT a little more so, because each pair score compares two samples. Read small-minute players with care.</li>
+    <li><strong>Backups of stars look worse.</strong> A star's backup is compared with the star's minutes, so he'll often rank low. That's real impact in context, not a judgment of his talent.</li>
+    <li><strong>No opponent adjustment yet.</strong> Starters face starters more often than bench players do.</li>
+    <li><strong>Early-era data.</strong> Play-by-play from the late 1990s and early 2000s has more substitution errors.</li>
+  </ul>
+
+  <h2 id="data">Data and credits</h2>
+  <p>Lineup possessions, points and three-point data come from the free public API at <a href="https://www.pbpstats.com">pbpstats.com</a> by Darryl Blackport, which is supported by its community on Patreon. The data refreshes once a day, overnight Hawaii time, and requests are kept light. Positions come from ESPN team rosters. IMPACT is free and for information only. It's not affiliated with the NBA, its teams, pbpstats or ESPN.</p>
+  <p class="foot">IMPACT model developed by Scott Perfecto at impactnba.com. Follow on X <a href="https://x.com/beermonkey">@beermonkey</a>.</p>
+</div></section>
+</body>
+</html>

@@ -1,0 +1,53 @@
+name: Daily data refresh
+
+on:
+  schedule:
+    - cron: "13 13 * * *"   # 13:13 UTC = 3:13 am Hawaii, after the night's games are processed
+  workflow_dispatch: {}      # "Run workflow" button for a manual refresh
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Remember current game count
+        run: python3 -c "import json,glob; f=sorted(glob.glob('data/*_rs_games.json'))[-1]; print(len(json.load(open(f))['games']))" > /tmp/before.txt
+
+      - name: Refresh current season from pbpstats
+        run: python3 scripts/refresh.py --season auto --dir data
+
+      - name: Sanity checks
+        run: |
+          python3 - <<'EOF'
+          import json, glob, sys
+          g = sorted(glob.glob("data/*_rs_games.json"))[-1]
+          s = g.replace("_games", "")
+          before = int(open("/tmp/before.txt").read())
+          after = len(json.load(open(g))["games"])
+          teams = len(json.load(open(s))["teams"])
+          print(f"games {before} -> {after}; teams {teams}")
+          if after < before or teams != 30:
+              sys.exit("Sanity check failed: not publishing")
+          EOF
+
+      - name: Commit updated data
+        run: |
+          git config user.name "impactnba-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Data refresh $(date -u +%Y-%m-%d)"
+          git push

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMPACT · NBA player impact from on/off data</title>
+<meta name="description" content="IMPACT measures how much each NBA player changes his team's results, using only on/off and with-or-without-you lineup data. No box-score stats.">
+<meta property="og:title" content="IMPACT · NBA player impact from on/off data">
+<meta property="og:description" content="A pure on/off impact metric: how much better each player's lineups are than whoever replaces him. By Scott Perfecto (@beermonkey).">
+<meta property="og:url" content="https://impactnba.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:creator" content="@beermonkey">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sports-desk stats table — precise, quiet, numbers first.
+   IDEA: the agate page of a newspaper sports section, rebuilt as a live tool.
+   PICTURE: the leaderboard itself, with a centred +/- bar for NET-IMPACT; matrix and scatter as alternate views.
+   COLOUR and TYPE: ice ground, ink text, one hot-pink accent for negatives; Space Grotesk + Inter.
+   LAYOUT: modest title, one control strip, view tabs, the active view filling the screen; notes below. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0b2f3e);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#4c6873,#93b4c0);--line:light-dark(#c4dfe8,#1a4556);--pos:light-dark(#0b6f8f,#5cc8ea);--neg:#ff2e7e;--hi:light-dark(#eef8fb,#0f3a4b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4vw,44px)/1.05 "Space Grotesk",sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}
+input[type=range]{padding:0;min-height:44px;accent-color:var(--pos);width:150px}
+input:disabled{opacity:.45}
+input:focus-visible,select:focus-visible,button:focus-visible,th:focus-visible,td:focus-visible,tr:focus-visible{outline:2px solid var(--neg);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:500 14px Inter,sans-serif;border:0;background:transparent;color:var(--ink);min-height:44px;padding:0 12px;cursor:pointer}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.btn{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer}
+.chk{flex-direction:row!important;align-items:center;min-height:44px;gap:8px!important;color:var(--ink)!important}
+.chk input{min-height:auto;width:20px;height:20px;accent-color:var(--pos)}
+.val{font-variant-numeric:tabular-nums;color:var(--ink)}
+.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0 0}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mut);margin:12px 2px 8px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:12px;color:var(--mut);text-align:right;user-select:none;position:sticky;top:0;background:var(--card)}
+#t th{cursor:pointer}
+th.l,td.l{text-align:left}td{text-align:right}
+th[aria-sort] {color:var(--ink)}th[aria-sort=descending]::after{content:" ▼"}th[aria-sort=ascending]::after{content:" ▲"}
+tr:hover td{background:var(--hi)}
+td.name{font-weight:600;position:sticky;left:0;background:var(--card)}
+tr:hover td.name{background:var(--hi)}
+.grp{border-left:2px solid var(--line)}
+.p{color:var(--pos)}.n{color:var(--neg)}
+.bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.bar i{display:block;width:90px;height:8px;position:relative;background:var(--line);border-radius:4px}
+.bar i b{position:absolute;top:0;bottom:0;border-radius:4px}
+.empty{padding:30px;text-align:center;color:var(--mut);white-space:normal}
+tr.row{cursor:pointer}tr.open td{background:var(--hi)}
+td.card{padding:0;background:var(--bg);white-space:normal;text-align:left}
+.cardin{padding:14px 16px 18px;max-width:960px}
+.cardin h3,.dlg h3{font:600 17px "Space Grotesk",sans-serif;margin:0 0 2px}
+.cs{font-size:13px;color:var(--mut);margin:0 0 10px;white-space:normal}
+.cardin table,.dlg table{background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.cardin td,.cardin th,.dlg th{position:static}
+tfoot td{font-weight:600;border-bottom:0}
+tr.pr{cursor:pointer}
+/* matrix */
+.mx td,.mx th{padding:0;border:1px solid var(--line)}
+.mx th{font-size:11px;padding:6px;position:static;background:var(--card)}
+.mx th.v{writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;height:120px;vertical-align:bottom}
+.mx th.rh{text-align:left;position:sticky;left:0;z-index:1}
+.mx td button{all:unset;display:block;width:46px;height:34px;text-align:center;font-size:12px;cursor:pointer;color:var(--ink)}
+.mx td button:focus-visible{outline:2px solid var(--neg)}
+.mx td.self{background:var(--line)}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin:8px 2px}
+.legend i{display:block;width:140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#ff2e7e,transparent 50%,#1d9bc4)}
+/* scatter */
+.fig{position:relative;min-height:440px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tip2{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;display:none}
+/* dialog */
+.ov{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:none;align-items:flex-start;justify-content:center;padding:4vh 10px;z-index:9;overflow:auto}
+.ov.on{display:flex}
+.dlg{background:var(--bg);border-radius:14px;max-width:760px;width:100%;padding:16px 16px 20px;border:1px solid var(--line)}
+.dlg .hd{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;font-size:15px;color:var(--mut)}
+.notes h2{font:600 17px "Space Grotesk",sans-serif;color:var(--ink);margin:0 0 4px}
+.notes p{margin:0}
+.tip{font-size:12px;color:var(--mut);margin:6px 2px 0}
+[hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;font-size:14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}.top a:hover{text-decoration:underline}
+.top nav{display:flex;gap:18px}.top .brand{font:700 18px "Space Grotesk",sans-serif}
+a{color:var(--pos)}
+.acts{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.acts .btn{min-height:40px}
+.msg{font-size:12px;color:var(--mut);min-width:0}
+@media(max-width:600px){.ctrl{gap:10px}input[type=range]{width:120px}.bar i{width:50px}th,td{padding:7px 8px}.mx td button{width:40px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top"><a class="brand" href="./">IMPACT</a><nav><a href="./" aria-current="page">Leaderboard</a><a href="about.html">Methodology</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
+  <h1>IMPACT leaderboard</h1>
+  <p class="sub">Individual Marginal Pairwise-Adjusted Contribution Total: how much better each player's lineups are than whoever replaces him next to each teammate, weighted by shared possessions and how much the team depends on that teammate. No box-score stats.</p>
+
+  <div class="ctrl" role="group" aria-label="Filters">
+    <label>Season<select id="season"></select></label>
+    <label>Type<select id="stype"><option value="rs">Regular season</option><option value="po">Playoffs</option></select></label>
+    <label>From<input id="from" type="date"></label>
+    <label>To<input id="to" type="date"></label>
+    <button class="btn" id="clr" type="button">Full season</button>
+    <label>Search<input id="q" type="search" placeholder="Player" autocomplete="off"></label>
+    <label>Team<select id="team"><option value="">All teams</option></select></label>
+    <label>Position<select id="pos"><option value="">All</option><option value="G">Guards</option><option value="F">Forwards</option><option value="C">Centers</option></select></label>
+    <label>Min. minutes<input id="minmin" type="number" min="0" step="25" value="150" style="width:100px"></label>
+    <label>View<div class="seg" id="view">
+      <button data-v="100" aria-pressed="true">Per 100</button><button data-v="pg" aria-pressed="false">Per game</button><button data-v="tot" aria-pressed="false">Total</button>
+    </div></label>
+    <label class="chk"><input id="lev" type="checkbox">Exclude Low Leverage</label>
+    <label>Offensive 3P luck adj. <span class="val" id="olv">0</span><input id="ol" type="range" min="0" max="100" step="5" value="0"></label>
+    <label>Defensive 3P luck adj. <span class="val" id="dlv">0</span><input id="dl" type="range" min="0" max="100" step="5" value="0"></label>
+    <label>Padding <span class="val" id="padv">800 poss</span><input id="pad" type="range" min="0" max="1600" step="100" value="800"></label>
+    <label>Blend toward own on/off <span class="val" id="blv">0</span><input id="bl" type="range" min="0" max="100" step="5" value="0"></label>
+  </div>
+  <p class="tip" id="rangenote">Luck sliders blend actual 3P% (own or opponent) with the league average: 0 = actual, 100 = league average. Padding applies to IMPACT and the on-court ratings alike; 0 shows pure, unshrunk results. Blend pulls each pairing toward the player's overall on/off: 0 = purely pairwise. Date ranges use game-by-game data; Exclude Low Leverage is only available for full seasons.</p>
+
+  <div class="tabs"><div class="seg" role="tablist" id="tabs">
+    <button role="tab" data-t="board" aria-selected="true">Leaderboard</button><button role="tab" data-t="matrix" aria-selected="false">Pair matrix</button><button role="tab" data-t="scatter" aria-selected="false">Scatter</button>
+  </div>
+  <div class="acts" aria-label="Snapshot"><span class="msg" id="xmsg" role="status"></span><button class="btn" data-x="copyimg" data-s="view" type="button">Copy</button><button class="btn" data-x="copy" data-s="view" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="view" type="button" hidden>Download CSV</button><button class="btn dl" data-x="png" data-s="view" type="button" hidden>Download image</button></div></div>
+  <div class="meta"><span id="count">Loading data…</span><span id="asof"></span></div>
+
+  <div id="v-board">
+    <div class="scroll">
+      <table id="t">
+        <thead><tr>
+          <th class="l" data-k="player">Player</th><th class="l" data-k="team">Team</th><th class="l" data-k="pos">Pos</th>
+          <th data-k="gp">GP</th><th data-k="min">Min</th>
+          <th class="grp" data-k="o">O-IMPACT</th><th data-k="d">D-IMPACT</th><th data-k="net">NET-IMPACT</th>
+          <th class="grp" data-k="on_o">On ORtg</th><th data-k="on_d">On DRtg</th><th data-k="on_net">On Net</th><th data-k="onoff_net">On/Off Net</th>
+        </tr></thead>
+        <tbody id="tb"><tr><td colspan="12" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="v-matrix" hidden>
+    <p class="cs">Each cell is the pair score (Net per 100): the row player's lineups with the column teammate, minus that teammate's lineups without him. Uses the padding and luck settings above. Tap a cell for the game-by-game log.</p>
+    <div class="legend"><span>Worse</span><i></i><span>Better</span></div>
+    <div class="scroll" id="mx"></div>
+  </div>
+
+  <div id="v-scatter" hidden>
+    <p class="cs">Up and right: good lineups, and better than the replacement. Down and right: good lineups, but the replacement does about as well. Dot area = minutes. Tap a dot to open his card.</p>
+    <div class="legend" style="margin:0 2px 10px">Color by <div class="seg" id="cby"><button data-c="sign" aria-pressed="true">IMPACT +/−</button><button data-c="pos" aria-pressed="false">Position</button></div></div>
+    <div class="fig" id="fig"><svg id="sv" role="img" aria-label="NET-IMPACT versus On Net scatter plot"></svg><div class="tip2" id="tt"></div></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap notes">
+  <div><h2>Reading a score</h2><p>O-IMPACT +10 means his team scores about 10 more points per 100 possessions with him than with his replacement, averaged across his teammates. For D-IMPACT, negative is good. NET-IMPACT = O-IMPACT − D-IMPACT. It measures impact relative to the roster, not talent: compare it with On Net.</p></div>
+  <div><h2>Settings</h2><p>Defaults (tuned on split-half 2025-26 data): 800 possessions of team-average padding per sample, no blend, dependence floor of 2 points. Less padding is purer but noisier. Per 100 inflates low-minute players, so read it alongside Min.</p></div>
+  <div><h2>Data</h2><p>Lineup possessions and points from <a href="https://www.pbpstats.com">pbpstats.com</a>, refreshed daily; positions from ESPN rosters. Free, for information only; not affiliated with the NBA. Full details on the <a href="about.html">methodology page</a>. IMPACT model developed by Scott Perfecto; follow on X <a href="https://x.com/beermonkey">@beermonkey</a>. Exclude Low Leverage removes possessions pbpstats tags as Low leverage; it is not a garbage-time rule.</p></div>
+</div></section>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="gl-h"><div class="dlg" id="dlg"></div></div>
+
+<script src="impact.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const st = { view: "100", sort: "net", dir: -1, tab: "board", data: null, games: null, rows: [], open: null };
+  const fmt = (v, d = 1, sign = true) => v == null || !isFinite(v) ? "–" : (sign && v > 0 ? "+" : "") + v.toFixed(d);
+  const fmtp = (v, d = 1) => v == null || !isFinite(v) ? "–" : v < 0 ? `(${Math.abs(v).toFixed(d)})` : v.toFixed(d);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const cls = (v, good) => v == null ? "" : (good ? v > 0 : v < 0) ? "p" : "n";
+  const key = k => ({ o: { "100": "o100", pg: "o_pg", tot: "o_tot" }, d: { "100": "d100", pg: "d_pg", tot: "d_tot" }, net: { "100": "net100", pg: "net_pg", tot: "net_tot" } }[k]?.[st.view] || k);
+  const bar = (n, mx) => { const w = Math.min(50, Math.abs(n) / mx * 50); return `<i aria-hidden="true"><b style="${n >= 0 ? `left:50%;width:${w}%;background:var(--pos)` : `right:50%;width:${w}%;background:var(--neg)`}"></b></i>`; };
+  const opts = () => ({ lev: $("lev").checked && !rangeOn() ? "nolow" : "all", offLuck: +$("ol").value / 100, defLuck: +$("dl").value / 100, lg3: st.data.lg3, pad: +$("pad").value, priorK: +$("bl").value * 20, floor: 2 });
+  const rangeOn = () => !!(st.games && ($("from").value || $("to").value) && ($("from").value !== st.games.first || $("to").value !== st.games.last));
+  const inRange = gi => { const d = st.games.games[gi][1]; return (!$("from").value || d >= $("from").value) && (!$("to").value || d <= $("to").value); };
+
+  // Build team objects (same shape as season files) from game rows within the date range
+  function rangeTeams() {
+    return Object.entries(st.games.teams).map(([abbr, rows]) => {
+      const agg = {}, gp = {}, secs = {};
+      for (const r of rows) {
+        if (!inRange(r[0])) continue;
+        const a = agg[r[1]] || (agg[r[1]] = [r[1], 0, 0, 0, 0, 0, 0, 0, 0]);
+        for (let i = 2; i < 10; i++) a[i - 1] += r[i];
+        for (const id of r[1].split("-")) { (gp[id] || (gp[id] = new Set())).add(r[0]); secs[id] = (secs[id] || 0) + r[10]; }
+      }
+      const players = {};
+      for (const id in gp) players[id] = [st.games.names[id] || id, gp[id].size, Math.round(secs[id] / 60), posMap[id] || ""];
+      return { abbr, all: Object.values(agg), players };
+    }).filter(t => t.all.length);
+  }
+  function recompute() {
+    if (!st.data) return;
+    const o = opts(), teams = rangeOn() ? rangeTeams() : st.data.teams;
+    $("lev").disabled = rangeOn();
+    st.rows = teams.flatMap(t => IMPACT.computeTeam(t, o));
+    render();
+  }
+  function filtered() {
+    const q = $("q").value.trim().toLowerCase(), tm = $("team").value, ps = $("pos").value, mm = +$("minmin").value || 0;
+    return st.rows.filter(x => x.min >= mm && (!tm || x.team === tm) && (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q)));
+  }
+  function render() {
+    const r = filtered();
+    const rng = rangeOn() ? ` · ${$("from").value || st.games.first} to ${$("to").value || st.games.last}` : "";
+    $("count").textContent = `${r.length} players · ${st.view === "100" ? "per 100 possessions" : st.view === "pg" ? "per game" : "total"}${rng}`;
+    if (st.tab === "board") renderBoard(r); else if (st.tab === "matrix") renderMatrix(); else renderScatter(r);
+  }
+  function renderBoard(r) {
+    const dig = st.view === "tot" ? 0 : 1;
+    r = sorted(r);
+    const nk = key("net"), mx = Math.max(1, ...r.map(x => Math.abs(x[nk])));
+    document.querySelectorAll("#t th").forEach(th => th.dataset.k === st.sort ? th.setAttribute("aria-sort", st.dir < 0 ? "descending" : "ascending") : th.removeAttribute("aria-sort"));
+    $("tb").innerHTML = r.length ? r.map(x => {
+      const n = x[nk], uid = x.id + "|" + x.team, open = st.open === uid;
+      return `<tr class="row${open ? " open" : ""}" data-u="${esc(uid)}" tabindex="0" aria-expanded="${open}"><td class="l name">${esc(x.player)}</td><td class="l">${esc(x.team)}</td><td class="l">${esc(x.pos)}</td><td>${x.gp}</td><td>${x.min}</td>
+      <td class="grp ${cls(x[key("o")], 1)}">${fmt(x[key("o")], dig)}</td><td class="${cls(x[key("d")], 0)}">${fmt(x[key("d")], dig)}</td>
+      <td><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n, dig)}</b></span>${bar(n, mx)}</span></td>
+      <td class="grp">${fmt(x.on_o, 1, false)}</td><td>${fmt(x.on_d, 1, false)}</td><td class="${cls(x.on_net, 1)}">${fmt(x.on_net)}</td><td class="${cls(x.onoff_net, 1)}">${fmt(x.onoff_net)}</td></tr>${open ? card(x) : ""}`;
+    }).join("") : `<tr><td colspan="12" class="empty">No players match these filters.</td></tr>`;
+  }
+  function card(x) {
+    const ps = [...x.pairs].sort((a, b) => (b.shO + b.shD) - (a.shO + a.shD));
+    const m = Math.max(1, ...ps.map(q => Math.abs(q.pO - q.pD)));
+    const can = !!st.games;
+    const rows = ps.map(q => {
+      const n = q.pO - q.pD;
+      return `<tr class="${can ? "pr" : ""}" ${can ? `tabindex="0" data-p="${esc(x.id)}" data-t="${esc(q.id)}" data-team="${esc(x.team)}"` : ""}><td class="l">${esc(q.name)}${can ? " ›" : ""}</td><td>${q.poss}</td><td>${q.depO.toFixed(1)}</td><td>${q.depD.toFixed(1)}</td>
+      <td class="${cls(q.pO, 1)}">${fmt(q.pO)}</td><td class="${cls(q.pD, 0)}">${fmt(q.pD)}</td>
+      <td><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n)}</b></span>${bar(n, m)}</span></td>
+      <td>${((q.shO + q.shD) * 50).toFixed(0)}%</td><td class="${cls(q.contrib, 1)}">${fmt(q.contrib, 2)}</td></tr>`;
+    }).join("");
+    return `<tr class="cardrow"><td colspan="12" class="card"><div class="cardin">
+      <h3>${esc(x.player)} · teammate breakdown</h3>
+      <p class="cs">Each row compares lineups with ${esc(x.player)} and this teammate against the teammate's lineups without him (per 100 possessions). Weight = share of the score, from possessions together × the teammate's dependence. Contribution = weight × pair score; contributions add up to NET-IMPACT per 100.${can ? " Tap a teammate for the game-by-game log." : ""}</p>
+      <div class="scroll"><table><thead><tr><th class="l">Teammate</th><th>Poss together</th><th>Dep O</th><th>Dep D</th><th>Pair O</th><th>Pair D</th><th>Pair Net</th><th>Weight</th><th>Contribution</th></tr></thead>
+      <tbody>${rows}</tbody><tfoot><tr><td class="l" colspan="8">NET-IMPACT per 100</td><td class="${cls(x.net100, 1)}">${fmt(x.net100, 2)}</td></tr></tfoot></table></div>
+    </div></td></tr>`;
+  }
+
+  // Pair matrix for one team
+  function renderMatrix() {
+    const tm = $("team").value, mm = +$("minmin").value || 0;
+    if (!tm) { $("mx").innerHTML = `<p class="empty">Pick a team in the Team filter to see its pair matrix.</p>`; return; }
+    const ps = st.rows.filter(x => x.team === tm && x.min >= mm).sort((a, b) => b.min - a.min);
+    if (!ps.length) { $("mx").innerHTML = `<p class="empty">No players meet the minutes filter.</p>`; return; }
+    const ids = ps.map(x => x.id), short = n => n.split(" ").slice(-1)[0];
+    const cell = (x, tid) => {
+      if (x.id === tid) return `<td class="self"></td>`;
+      const q = x.pairs.find(p => p.id === tid);
+      if (!q) return `<td></td>`;
+      const n = q.pO - q.pD, a = Math.min(1, Math.abs(n) / 15), col = n >= 0 ? `rgba(29,155,196,${a})` : `rgba(255,46,126,${a})`;
+      return `<td style="background:${col}"><button data-p="${esc(x.id)}" data-t="${esc(tid)}" data-team="${esc(tm)}" title="${esc(x.player)} with ${esc(q.name)}: ${fmt(n)} per 100 · ${q.poss} poss together">${fmt(n, 0)}</button></td>`;
+    };
+    $("mx").innerHTML = `<table class="mx"><thead><tr><th class="rh">Player ↓ with teammate →</th>${ps.map(x => `<th class="v">${esc(short(x.player))}</th>`).join("")}</tr></thead>
+      <tbody>${ps.map(x => `<tr><th class="rh">${esc(x.player)}</th>${ids.map(t => cell(x, t)).join("")}</tr>`).join("")}</tbody></table>`;
+  }
+
+  // Scatter: On Net (x) vs NET-IMPACT per 100 (y)
+  let pts = [];
+  function renderScatter(r) {
+    st.scat = r; drawScatter();
+  }
+  function drawScatter() {
+    const s = $("sv"), r = st.scat || [], W = s.clientWidth, H = s.clientHeight;
+    if (!W || !H) return;
+    const m = { l: 46, r: 14, t: 14, b: 40 };
+    if (!r.length) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" font-size="14">No players match these filters.</text>`; return; }
+    const xs = r.map(x => x.on_net ?? 0), ys = r.map(x => x.net100);
+    const pad = v => Math.max(5, Math.ceil(v / 5) * 5);
+    const x0 = -pad(-Math.min(...xs, 0)), x1 = pad(Math.max(...xs, 0)), y0 = -pad(-Math.min(...ys, 0)), y1 = pad(Math.max(...ys, 0));
+    const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+    const maxMin = Math.max(...r.map(x => x.min), 1), narrow = W < 520;
+    const tick = (a, b) => { const step = (b - a) > 40 ? 10 : 5, out = []; for (let v = Math.ceil(a / step) * step; v <= b; v += step) out.push(v); return out; };
+    let g = "";
+    for (const v of tick(x0, x1)) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)" ${v === 0 ? 'stroke-width="2"' : ""}/>${narrow && v % 10 ? "" : `<text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle" font-size="11" fill="var(--mut)">${v > 0 ? "+" : ""}${v}</text>`}`;
+    for (const v of tick(y0, y1)) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v === 0 ? 'stroke-width="2"' : ""}/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${v > 0 ? "+" : ""}${v}</text>`;
+    g += `<text x="${(W + m.l) / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mut)">On Net (per 100)</text><text transform="translate(12 ${(H - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mut)">NET-IMPACT (per 100)</text>`;
+    const RMAX = narrow ? 12 : 16, rad = mn => Math.max(2.5, RMAX * Math.sqrt(mn / maxMin));
+    const POSC = { G: "#1d7fd1", F: "#e8a317", C: "#8a4fd6" }, colr = x => st.cby === "pos" ? (POSC[x.pos] || "#888888") : x.net100 >= 0 ? "var(--pos)" : "var(--neg)";
+    pts = r.map(x => ({ x, cx: X(x.on_net ?? 0), cy: Y(x.net100), rr: rad(x.min) })).sort((a, b) => b.rr - a.rr);
+    g += pts.map((p, i) => `<circle data-i="${i}" cx="${p.cx}" cy="${p.cy}" r="${p.rr}" fill="${colr(p.x)}" fill-opacity=".5" stroke="var(--card)" stroke-width="1" style="cursor:pointer"/>`).join("");
+    // legend: three reference sizes, plus position colors when used
+    const nice = v => v >= 1000 ? Math.round(v / 500) * 500 : Math.max(50, Math.round(v / 100) * 100);
+    const refs = [...new Set([nice(maxMin / 4), nice(maxMin / 2), nice(maxMin)])].filter(v => v <= maxMin * 1.15);
+    const lx = m.l + 12, ly = m.t + 10, lw = refs.reduce((a, v) => a + rad(v) * 2 + 34, 0) + 16, lh = RMAX * 2 + 30 + (st.cby === "pos" ? 20 : 0);
+    g += `<rect x="${lx - 8}" y="${ly - 6}" width="${Math.max(lw, 150)}" height="${lh}" rx="6" fill="var(--card)" fill-opacity=".9" stroke="var(--line)"/>`;
+    g += `<text x="${lx}" y="${ly + 8}" font-size="11" fill="var(--mut)">Minutes</text>`;
+    let ox = lx;
+    for (const v of refs) { const rr = rad(v), cy = ly + 16 + RMAX; g += `<circle cx="${ox + rr}" cy="${cy}" r="${rr}" fill="none" stroke="var(--mut)"/><text x="${ox + rr * 2 + 4}" y="${cy + 4}" font-size="11" fill="var(--mut)">${v}</text>`; ox += rr * 2 + 34; }
+    if (st.cby === "pos") { let px = lx; for (const [k, c] of Object.entries(POSC)) { const cy = ly + RMAX * 2 + 30; g += `<circle cx="${px + 5}" cy="${cy}" r="5" fill="${c}"/><text x="${px + 14}" y="${cy + 4}" font-size="11" fill="var(--mut)">${k}</text>`; px += 40; } }
+    const lab = [...pts].sort((a, b) => Math.abs(b.x.net100) * b.x.min - Math.abs(a.x.net100) * a.x.min).slice(0, narrow ? 5 : 10);
+    g += lab.map(p => { const nm = p.x.player.split(" ").slice(-1)[0], left = p.cx + p.rr + 8 + nm.length * 6.5 > W - m.r;
+      return `<text x="${left ? p.cx - p.rr - 3 : p.cx + p.rr + 3}" y="${p.cy + 4}" text-anchor="${left ? "end" : "start"}" font-size="11" fill="var(--ink)" style="pointer-events:none">${esc(nm)}</text>`; }).join("");
+    s.innerHTML = g;
+  }
+  st.cby = "sign";
+  $("cby").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.cby = b.dataset.c; $("cby").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawScatter(); });
+  const ro = new ResizeObserver(() => { if (st.tab === "scatter") drawScatter(); }); ro.observe($("sv"));
+  $("sv").addEventListener("pointermove", e => {
+    const c = e.target.closest("circle"), tt = $("tt");
+    if (!c) { tt.style.display = "none"; return; }
+    const p = pts[+c.dataset.i], b = $("fig").getBoundingClientRect();
+    tt.textContent = `${p.x.player} (${p.x.team}) · IMPACT ${fmt(p.x.net100)} · On Net ${fmt(p.x.on_net)} · ${p.x.min} min`;
+    tt.style.display = "block"; tt.style.left = Math.min(e.clientX - b.left + 10, b.width - tt.offsetWidth - 4) + "px"; tt.style.top = (e.clientY - b.top - 34) + "px";
+  });
+  $("sv").addEventListener("click", e => {
+    const c = e.target.closest("circle"); if (!c) return;
+    const p = pts[+c.dataset.i]; st.open = p.x.id + "|" + p.x.team; $("q").value = p.x.player; setTab("board");
+  });
+
+  // Pair game log: P with T, game by game (raw, luck-adjusted points)
+  function gameLog(pid, tid, team) {
+    const G = st.games, o = opts(), rows = G.teams[team] || [], name = id => G.names[id] || id;
+    const per = {};
+    for (const r of rows) {
+      if (!inRange(r[0])) continue;
+      const ids = r[1].split("-"), hasT = ids.includes(tid), hasP = ids.includes(pid);
+      if (!hasT) continue;
+      const pts = r[4] + 3 * o.offLuck * (r[7] * o.lg3 - r[6]), opp = r[5] + 3 * o.defLuck * (r[9] * o.lg3 - r[8]);
+      const g = per[r[0]] || (per[r[0]] = { on: [0, 0, 0, 0, 0], off: [0, 0, 0, 0, 0] });
+      const b = hasP ? g.on : g.off; b[0] += r[2]; b[1] += r[3]; b[2] += pts; b[3] += opp; b[4] += r[10];
+    }
+    const net = b => b[0] && b[1] ? 100 * b[2] / b[0] - 100 * b[3] / b[1] : null;
+    const tg = G.games.map((g, i) => [g, i]).filter(([g, i]) => (g[2] === team || g[3] === team) && inRange(i));
+    const tot = { on: [0, 0, 0, 0, 0], off: [0, 0, 0, 0, 0] };
+    const body = tg.map(([g, i], n) => {
+      const d = per[i], home = g[2] === team, opp = home ? g[3] : "@" + g[2];
+      if (d) for (const k of ["on", "off"]) d[k].forEach((v, j) => tot[k][j] += v);
+      const on = d && d.on[0] ? net(d.on) : null, off = d && d.off[0] ? net(d.off) : null;
+      const imp = on != null && off != null ? on - off : null;
+      const mn = b => b && b[4] ? Math.round(b[4] / 60) : "–";
+      const dt = new Date(g[1] + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      return `<tr><td>${n + 1}</td><td class="l">${dt}</td><td class="l">${esc(opp)}</td><td class="${cls(imp, 1)}">${fmtp(imp)}</td><td>${fmtp(on)}</td><td>${fmtp(off)}</td><td>${d ? mn(d.on) : "–"}</td><td>${d ? mn(d.off) : "–"}</td></tr>`;
+    }).join("");
+    const tOn = net(tot.on), tOff = net(tot.off), tImp = tOn != null && tOff != null ? tOn - tOff : null;
+    st.log = { title: `${name(pid)}'s impact on ${name(tid)}`, sub: `${team} · ${rangeOn() ? `${$("from").value || G.first} to ${$("to").value || G.last}` : "season to date"} · Impact = On Net − Off Net (raw)`,
+      headers: ["Game", "Date", "Opponent", "Impact", "On Net", "Off Net", "On Min", "Off Min"], align: "rllrrrrr", color: [0, 0, 0, 1, 0, 0, 0, 0],
+      rows: tg.map(([g, i], n) => { const d = per[i], on = d && d.on[0] ? net(d.on) : null, off = d && d.off[0] ? net(d.off) : null;
+        return [n + 1, g[1], g[2] === team ? g[3] : "@" + g[2], on != null && off != null ? on - off : null, on, off, d && d.on[4] ? Math.round(d.on[4] / 60) : null, d && d.off[4] ? Math.round(d.off[4] / 60) : null]; }),
+      foot: ["Total", "", "", tImp, tOn, tOff, Math.round(tot.on[4] / 60), Math.round(tot.off[4] / 60)] };
+    const pn = name(pid).split(" ").slice(-1)[0], tn = name(tid).split(" ").slice(-1)[0];
+
+    $("dlg").innerHTML = `<div class="hd"><div><h3 id="gl-h">${esc(name(pid))}'s impact on ${esc(name(tid))}</h3>
+      <p class="cs">${esc(team)} · ${rangeOn() ? `${esc($("from").value || G.first)} to ${esc($("to").value || G.last)}` : "season to date"}. Impact = On Net − Off Net, raw (no padding). On Net = team Net Rating with both on the court. Off Net = ${esc(tn)} on, ${esc(pn)} off. Minutes are ${esc(tn)}'s minutes with and without ${esc(pn)}.</p></div>
+      <button class="btn" id="glx" type="button" aria-label="Close">Close</button></div>
+      <div class="acts" style="margin:0 0 10px"><span class="msg" id="gmsg" role="status"></span><button class="btn" data-x="copyimg" data-s="log" type="button">Copy</button><button class="btn" data-x="copy" data-s="log" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="log" type="button" ${dlr ? "" : "hidden"}>Download CSV</button><button class="btn dl" data-x="png" data-s="log" type="button" ${dlr ? "" : "hidden"}>Download image</button></div>
+      <div class="scroll"><table><thead><tr><th>Game</th><th class="l">Date</th><th class="l">Opponent</th><th>Impact</th><th>On Net</th><th>Off Net</th><th>On Min</th><th>Off Min</th></tr></thead>
+      <tbody>${body || `<tr><td colspan="8" class="empty">No games in this range.</td></tr>`}</tbody>
+      <tfoot><tr><td class="l" colspan="3">Total</td><td class="${cls(tImp, 1)}">${fmtp(tImp)}</td><td>${fmtp(tOn)}</td><td>${fmtp(tOff)}</td><td>${Math.round(tot.on[4] / 60)}</td><td>${Math.round(tot.off[4] / 60)}</td></tr></tfoot></table></div>`;
+    $("ov").classList.add("on"); $("glx").focus();
+  }
+  const closeLog = () => $("ov").classList.remove("on");
+  $("ov").addEventListener("click", e => { if (e.target.id === "ov" || e.target.id === "glx") closeLog(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeLog(); });
+  const openPair = el => { if (!st.games) return; gameLog(el.dataset.p, el.dataset.t, el.dataset.team); };
+  $("mx").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) openPair(b); });
+
+  // snapshots: copy, CSV, image (credit line ready for a future watermark)
+  const SITE_URL = "impactnba.com";
+  const CREDIT = `IMPACT model developed by Scott Perfecto${SITE_URL ? " at " + SITE_URL : ""}. Follow on X @beermonkey`;
+  const MARK = "IMPACT · @beermonkey";
+  let dlr = null;
+  // Inside Claude's viewer, files go through its downloads capability; on the public site, through a normal browser download.
+  const native = { save: ({ filename, data }) => { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: "text/csv" })); const a = document.createElement("a"); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return Promise.resolve({ status: "saved" }); } };
+  if (!window.claude) { dlr = native; document.querySelectorAll(".dl").forEach(b => b.hidden = false); }
+  else (async () => { try { dlr = await window.claude.use("downloads"); } catch (e) { dlr = null; } document.querySelectorAll(".dl").forEach(b => b.hidden = !dlr); })();
+  const settingsLine = () => {
+    const d = st.data, rng = rangeOn() ? `${$("from").value || st.games.first} to ${$("to").value || st.games.last}` : "full season";
+    const lev = $("lev").checked && !rangeOn() ? " · excl. low leverage" : "";
+    return `${d.season} ${d.type.toLowerCase()} · ${rng} · padding ${$("pad").value} · luck O${$("ol").value}/D${$("dl").value} · blend ${$("bl").value}${lev}`;
+  };
+  const cellTxt = (v, d = 1) => v == null || (typeof v === "number" && !isFinite(v)) ? "" : typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(d)) : String(v);
+  function sorted(r) {
+    const k = key(st.sort);
+    return [...r].sort((a, b) => { const x = a[k], y = b[k]; if (typeof x === "string") return st.dir * x.localeCompare(y); return st.dir * ((x ?? -1e9) - (y ?? -1e9)); });
+  }
+  function snapshot(scope) {
+    if (scope === "log") return st.log;
+    if (!st.data) return null;
+    const unit = st.view === "100" ? "per 100" : st.view === "pg" ? "per game" : "total";
+    if (st.tab === "matrix") {
+      const tm = $("team").value, mm = +$("minmin").value || 0;
+      if (!tm) return null;
+      const ps = st.rows.filter(x => x.team === tm && x.min >= mm).sort((a, b) => b.min - a.min);
+      return { title: `${tm} pair matrix (pair Net per 100)`, sub: settingsLine(), headers: ["Player", ...ps.map(x => x.player.split(" ").slice(-1)[0])], align: "l" + "r".repeat(ps.length), color: [0, ...ps.map(() => 1)],
+        rows: ps.map(x => [x.player, ...ps.map(t => { if (t.id === x.id) return null; const q = x.pairs.find(p => p.id === t.id); return q ? q.pO - q.pD : null; })]) };
+    }
+    const r = sorted(filtered());
+    return { title: `IMPACT leaderboard (${unit})`, sub: settingsLine(), scatter: st.tab === "scatter",
+      headers: ["Player", "Team", "Pos", "GP", "Min", "O-IMPACT", "D-IMPACT", "NET-IMPACT", "On ORtg", "On DRtg", "On Net", "On/Off Net"], align: "lllrrrrrrrrr", color: [0, 0, 0, 0, 0, 1, -1, 1, 0, 0, 1, 1],
+      rows: r.map(x => [x.player, x.team, x.pos, x.gp, x.min, x[key("o")], x[key("d")], x[key("net")], x.on_o, x.on_d, x.on_net, x.onoff_net]) };
+  }
+  const today = () => new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  const stamp = () => `${CREDIT} · Data: pbpstats.com · ${today()}`;
+  const toText = (o, sep) => {
+    const q = v => sep === "," && /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+    const line = row => row.map((v, i) => q(cellTxt(v, typeof v === "number" && i > 0 ? 1 : 1))).join(sep);
+    return [o.title, o.sub, "", line(o.headers), ...o.rows.map(line), ...(o.foot ? [line(o.foot)] : []), "", stamp()].join("\n");
+  };
+  const fname = (o, ext) => (o.title.replace(/[^\w\s'-]/g, "").replace(/\s+/g, "_").slice(0, 60) || "impact") + "." + ext;
+  const LIGHT = { "var(--pos)": "#0b6f8f", "var(--neg)": "#ff2e7e", "var(--ink)": "#06222e", "var(--mut)": "#4c6873", "var(--line)": "#c4dfe8", "var(--card)": "#ffffff", "var(--bg)": "#dff1f7", "currentColor": "#06222e" };
+  function frame(ctx, W, H, o) {
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#06222e"; ctx.font = "700 20px 'Space Grotesk', Inter, sans-serif"; ctx.fillText(o.title, 24, 38);
+    ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; ctx.fillText(o.sub, 24, 58);
+    ctx.fillStyle = "#06222e"; ctx.fillRect(0, H - 50, W, 50);
+    ctx.fillStyle = "#ffffff"; ctx.font = "600 12px Inter, sans-serif"; ctx.fillText(CREDIT, 24, H - 29);
+    ctx.fillStyle = "#93b4c0"; ctx.font = "11px Inter, sans-serif"; ctx.fillText(`Data: pbpstats.com · ${today()}`, 24, H - 12);
+  }
+  function watermark(ctx, W, H) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 64, W, H - 114); ctx.clip();
+    ctx.translate(W / 2, H / 2); ctx.rotate(-Math.PI / 6);
+    ctx.fillStyle = "rgba(6,34,46,0.07)"; ctx.font = "700 22px 'Space Grotesk', Inter, sans-serif"; ctx.textAlign = "center";
+    const span = Math.hypot(W, H);
+    for (let y = -span / 2; y < span / 2; y += 110) for (let x = -span / 2; x < span / 2; x += 340) ctx.fillText(MARK, x + (Math.round(y / 110) % 2 ? 170 : 0), y);
+    ctx.restore();
+  }
+  async function toPng(o) {
+    const c = document.createElement("canvas"), ctx = c.getContext("2d"), S = 2;
+    if (o.scatter) {
+      const svg = $("sv"), w = svg.clientWidth, h = svg.clientHeight;
+      let m = svg.innerHTML; for (const [k, v] of Object.entries(LIGHT)) m = m.split(k).join(v);
+      const xml = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" font-family="Inter, sans-serif">${m}</svg>`;
+      const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml); await img.decode();
+      const W = w + 48, H = h + 126; c.width = W * S; c.height = H * S; ctx.scale(S, S);
+      frame(ctx, W, H, { ...o, title: "IMPACT vs On Net (per 100)" }); ctx.drawImage(img, 24, 70, w, h); watermark(ctx, W, H);
+    } else {
+      const MAX = 60, rows = o.rows.slice(0, MAX), all = [...rows, ...(o.foot ? [o.foot] : [])];
+      ctx.font = "13px Inter, sans-serif";
+      const widths = o.headers.map((h, i) => Math.max(ctx.measureText(h).width, ...all.map(r => ctx.measureText(cellTxt(r[i])).width)) + 20);
+      const W = Math.max(widths.reduce((a, b) => a + b, 0) + 48, 600), RH = 26, top = 76;
+      const H = top + RH * (all.length + 1) + (o.rows.length > MAX ? 22 : 0) + 66;
+      c.width = W * S; c.height = H * S; ctx.scale(S, S); frame(ctx, W, H, o);
+      const drawRow = (row, y, head, bold) => {
+        let x = 24;
+        row.forEach((v, i) => {
+          const t = head ? v : cellTxt(v), right = o.align[i] === "r";
+          ctx.font = (head || bold ? "600 " : "") + (head ? "12px" : "13px") + " Inter, sans-serif";
+          ctx.fillStyle = head ? "#4c6873" : o.color[i] && typeof v === "number" ? ((o.color[i] > 0 ? v > 0 : v < 0) ? "#0b6f8f" : "#ff2e7e") : "#06222e";
+          ctx.textAlign = right ? "right" : "left"; ctx.fillText(t, right ? x + widths[i] - 10 : x + (i ? 10 : 0), y);
+          x += widths[i];
+        });
+        ctx.textAlign = "left"; ctx.fillStyle = "#c4dfe8"; ctx.fillRect(24, y + 8, W - 48, 1);
+      };
+      drawRow(o.headers, top + 16, true);
+      rows.forEach((r, i) => drawRow(r, top + 16 + RH * (i + 1)));
+      if (o.foot) drawRow(o.foot, top + 16 + RH * (rows.length + 1), false, true);
+      if (o.rows.length > MAX) { ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; ctx.fillText(`First ${MAX} of ${o.rows.length} rows · download the CSV for all of them`, 24, top + 16 + RH * (all.length + 1)); }
+      watermark(ctx, W, H);
+    }
+    return new Promise(res => c.toBlob(res, "image/png"));
+  }
+  async function doExport(btn) {
+    const scope = btn.dataset.s, kind = btn.dataset.x, msg = $(scope === "log" ? "gmsg" : "xmsg"), o = snapshot(scope);
+    const say = t => { msg.textContent = t; clearTimeout(msg._t); msg._t = setTimeout(() => msg.textContent = "", 4000); };
+    if (!o) return say(st.tab === "matrix" ? "Pick a team first." : "Nothing to export yet.");
+    try {
+      if (kind === "copy") {
+        const text = toText(o, "\t");
+        try { await navigator.clipboard.writeText(text); }
+        catch (e) { const ta = document.createElement("textarea"); ta.value = text; document.body.append(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); if (!ok) throw e; }
+        return say("Data copied. Paste into a sheet.");
+      }
+      if (kind === "copyimg") {
+        if (!window.ClipboardItem || !navigator.clipboard?.write) return say("This browser can't copy images. Use Download image.");
+        try { await navigator.clipboard.write([new ClipboardItem({ "image/png": toPng(o) })]); }
+        catch (e) { return say("Image copy was blocked here. Use Download image."); }
+        return say("Image copied. Paste it anywhere.");
+      }
+      if (!dlr) return say("Downloads aren't available here.");
+      const data = kind === "csv" ? toText(o, ",") : await toPng(o);
+      await dlr.save({ filename: fname(o, kind === "csv" ? "csv" : "png"), data });
+      say("Saved.");
+    } catch (e) {
+      const c = e && e.code;
+      say(c === "declined" ? "Download cancelled." : c === "rate_limited" ? "One moment, then try again." : c === "host_unavailable" ? "Open this page in a browser to download." : "Couldn't export that.");
+    }
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("button[data-x]"); if (b) doExport(b); });
+
+  // events
+  const toggle = tr => { const u = tr.dataset.u; st.open = st.open === u ? null : u; render(); };
+  $("tb").addEventListener("click", e => { const pr = e.target.closest("tr.pr"); if (pr) return openPair(pr); const tr = e.target.closest("tr.row"); if (tr) toggle(tr); });
+  $("tb").addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const pr = e.target.closest("tr.pr"); if (pr) { e.preventDefault(); return openPair(pr); }
+    const tr = e.target.closest("tr.row"); if (tr) { e.preventDefault(); toggle(tr); }
+  });
+  let timer;
+  const later = () => { clearTimeout(timer); timer = setTimeout(recompute, 60); };
+  $("ol").addEventListener("input", e => { $("olv").textContent = e.target.value; later(); });
+  $("dl").addEventListener("input", e => { $("dlv").textContent = e.target.value; later(); });
+  $("pad").addEventListener("input", e => { $("padv").textContent = +e.target.value ? e.target.value + " poss" : "0 (pure)"; later(); });
+  $("bl").addEventListener("input", e => { $("blv").textContent = e.target.value; later(); });
+  $("lev").addEventListener("change", recompute);
+  ["from", "to"].forEach(id => $(id).addEventListener("change", recompute));
+  $("clr").addEventListener("click", () => { if (st.games) { $("from").value = st.games.first; $("to").value = st.games.last; } recompute(); });
+  ["q", "team", "pos", "minmin"].forEach(id => $(id).addEventListener("input", render));
+  $("view").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.view = b.dataset.v; $("view").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
+  function setTab(t) {
+    st.tab = t;
+    $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t));
+    ["board", "matrix", "scatter"].forEach(k => $("v-" + k).hidden = k !== t);
+    render();
+  }
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTab(b.dataset.t); });
+  document.querySelectorAll("#t th").forEach(th => {
+    th.tabIndex = 0;
+    const go = () => { const k = th.dataset.k; if (st.sort === k) st.dir *= -1; else { st.sort = k; st.dir = (k === "player" || k === "team" || k === "pos" || k === "d" || k === "on_d") ? 1 : -1; } render(); };
+    th.addEventListener("click", go); th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+
+  // data loading
+  const cache = {};
+  let manifest = null, posMap = {};
+  const getJSON = f => cache[f] || (cache[f] = fetch(f).then(r => { if (!r.ok) throw 0; return r.json(); }));
+  function load() {
+    const f = `${$("season").value}_${$("stype").value}`;
+    if (!manifest.files.includes(f)) { st.data = null; st.games = null; st.rows = []; $("count").textContent = ""; $("asof").textContent = ""; $("tb").innerHTML = `<tr><td colspan="12" class="empty">No ${$("stype").value === "po" ? "playoff" : "regular-season"} data for ${esc($("season").value)} yet.</td></tr>`; return; }
+    $("count").textContent = "Loading…";
+    const hasGames = (manifest.games || []).includes(f);
+    Promise.all([getJSON(`data/${f}.json`), hasGames ? getJSON(`data/${f}_games.json`) : Promise.resolve(null)]).then(([d, g]) => {
+      st.data = d; st.games = g;
+      d.teams.forEach(t => Object.values(t.players).length && Object.entries(t.players).forEach(([id, p]) => { p[3] = posMap[id] || p[3] || ""; }));
+      if (g) { g.first = g.games[0][1]; g.last = g.games[g.games.length - 1][1]; }
+      ["from", "to"].forEach(id => { $(id).disabled = !g; $(id).min = g ? g.first : ""; $(id).max = g ? g.last : ""; });
+      $("from").value = g ? g.first : ""; $("to").value = g ? g.last : ""; $("clr").disabled = !g;
+      const cur = $("team").value, abbrs = d.teams.map(t => t.abbr).sort();
+      $("team").innerHTML = `<option value="">All teams</option>` + abbrs.map(a => `<option${a === cur ? " selected" : ""}>${esc(a)}</option>`).join("");
+      $("asof").textContent = `${d.season} ${d.type.toLowerCase()} · ${manifest.asof[f] || ""}${g ? "" : " · date ranges and game logs not yet available for this season"}`;
+      recompute();
+    }).catch(() => { $("tb").innerHTML = `<tr><td colspan="12" class="empty">Couldn't load the data file.</td></tr>`; });
+  }
+  $("season").addEventListener("change", load); $("stype").addEventListener("change", load);
+  Promise.all([getJSON("data/index.json"), getJSON("data/positions.json").catch(() => ({}))]).then(([m, p]) => {
+    manifest = m; posMap = p;
+    $("season").innerHTML = m.seasons.map(s => `<option>${esc(s)}</option>`).join("");
+    load();
+  }).catch(() => { $("tb").innerHTML = `<tr><td colspan="12" class="empty">Couldn't load the data index.</td></tr>`; });
+}
+</script>
+</body>
+</html>
