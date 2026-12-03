@@ -334,7 +334,11 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
     const maxMin = Math.max(...r.map(x => x.min), 1), narrow = W < 520;
     const tick = (a, b) => { const step = (b - a) > 40 ? 10 : 5, out = []; for (let v = Math.ceil(a / step) * step; v <= b; v += step) out.push(v); return out; };
-    let g = "";
+    const q = (xa, xb, ya, yb, c, o) => `<rect x="${X(xa)}" y="${Y(yb)}" width="${X(xb) - X(xa)}" height="${Y(ya) - Y(yb)}" fill="var(--${c})" fill-opacity="${o}"/>`;
+    const ql = (x, y, a, t, c) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="11" font-weight="600" fill="var(--${c})">${t}</text>`;
+    let g = q(0, x1, 0, y1, "pos", .13) + q(x0, 0, 0, y1, "pos", .05) + q(0, x1, y0, 0, "neg", .05) + q(x0, 0, y0, 0, "neg", .13)
+      + ql(X(x1) - 8, Y(y1) + 16, "end", narrow ? "Good" : "Good lineups · better than replacement", "pos")
+      + ql(X(x0) + 8, Y(y0) - 8, "start", narrow ? "Bad" : "Poor lineups · worse than replacement", "neg");
     for (const v of tick(x0, x1)) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)" ${v === 0 ? 'stroke-width="2"' : ""}/>${narrow && v % 10 ? "" : `<text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle" font-size="11" fill="var(--mut)">${v > 0 ? "+" : ""}${v}</text>`}`;
     for (const v of tick(y0, y1)) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v === 0 ? 'stroke-width="2"' : ""}/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${v > 0 ? "+" : ""}${v}</text>`;
     g += `<text x="${(W + m.l) / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mut)">On Net (per 100)</text><text transform="translate(12 ${(H - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mut)">NET-IMPACT (per 100)</text>`;
