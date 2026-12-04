@@ -184,6 +184,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       <label>Min. minutes<input id="minmin" type="number" min="0" step="25" value="150" inputmode="numeric" style="width:110px"></label>
       <label class="chk"><input id="lev" type="checkbox">Exclude Low Leverage</label>
       <label class="chk" id="grpl" hidden title="Count a relocated or renamed team's earlier years with today's team (e.g. Seattle with OKC, New Jersey with Brooklyn)"><input id="grp" type="checkbox">Group franchise history</label>
+      <label class="chk" id="onepl" hidden title="Peak views: show only each player's best season or stretch"><input id="onep" type="checkbox">Peak views: one entry per player</label>
     </fieldset>
     <fieldset><legend>Model</legend>
       <label>Padding <span class="val" id="padv">0 (pure)</span><input id="pad" type="range" min="0" max="1600" step="100" value="0"></label>
@@ -315,7 +316,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     return st.rows.filter(x => x.min >= mm && (!sel.size || sel.has(x.team)) && (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q)));
   }
   function badge() {
-    const n = [rangeOn(), $("pos").value, +$("minmin").value !== (st.career ? CDEF[st.cview] : 150), $("lev").checked && levOK(), grouped(), +$("pad").value !== 0, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
+    const n = [rangeOn(), $("pos").value, +$("minmin").value !== (st.career ? CDEF[st.cview] : 150), $("lev").checked && levOK(), grouped(), st.career && $("onep").checked, +$("pad").value !== 0, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
     $("advn").textContent = n ? n : "";
     $("more").setAttribute("aria-label", n ? `Filters and settings, ${n} changed` : "Filters and settings");
   }
@@ -536,7 +537,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
         rows: S.flatMap(r => r.pts.map(p => [r.x.player, p.s.season, p.s.teams.join("/"), p.s.age == null ? null : Math.floor(p.s.age), p.s.gp, p.s.min, p.s.o, p.s.d, p.s.net])) };
     }
     if (st.career) {
-      const r = careerView(), cols = CCOLS(), lab = { tot: "career net points added", rate: "career, per 100", peak1: "peak season, per 100", peak3: "peak 3 straight seasons, per 100" }[st.cview];
+      const one = $("onep").checked, r = careerView(), cols = CCOLS(), lab = { tot: "career net points added", rate: "career, per 100", peak1: one ? "best season per player, per 100" : "best seasons, per 100", peak3: one ? "best 3 straight seasons per player, per 100" : "best 3-season stretches, per 100" }[st.cview];
       return { title: `IMPACT all-time: ${lab}${st.teams.size ? ` (${[...st.teams].join("/")}${grouped() ? " franchise" : ""} seasons only)` : ""}`, sub: `${typ} · ${st.cdata.seasons[0]} to ${st.cdata.seasons[st.cdata.seasons.length - 1]} · min ${(+$("minmin").value).toLocaleString()} minutes${st.cview.startsWith("peak") ? " per season" : ""} · ${model}`, max: 15,
         headers: cols.map(c => c[1]), align: cols.map(c => ["player", "teams", "pos", "span"].includes(c[0]) ? "l" : "r").join(""), color: cols.map(c => c[0] === "o" || c[0] === "net" ? 1 : c[0] === "d" ? -1 : 0), dec: cols.map(c => ["o", "d", "net"].includes(c[0]) ? (st.cview === "tot" ? 0 : 1) : null), teamCol: st.cview.startsWith("peak") ? 1 : undefined,
         rows: r.map(x => cols.map(([k]) => k === "player" ? x.player + (x.pre ? " ✱" : "") : k === "teams" ? (x.pteams || x.teams).join(st.cview.startsWith("peak") ? "/" : ", ") : k === "age" ? (x.age == null ? null : Math.floor(x.age)) : k === "o" || k === "d" || k === "net" ? (st.cview === "tot" ? Math.round(x.val[k]) : x.val[k]) : x[k])) };
@@ -671,6 +672,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   $("pad").addEventListener("input", e => { $("padv").textContent = +e.target.value ? e.target.value + " poss" : "0 (pure)"; later(); });
   $("bl").addEventListener("input", e => { $("blv").textContent = e.target.value; later(); });
   $("lev").addEventListener("change", recompute);
+  $("onep").addEventListener("change", () => { track("one-per-player-" + $("onep").checked); render(); });
   $("grp").addEventListener("change", () => {
     if (grouped()) st.teams = new Set([...st.teams].map(a => FRANCHISE[a] || a));
     buildTeams(careerTeams()); track("group-franchise-" + $("grp").checked); render();
@@ -710,6 +712,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   $("reset").addEventListener("click", () => {
     [["pad", 0], ["bl", 0], ["ol", 0], ["dl", 0]].forEach(([id, v]) => { $(id).value = v; $(id).dispatchEvent(new Event("input")); });
     if ($("grp").checked) { $("grp").checked = false; $("grp").dispatchEvent(new Event("change")); }
+    if ($("onep").checked) { $("onep").checked = false; render(); }
   });
   $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTab(b.dataset.t); });
   document.querySelectorAll("#t th").forEach(th => {
@@ -810,18 +813,20 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     for (const x of st.crows ? careerRowsFor(sel) : []) {
       if (!keep(x)) continue;
       if (v === "tot" || v === "rate") { if (x.min >= mm) out.push({ ...x, val: v === "tot" ? x.tot : x.rate, span: yrs(x), age: null }); continue; }
-      let best = null;
+      // every qualifying season (or 3-season stretch) is its own entry, unless "one entry per player" is on
+      const cands = [];
       if (v === "peak1") {
-        for (const s of x.ss) if (s.min >= mm && (!best || s.net > best.val.net)) best = { val: { o: s.o, d: s.d, net: s.net }, gp: s.gp, min: s.min, span: s.season, age: s.age, pteams: s.teams };
+        for (const s of x.ss) if (s.min >= mm) cands.push({ val: { o: s.o, d: s.d, net: s.net }, gp: s.gp, min: s.min, span: s.season, age: s.age, pteams: s.teams });
       } else {
         for (let i = 0; i + 2 < x.ss.length; i++) {
           const w = x.ss.slice(i, i + 3); if (w[2].y - w[0].y !== 2) continue;
           const min = w.reduce((a, s) => a + s.min, 0); if (min < 3 * mm) continue;
           const op = w.reduce((a, s) => a + s.op, 0), dp = w.reduce((a, s) => a + s.dp, 0), o = 100 * w.reduce((a, s) => a + s.oT, 0) / op, d = 100 * w.reduce((a, s) => a + s.dT, 0) / dp;
-          if (!best || o - d > best.val.net) best = { val: { o, d, net: o - d }, gp: w.reduce((a, s) => a + s.gp, 0), min, span: `${w[0].season}–${w[2].season.slice(5)}`, age: w[0].age, pteams: [...new Set(w.flatMap(s => s.teams))] };
+          cands.push({ val: { o, d, net: o - d }, gp: w.reduce((a, s) => a + s.gp, 0), min, span: `${w[0].season}–${w[2].season.slice(5)}`, age: w[0].age, pteams: [...new Set(w.flatMap(s => s.teams))] });
         }
       }
-      if (best) out.push({ ...x, ...best });
+      if ($("onep").checked) { const b = cands.sort((a, c) => c.val.net - a.val.net)[0]; if (b) out.push({ ...x, ...b, key: x.id }); }
+      else for (const c of cands) out.push({ ...x, ...c, key: x.id + "|" + c.span });
     }
     const k = st.csort, g = x => k === "o" || k === "d" || k === "net" ? x.val[k] : x[k];
     return out.sort((a, b) => { const p = g(a), r = g(b); if (typeof p === "string") return st.cdir * p.localeCompare(r); return st.cdir * ((p ?? -1e9) - (r ?? -1e9)); });
@@ -833,12 +838,12 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   function renderCareer() {
     const r = careerView(), cols = CCOLS(), dig = st.cview === "tot" ? 0 : 1, mx = Math.max(1, ...r.slice(0, 200).map(x => Math.abs(x.val.net)));
     $("cth").innerHTML = cols.map(([k, h, c]) => `<th class="${c}" data-k="${k}" tabindex="0"${k === st.csort ? ` aria-sort="${st.cdir < 0 ? "descending" : "ascending"}"` : ""}>${h}</th>`).join("");
-    const lab = { tot: "career totals: net points added", rate: "career per 100 possessions", peak1: "best single season, per 100", peak3: "best 3 straight seasons, per 100" }[st.cview];
-    $("count").textContent = st.crows ? `${r.length} players · ${lab}` : "Loading career data…";
+    const one = $("onep").checked, lab = { tot: "career totals: net points added", rate: "career per 100 possessions", peak1: one ? "best season per player, per 100" : "best seasons, per 100", peak3: one ? "best 3 straight seasons per player, per 100" : "best 3-season stretches, per 100" }[st.cview];
+    $("count").textContent = st.crows ? `${r.length} ${st.cview.startsWith("peak") && !one ? (st.cview === "peak1" ? "seasons" : "stretches") : "players"} · ${lab}` : "Loading career data…";
     $("asof").textContent = st.cdata ? `Career ${$("stype").value === "po" ? "playoffs" : "regular season"} · ${st.cdata.seasons[0]} to ${st.cdata.seasons[st.cdata.seasons.length - 1]} · ${st.cdata.asof || ""}` : "";
     const shown = r.slice(0, 300);
     $("ctb").innerHTML = shown.length ? shown.map((x, i) => {
-      const open = st.copen === x.id, n = x.val.net;
+      const key = x.key || x.id, open = st.copen === key, n = x.val.net;
       const cells = cols.map(([k, , c]) => {
         if (k === "player") return `<td class="l name"><span class="rk">${i + 1}</span>${esc(x.player)}${x.pre ? ` <span title="Career began before 1996-97" class="rk">✱</span>` : ""}</td>`;
         if (k === "teams") return `<td class="${c}">${teamCell(x, st.cview.startsWith("peak") ? 2 : 3)}</td>`;
@@ -850,10 +855,10 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
         if (k === "d") return `<td class="${c} ${cls(x.val.d, 0)}">${fmt(x.val.d, dig)}</td>`;
         return `<td class="grp-m"><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n, dig)}</b></span>${bar(n, mx)}</span></td>`;
       }).join("");
-      return `<tr class="row crow${open ? " open" : ""}" data-c="${esc(x.id)}" tabindex="0" aria-expanded="${open}">${cells}</tr>${open ? ccard(x, cols.length) : ""}`;
+      return `<tr class="row crow${open ? " open" : ""}" data-c="${esc(key)}" tabindex="0" aria-expanded="${open}">${cells}</tr>${open ? ccard(x, cols.length) : ""}`;
     }).join("") : `<tr><td colspan="${cols.length}" class="empty">${st.crows ? "No players match these filters. Try a lower minimum." : "Loading…"}</td></tr>`;
     const mm = +$("minmin").value || 0;
-    $("cnote").innerHTML = `${r.length > 300 ? `Showing the top 300 of ${r.length}; search or filter to find others. ` : ""}${st.cview.startsWith("peak") ? `Min. minutes applies per season${st.cview === "peak3" ? ` (a 3-season stretch needs ${(3 * mm).toLocaleString()} total)` : ""}. ` : `Min. ${mm.toLocaleString()} career minutes. `}Data starts in 1996-97: ✱ marks players whose careers began earlier, so only their seasons from 1996-97 on are counted. ${st.cview === "tot" ? "Points added = each season's NET-IMPACT per 100 × his possessions, summed. " : ""}${st.teams.size ? `With a team filter on, only each player's seasons with that team count${grouped() ? ", including the franchise's earlier names" : ""}. ` : ""}Age is as of Feb. 1 of each season. Low Leverage filtering is off in career views so every era is measured the same way.`;
+    $("cnote").innerHTML = `${r.length > 300 ? `Showing the top 300 of ${r.length}; search or filter to find others. ` : ""}${st.cview.startsWith("peak") ? `${$("onep").checked ? "One entry per player. " : "Every qualifying season is ranked, so a player can appear more than once (Settings has a one-per-player option). "}Min. minutes applies per season${st.cview === "peak3" ? ` (a 3-season stretch needs ${(3 * mm).toLocaleString()} total)` : ""}. ` : `Min. ${mm.toLocaleString()} career minutes. `}Data starts in 1996-97: ✱ marks players whose careers began earlier, so only their seasons from 1996-97 on are counted. ${st.cview === "tot" ? "Points added = each season's NET-IMPACT per 100 × his possessions, summed. " : ""}${st.teams.size ? `With a team filter on, only each player's seasons with that team count${grouped() ? ", including the franchise's earlier names" : ""}. ` : ""}Age is as of Feb. 1 of each season. Low Leverage filtering is off in career views so every era is measured the same way.`;
   }
   function ccard(x, span) {
     const rows = x.ss.map(s => `<tr><td class="l">${esc(s.season)}</td><td class="l">${s.teams.map(t => tm(t)).join(" ")}</td><td>${s.age == null ? "–" : Math.floor(s.age)}</td><td>${s.gp}</td><td>${s.min.toLocaleString()}</td><td class="opt ${cls(s.o, 1)}">${fmt(s.o)}</td><td class="opt ${cls(s.d, 0)}">${fmt(s.d)}</td><td class="${cls(s.net, 1)}"><b>${fmt(s.net)}</b></td><td class="${cls(s.oT - s.dT, 1)}">${fmt(s.oT - s.dT, 0)}</td></tr>`).join("");
@@ -956,7 +961,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     document.querySelectorAll('#tabs [data-t="matrix"], #tabs [data-t="scatter"]').forEach(b => b.hidden = on);
     ["from", "to", "clr", "lev"].forEach(id => $(id).disabled = on || (id !== "lev" && !st.games));
     $("lev").parentElement.title = on ? "Off in career views so every era is measured the same way" : "";
-    $("grpl").hidden = !on;
+    $("grpl").hidden = !on; $("onepl").hidden = !on;
     if (on) {
       // career views start from the default model settings
       [["pad", 0, "padv", "0 (pure)"], ["bl", 0, "blv", "0"], ["ol", 0, "olv", "0"], ["dl", 0, "dlv", "0"]].forEach(([id, v, l, t]) => { $(id).value = v; $(l).textContent = t; });
