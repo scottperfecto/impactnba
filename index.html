@@ -239,7 +239,13 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // team colors (primary, secondary): colors only, no logos
   const TEAMC = { ATL: ["#E03A3E", "#C1D32F"], BOS: ["#007A33", "#BA9653"], BKN: ["#000000", "#FFFFFF"], CHA: ["#1D1160", "#00788C"], CHI: ["#CE1141", "#000000"], CLE: ["#860038", "#FDBB30"], DAL: ["#00538C", "#B8C4CA"], DEN: ["#0E2240", "#FEC524"], DET: ["#C8102E", "#1D42BA"], GSW: ["#1D428A", "#FFC72C"], HOU: ["#CE1141", "#000000"], IND: ["#002D62", "#FDBB30"], LAC: ["#C8102E", "#1D428A"], LAL: ["#552583", "#FDB927"], MEM: ["#5D76A9", "#12173F"], MIA: ["#98002E", "#F9A01B"], MIL: ["#00471B", "#EEE1C6"], MIN: ["#0C2340", "#78BE20"], NOP: ["#0C2340", "#C8102E"], NYK: ["#006BB6", "#F58426"], OKC: ["#007AC1", "#EF3B24"], ORL: ["#0077C0", "#000000"], PHI: ["#006BB6", "#ED174C"], PHX: ["#1D1160", "#E56020"], POR: ["#E03A3E", "#000000"], SAC: ["#5A2D81", "#63727A"], SAS: ["#000000", "#C4CED4"], TOR: ["#CE1141", "#000000"], UTA: ["#3E2680", "#000000"], WAS: ["#002B5C", "#E31837"] };
-  const chip = t => { const c = TEAMC[t]; return c ? `<i class="tc" style="--a:${c[0]};--b:${c[1]}" aria-hidden="true"></i>` : ""; };
+  // Relocated/renamed franchises: pbpstats labels every season with today's abbreviation, so restore the name the team had that season.
+  Object.assign(TEAMC, { NJN: ["#002A60", "#CD1041"], SEA: ["#00653A", "#FFC200"], VAN: ["#00B2A9", "#E43C40"], CHH: ["#00778B", "#280071"], NOH: ["#00778B", "#FDB927"], NOK: ["#00778B", "#FDB927"], WSB: ["#002566", "#CF142B"] });
+  const BOBCATS = ["#F26532", "#2C5697"];
+  const histAbbr = (a, y) => a === "BKN" && y <= 2011 ? "NJN" : a === "OKC" && y <= 2007 ? "SEA" : a === "MEM" && y <= 2000 ? "VAN" : a === "WAS" && y <= 1996 ? "WSB"
+    : a === "CHA" && y <= 2001 ? "CHH" : a === "NOP" && y <= 2012 ? (y === 2005 || y === 2006 ? "NOK" : "NOH") : a;
+  const seasonY = () => st.data ? parseInt(st.data.season) : 9999;
+  const chip = t => { const c = t === "CHA" && seasonY() >= 2004 && seasonY() <= 2013 ? BOBCATS : TEAMC[t]; return c ? `<i class="tc" style="--a:${c[0]};--b:${c[1]}" aria-hidden="true"></i>` : ""; };
   const tm = t => `${chip(t)}${esc(t)}`;
   const cls = (v, good) => v == null ? "" : (good ? v > 0 : v < 0) ? "p" : "n";
   const key = k => ({ o: { "100": "o100", pg: "o_pg", tot: "o_tot" }, d: { "100": "d100", pg: "d_pg", tot: "d_tot" }, net: { "100": "net100", pg: "net_pg", tot: "net_tot" } }[k]?.[st.view] || k);
@@ -671,6 +677,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const hasGames = (manifest.games || []).includes(f);
     Promise.all([getJSON(`data/${f}.json`), hasGames ? getJSON(`data/${f}_games.json`) : Promise.resolve(null)]).then(([d, g]) => {
       st.data = d; st.games = g;
+      d.teams.forEach(t => { t.abbr = histAbbr(t.abbr, parseInt(d.season)); });
       d.teams.forEach(t => Object.values(t.players).length && Object.entries(t.players).forEach(([id, p]) => { p[3] = posMap[id] || p[3] || ""; }));
       if (g) { g.first = g.games[0][1]; g.last = g.games[g.games.length - 1][1]; }
       ["from", "to"].forEach(id => { $(id).disabled = !g; $(id).min = g ? g.first : ""; $(id).max = g ? g.last : ""; });
