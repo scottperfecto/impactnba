@@ -8,6 +8,7 @@ git config user.email "actions@users.noreply.github.com"
 for i in 1 2 3 4 5 6; do
   git fetch -q origin main && git reset -q --hard origin/main
   python3 scripts/merge_out.py "$OUT"
+  node scripts/build_career.js data || { echo "Career build failed"; exit 1; }
   git add data
   if git diff --cached --quiet; then echo "No changes"; exit 0; fi
   git commit -q -m "$MSG"

@@ -242,8 +242,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   // Relocated/renamed franchises: pbpstats labels every season with today's abbreviation, so restore the name the team had that season.
   Object.assign(TEAMC, { NJN: ["#002A60", "#CD1041"], SEA: ["#00653A", "#FFC200"], VAN: ["#00B2A9", "#E43C40"], CHH: ["#00778B", "#280071"], NOH: ["#00778B", "#FDB927"], NOK: ["#00778B", "#FDB927"], WSB: ["#002566", "#CF142B"] });
   const BOBCATS = ["#F26532", "#2C5697"];
-  const histAbbr = (a, y) => a === "BKN" && y <= 2011 ? "NJN" : a === "OKC" && y <= 2007 ? "SEA" : a === "MEM" && y <= 2000 ? "VAN" : a === "WAS" && y <= 1996 ? "WSB"
-    : a === "CHA" && y <= 2001 ? "CHH" : a === "NOP" && y <= 2012 ? (y === 2005 || y === 2006 ? "NOK" : "NOH") : a;
+  const histAbbr = IMPACT.histAbbr;
   const seasonY = () => st.data ? parseInt(st.data.season) : 9999;
   const chip = t => { const c = t === "CHA" && seasonY() >= 2004 && seasonY() <= 2013 ? BOBCATS : TEAMC[t]; return c ? `<i class="tc" style="--a:${c[0]};--b:${c[1]}" aria-hidden="true"></i>` : ""; };
   const tm = t => `${chip(t)}${esc(t)}`;

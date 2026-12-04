@@ -4,12 +4,13 @@
   function prep(rows) {
     const ids = [], index = {};
     const L = rows.map(r => {
-      let m = 0;
+      let m = 0, h = 0; // two 30-bit words, so rosters up to 60 players fit
       for (const id of r[0].split("-")) {
         if (!(id in index)) { index[id] = ids.length; ids.push(id); }
-        m |= 1 << index[id];
+        const k = index[id];
+        if (k < 30) m |= 1 << k; else h |= 1 << (k - 30);
       }
-      return { m, op: r[1], dp: r[2], pts: r[3], opp: r[4], f3m: r[5], f3a: r[6], of3m: r[7], of3a: r[8] };
+      return { m, h, op: r[1], dp: r[2], pts: r[3], opp: r[4], f3m: r[5], f3a: r[6], of3m: r[7], of3a: r[8] };
     });
     return { ids, L };
   }
@@ -28,19 +29,22 @@
     });
     if (!top || !tdp) return [];
     const tO = 100 * tp / top, tD = 100 * to / tdp;
-    // agg(with mask w, without mask x): sums over lineups containing all of w and none of x
-    const agg = (w, x) => {
+    // agg(with players w, without players x): sums over lineups containing all of w and none of x.
+    // w and x are arrays of player indexes; masks are split across two words (see prep).
+    const mk = ks => { let m = 0, h = 0; for (const k of ks) { if (k < 30) m |= 1 << k; else h |= 1 << (k - 30); } return [m, h]; };
+    const agg = (wk, xk) => {
+      const [w, wh] = mk(wk), [x, xh] = mk(xk);
       let op = 0, dp = 0, a = 0, b = 0;
       for (let i = 0; i < P.L.length; i++) {
-        const m = P.L[i].m;
-        if ((m & w) === w && (m & x) === 0) { op += P.L[i].op; dp += P.L[i].dp; a += pts[i]; b += opp[i]; }
+        const m = P.L[i].m, h = P.L[i].h;
+        if ((m & w) === w && (h & wh) === wh && (m & x) === 0 && (h & xh) === 0) { op += P.L[i].op; dp += P.L[i].dp; a += pts[i]; b += opp[i]; }
       }
       return { op, dp, a, b };
     };
     const rt = s => [s.op + pad ? 100 * (s.a + pad * tO / 100) / (s.op + pad) : tO, s.dp + pad ? 100 * (s.b + pad * tD / 100) / (s.dp + pad) : tD];
     const on = [], off = [], dep = [];
     for (let t = 0; t < n; t++) {
-      on[t] = agg(1 << t, 0); off[t] = agg(0, 1 << t);
+      on[t] = agg([t], []); off[t] = agg([], [t]);
       const [oO, oD] = rt(off[t]);
       dep[t] = [Math.max(Math.abs(tO - oO), floor), Math.max(Math.abs(tD - oD), floor)];
     }
@@ -52,9 +56,9 @@
       const priO = pO0 - qO0, priD = pD0 - qD0; // player's own overall on/off
       for (let t = 0; t < n; t++) {
         if (t === p) continue;
-        const tog = agg((1 << p) | (1 << t), 0);
+        const tog = agg([p, t], []);
         if (tog.op + tog.dp === 0) continue;
-        const ap = agg(1 << t, 1 << p);
+        const ap = agg([t], [p]);
         const [gO, gD] = rt(tog), [aO, aD] = rt(ap);
         let dO = gO - aO, dD = gD - aD;
         const tid = P.ids[t];
@@ -75,7 +79,7 @@
       const offO = f.op ? qO0 : null, offD = f.dp ? qD0 : null;
       const ok = onO != null && onD != null, ok2 = ok && offO != null && offD != null;
       rows.push({
-        id, player: info[0], pos: info[3] || "", team: team.abbr, gp: info[1], min: info[2], poss: s.op + s.dp,
+        id, player: info[0], pos: info[3] || "", team: team.abbr, gp: info[1], min: info[2], poss: s.op + s.dp, op: s.op, dp: s.dp,
         o100, d100, net100: o100 - d100,
         o_pg: totO / gp, d_pg: totD / gp, net_pg: (totO - totD) / gp,
         o_tot: totO, d_tot: totD, net_tot: totO - totD,
@@ -86,6 +90,9 @@
     }
     return rows;
   }
-  root.IMPACT = { computeTeam };
+  // pbpstats labels every season with today's abbreviation; restore the name a relocated/renamed team had that season.
+  const histAbbr = (a, y) => a === "BKN" && y <= 2011 ? "NJN" : a === "OKC" && y <= 2007 ? "SEA" : a === "MEM" && y <= 2000 ? "VAN" : a === "WAS" && y <= 1996 ? "WSB"
+    : a === "CHA" && y <= 2001 ? "CHH" : a === "NOP" && y <= 2012 ? (y === 2005 || y === 2006 ? "NOK" : "NOH") : a;
+  root.IMPACT = { computeTeam, histAbbr };
   if (typeof module !== "undefined") module.exports = root.IMPACT;
 })(typeof window !== "undefined" ? window : globalThis);

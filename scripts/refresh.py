@@ -133,6 +133,29 @@ def update_positions(pos, season_file, games_file):
     return pos, left
 
 
+def update_bio(bio, season_file):
+    """Fill birthdates for players new to players.json (rookies, call-ups) from ESPN. Entry: [birthdate, career-started-before-1996-97]."""
+    left = []
+    for t in season_file["teams"]:
+        for pid, p in t["players"].items():
+            if pid in bio or not p[0]:
+                continue
+            dob = None
+            try:
+                q = urllib.parse.urlencode({"query": p[0], "type": "player", "sport": "basketball", "league": "nba", "limit": 5})
+                for it in get("https://site.web.api.espn.com/apis/common/v3/search?" + q, retries=2).get("items", []):
+                    if it.get("league") == "nba" and norm(it.get("displayName", "")) == norm(p[0]):
+                        a = get(f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/{it['id']}", retries=2)
+                        dob = (a.get("dateOfBirth") or "")[:10] or None
+                        break
+            except Exception:
+                pass
+            bio[pid] = [dob, 0]
+            if not dob:
+                left.append(p[0])
+    return bio, left
+
+
 def build_history(season, d, workers):
     """Build data/<season>_rs.json and _po.json for a finished season and add them to the manifest."""
     os.makedirs(d, exist_ok=True)
@@ -191,6 +214,10 @@ def main():
     pos = json.load(open(ppath)) if os.path.exists(ppath) else {}
     pos, left = update_positions(pos, season, games)
     json.dump(pos, open(ppath, "w"), separators=(",", ":"))
+    bpath = os.path.join(d, "players.json")
+    bio = json.load(open(bpath)) if os.path.exists(bpath) else {}
+    bio, nobio = update_bio(bio, season)
+    json.dump(bio, open(bpath, "w"), separators=(",", ":"), sort_keys=True)
     ipath = os.path.join(d, "index.json")
     idx = json.load(open(ipath)) if os.path.exists(ipath) else {"seasons": [], "files": [], "asof": {}, "games": []}
     f = f"{g.season}_{tag}"
@@ -204,7 +231,7 @@ def main():
     last = games["games"][-1][1] if games["games"] else ""
     idx["asof"][f] = f"pulled {datetime.date.today():%b %-d, %Y}" + (f" · games through {last}" if last else "")
     json.dump(idx, open(ipath, "w"))
-    print(f"done: {len(games['games'])} games through {last}; {new_games} new; positions still missing: {left}", flush=True)
+    print(f"done: {len(games['games'])} games through {last}; {new_games} new; positions still missing: {left}; birthdates missing: {nobio}", flush=True)
 
 
 if __name__ == "__main__":

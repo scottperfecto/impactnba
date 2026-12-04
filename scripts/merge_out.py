@@ -5,7 +5,7 @@ import json, os, shutil, sys
 out = sys.argv[1]
 os.makedirs("data", exist_ok=True)
 for f in os.listdir(out):
-    if f.endswith(".json") and f not in ("index.json", "positions.json"):
+    if f.endswith(".json") and f not in ("index.json", "positions.json", "players.json"):
         shutil.copy(os.path.join(out, f), os.path.join("data", f))
 # positions: union, keeping any non-empty value
 pp = "data/positions.json"
@@ -16,6 +16,14 @@ if os.path.exists(op):
         if v or k not in pos:
             pos[k] = v or pos.get(k, "")
     json.dump(pos, open(pp, "w"), separators=(",", ":"))
+# player bios: union, keeping any known birthdate
+bp, ob = "data/players.json", os.path.join(out, "players.json")
+if os.path.exists(ob):
+    bio = json.load(open(bp)) if os.path.exists(bp) else {}
+    for k, v in json.load(open(ob)).items():
+        if k not in bio or (v[0] and not bio[k][0]):
+            bio[k] = v
+    json.dump(bio, open(bp, "w"), separators=(",", ":"), sort_keys=True)
 # manifest: union of seasons/files/games; the output folder's dates win for its own files
 ip = "data/index.json"
 idx = json.load(open(ip)) if os.path.exists(ip) else {"seasons": [], "files": [], "asof": {}, "games": []}
