@@ -87,6 +87,13 @@ tr.pr{cursor:pointer}
 /* scatter */
 .fig{position:relative;min-height:440px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 10px;font-size:13px;background:var(--card)}
+.pchip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.pchip button{border:0;background:transparent;color:var(--mut);font-size:16px;line-height:1;cursor:pointer;min-height:28px;min-width:28px}
+.pctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 2px 10px;font-size:12px;color:var(--mut)}
+.pctl input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.cnote{font-size:12px;color:var(--mut);margin:8px 2px}
 .tip2{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;display:none}
 /* dialog */
 .ov{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:none;align-items:flex-start;justify-content:center;padding:4vh 10px;z-index:9;overflow:auto}
@@ -139,7 +146,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   select,input{width:100%}input[type=range]{width:100%}.chk input{width:20px}
   fieldset label{flex:1 1 40%}
   .opt{display:none}.lg{display:none}.sm{display:inline}
-  .tabs{gap:8px;margin-top:12px}#tabs{flex:1 1 100%}.tabs>.seg button{flex:1;padding:0 6px;min-height:40px}
+  .tabs{gap:8px;margin-top:12px}#tabs,#cview{flex:1 1 100%}.tabs>.seg button{flex:1;padding:0 6px;min-height:40px}
   #view{flex:1 1 auto}.acts{margin-left:0;flex:0 0 auto;gap:6px}.acts .btn{padding:0 10px}
   .meta{font-size:12px;margin-top:8px}
   .bar i{display:none}th,td{padding:7px 6px}table{font-size:13px}
@@ -187,8 +194,9 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   </div>
 
   <div class="tabs"><div class="seg" role="tablist" id="tabs">
-    <button role="tab" data-t="board" aria-selected="true">Leaderboard</button><button role="tab" data-t="matrix" aria-selected="false">Pairs</button><button role="tab" data-t="scatter" aria-selected="false">Scatter</button>
+    <button role="tab" data-t="board" aria-selected="true">Leaderboard</button><button role="tab" data-t="matrix" aria-selected="false">Pairs</button><button role="tab" data-t="scatter" aria-selected="false">Scatter</button><button role="tab" data-t="prog" aria-selected="false">Progression</button>
   </div>
+  <div class="seg" id="cview" aria-label="Career view" hidden><button data-c="tot" aria-pressed="true">Total</button><button data-c="rate" aria-pressed="false">Per 100</button><button data-c="peak1" aria-pressed="false"><span class="lg">Peak season</span><span class="sm">Peak</span></button><button data-c="peak3" aria-pressed="false"><span class="lg">Peak 3-yr</span><span class="sm">3-yr</span></button></div>
   <div class="seg" id="view" aria-label="Units"><button data-v="100" aria-pressed="true">Per 100</button><button data-v="pg" aria-pressed="false">Per game</button><button data-v="tot" aria-pressed="false">Total</button></div>
   <div class="acts" aria-label="Snapshot"><button class="btn" data-x="copyimg" data-s="view" type="button" title="Copy as image">Copy</button><button class="btn" data-x="copy" data-s="view" type="button" title="Copy data for a spreadsheet"><span class="lg">Copy data</span><span class="sm">Data</span></button><button class="btn dl" data-x="csv" data-s="view" type="button" hidden>CSV</button><button class="btn dl" data-x="png" data-s="view" type="button" hidden>Image</button></div></div>
   <p class="msg" id="xmsg" role="status"></p>
@@ -206,6 +214,23 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
         <tbody id="tb"><tr><td colspan="12" class="empty">Loading…</td></tr></tbody>
       </table>
     </div>
+  </div>
+
+  <div id="v-career" hidden>
+    <div class="scroll"><table id="ct"><thead><tr id="cth"></tr></thead><tbody id="ctb"></tbody></table></div>
+    <p class="cnote" id="cnote"></p>
+  </div>
+
+  <div id="v-prog" hidden>
+    <p class="cs">Each dot is one season's IMPACT (per 100), sized by minutes; the line is a smoothed trend. Up is always better: D-IMPACT is flipped so lower (better) defense plots higher. Uses the Type and model settings above.</p>
+    <div class="pctl">
+      <label>Add player <input id="padd" list="plist" placeholder="Type a name" autocomplete="off" style="width:220px"></label><datalist id="plist"></datalist>
+      <div class="pchips" id="pchips"></div>
+    </div>
+    <div class="pctl">Show <div class="seg" id="pmet"><button data-m="net" aria-pressed="true">NET</button><button data-m="o" aria-pressed="false">Offense</button><button data-m="d" aria-pressed="false">Defense</button></div>
+      X-axis <div class="seg" id="pxax"><button data-ax="season" aria-pressed="true">Season</button><button data-ax="age" aria-pressed="false">Age</button><button data-ax="n" aria-pressed="false"><span class="lg">Seasons played</span><span class="sm">Yr #</span></button></div>
+      <label>Min. minutes per season <input id="pmin" type="number" min="0" step="100" value="500" inputmode="numeric" style="width:90px"></label></div>
+    <div class="fig" id="pfig"><svg id="pv" role="img" aria-label="Career IMPACT progression chart"></svg><div class="tip2" id="ptt"></div></div>
   </div>
 
   <div id="v-matrix" hidden>
@@ -270,6 +295,8 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     }).filter(t => t.all.length);
   }
   function recompute() {
+    if (st.career) return careerRecompute();
+    if (st.tab === "prog") careerRecompute();
     if (!st.data) return;
     const o = opts(), teams = rangeOn() ? rangeTeams() : st.data.teams;
     $("lev").disabled = !levOK();
@@ -286,12 +313,14 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     return st.rows.filter(x => x.min >= mm && (!sel.size || sel.has(x.team)) && (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q)));
   }
   function badge() {
-    const n = [rangeOn(), $("pos").value, +$("minmin").value !== 150, $("lev").checked && levOK(), +$("pad").value !== 0, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
+    const n = [rangeOn(), $("pos").value, +$("minmin").value !== (st.career ? CDEF[st.cview] : 150), $("lev").checked && levOK(), +$("pad").value !== 0, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
     $("advn").textContent = n ? n : "";
     $("more").setAttribute("aria-label", n ? `Filters and settings, ${n} changed` : "Filters and settings");
   }
   function render() {
     badge();
+    if (st.tab === "prog") { $("count").textContent = "Career progression · one dot per season"; return drawProg(); }
+    if (st.career) return renderCareer();
     const r = filtered();
     const rng = rangeOn() ? ` · ${$("from").value || st.games.first} to ${$("to").value || st.games.last}` : "";
     $("count").textContent = `${r.length} players · ${st.view === "100" ? "per 100 possessions" : st.view === "pg" ? "per game" : "total"}${rng}`;
@@ -489,6 +518,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const lev = $("lev").checked && levOK() ? " · excl. low leverage" : "";
     return `${d.season} ${d.type.toLowerCase()} · ${rng} · padding ${$("pad").value} · luck O${$("ol").value}/D${$("dl").value} · blend ${$("bl").value}${lev}`;
   };
+  const cellDec = (o, i, v) => o.dec && o.dec[i] != null && typeof v === "number" && isFinite(v) ? v.toFixed(o.dec[i]) : cellTxt(v);
   const cellTxt = (v, d = 1) => v == null || (typeof v === "number" && !isFinite(v)) ? "" : typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(d)) : String(v);
   function sorted(r) {
     const k = key(st.sort);
@@ -496,6 +526,19 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   }
   function snapshot(scope) {
     if (scope === "log") return st.log;
+    const typ = $("stype").value === "po" ? "playoffs" : "regular season", model = `padding ${$("pad").value} · luck O${$("ol").value}/D${$("dl").value} · blend ${$("bl").value}`;
+    if (st.tab === "prog") {
+      const S = progSeries(); if (!S.length) return null;
+      return { svg: "pv", title: `Career IMPACT progression: ${{ net: "NET", o: "Offense", d: "Defense" }[st.pmet]} (per 100)`, sub: `${S.map(r => r.x.player).join(", ")} · ${typ} · ${model} · min ${$("pmin").value} min per season`,
+        headers: ["Player", "Season", "Team", "Age", "GP", "Min", "O-IMPACT", "D-IMPACT", "NET-IMPACT"], align: "lllrrrrrr", color: [0, 0, 0, 0, 0, 0, 1, -1, 1], dec: [, , , , , , 1, 1, 1],
+        rows: S.flatMap(r => r.pts.map(p => [r.x.player, p.s.season, p.s.teams.join("/"), p.s.age == null ? null : Math.floor(p.s.age), p.s.gp, p.s.min, p.s.o, p.s.d, p.s.net])) };
+    }
+    if (st.career) {
+      const r = careerView(), cols = CCOLS(), lab = { tot: "career net points added", rate: "career, per 100", peak1: "peak season, per 100", peak3: "peak 3 straight seasons, per 100" }[st.cview];
+      return { title: `IMPACT all-time: ${lab}`, sub: `${typ} · ${st.cdata.seasons[0]} to ${st.cdata.seasons[st.cdata.seasons.length - 1]} · min ${(+$("minmin").value).toLocaleString()} minutes${st.cview.startsWith("peak") ? " per season" : ""} · ${model}`, max: 15,
+        headers: cols.map(c => c[1]), align: cols.map(c => ["player", "teams", "pos", "span"].includes(c[0]) ? "l" : "r").join(""), color: cols.map(c => c[0] === "o" || c[0] === "net" ? 1 : c[0] === "d" ? -1 : 0), dec: cols.map(c => ["o", "d", "net"].includes(c[0]) ? (st.cview === "tot" ? 0 : 1) : null), teamCol: st.cview.startsWith("peak") ? 1 : undefined,
+        rows: r.map(x => cols.map(([k]) => k === "player" ? x.player + (x.pre ? " ✱" : "") : k === "teams" ? (x.pteams || x.teams).join(st.cview.startsWith("peak") ? "/" : ", ") : k === "age" ? (x.age == null ? null : Math.floor(x.age)) : k === "o" || k === "d" || k === "net" ? (st.cview === "tot" ? Math.round(x.val[k]) : x.val[k]) : x[k])) };
+    }
     if (!st.data) return null;
     const unit = st.view === "100" ? "per 100" : st.view === "pg" ? "per game" : "total";
     if (st.tab === "matrix") {
@@ -508,14 +551,14 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     }
     const r = sorted(filtered());
     return { title: `IMPACT leaderboard (${unit})`, sub: settingsLine(), scatter: st.tab === "scatter", max: 15,
-      headers: ["Player", "Team", "Pos", "GP", "Min", "O-IMPACT", "D-IMPACT", "NET-IMPACT", "On ORtg", "On DRtg", "On Net", "On/Off Net"], align: "lllrrrrrrrrr", color: [0, 0, 0, 0, 0, 1, -1, 1, 0, 0, 1, 1], teamCol: 1,
+      headers: ["Player", "Team", "Pos", "GP", "Min", "O-IMPACT", "D-IMPACT", "NET-IMPACT", "On ORtg", "On DRtg", "On Net", "On/Off Net"], align: "lllrrrrrrrrr", color: [0, 0, 0, 0, 0, 1, -1, 1, 0, 0, 1, 1], teamCol: 1, dec: [, , , , , ...Array(3).fill(st.view === "tot" ? 0 : 1), 1, 1, 1, 1],
       rows: r.map(x => [x.player, x.team, x.pos, x.gp, x.min, x[key("o")], x[key("d")], x[key("net")], x.on_o, x.on_d, x.on_net, x.onoff_net]) };
   }
   const today = () => new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
   const stamp = () => `${CREDIT} · Data: pbpstats.com · ${today()}`;
   const toText = (o, sep) => {
     const q = v => sep === "," && /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-    const line = row => row.map((v, i) => q(cellTxt(v, typeof v === "number" && i > 0 ? 1 : 1))).join(sep);
+    const line = row => row.map((v, i) => q(cellDec(o, i, v))).join(sep);
     return [o.title, o.sub, "", line(o.headers), ...o.rows.map(line), ...(o.foot ? [line(o.foot)] : []), "", stamp()].join("\n");
   };
   const fname = (o, ext) => (o.title.replace(/[^\w\s'-]/g, "").replace(/\s+/g, "_").slice(0, 60) || "impact") + "." + ext;
@@ -545,24 +588,24 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   }
   async function toPng(o) {
     const c = document.createElement("canvas"), ctx = c.getContext("2d"), S = 2;
-    if (o.scatter) {
-      const svg = $("sv"), w = svg.clientWidth, h = svg.clientHeight;
+    if (o.scatter || o.svg) {
+      const svg = $(o.svg || "sv"), w = svg.clientWidth, h = svg.clientHeight;
       let m = svg.innerHTML; for (const [k, v] of Object.entries(LIGHT)) m = m.split(k).join(v);
       const xml = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" font-family="Inter, sans-serif">${m}</svg>`;
       const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml); await img.decode();
       const W = w + 48, H = h + 126; c.width = W * S; c.height = H * S; ctx.scale(S, S);
-      frame(ctx, W, H, { ...o, title: SMODE[st.smode].title + " (per 100)" }); ctx.drawImage(img, 24, 70, w, h); watermark(ctx, W, H);
+      frame(ctx, W, H, o.svg ? o : { ...o, title: SMODE[st.smode].title + " (per 100)" }); ctx.drawImage(img, 24, 70, w, h); watermark(ctx, W, H);
     } else {
       const MAX = o.max || 60, rows = o.rows.slice(0, MAX), all = [...rows, ...(o.foot ? [o.foot] : [])];
       ctx.font = "13px Inter, sans-serif";
-      const widths = o.headers.map((h, i) => Math.max(ctx.measureText(h).width, ...all.map(r => ctx.measureText(cellTxt(r[i])).width)) + 20 + (o.teamCol === i ? 14 : 0));
+      const widths = o.headers.map((h, i) => Math.max(ctx.measureText(h).width, ...all.map(r => ctx.measureText(cellDec(o, i, r[i])).width)) + 20 + (o.teamCol === i ? 14 : 0));
       const W = Math.max(widths.reduce((a, b) => a + b, 0) + 48, 600), RH = 26, top = o.note ? 94 : 76;
       const H = top + RH * (all.length + 1) + (o.rows.length > MAX ? 22 : 0) + 66;
       c.width = W * S; c.height = H * S; ctx.scale(S, S); frame(ctx, W, H, o);
       const drawRow = (row, y, head, bold) => {
         let x = 24;
         row.forEach((v, i) => {
-          let t = head ? v : cellTxt(v); const right = o.align[i] === "r";
+          let t = head ? v : cellDec(o, i, v); const right = o.align[i] === "r";
           ctx.font = (head || bold ? "600 " : "") + (head ? "12px" : "13px") + " Inter, sans-serif";
           ctx.fillStyle = head ? "#4c6873" : o.color[i] && typeof v === "number" ? ((o.color[i] > 0 ? v > 0 : v < 0) ? "#0b6f8f" : "#ff2e7e") : "#06222e";
           let tx0 = right ? x + widths[i] - 10 : x + (i ? 10 : 0);
@@ -650,7 +693,11 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     if (st.tab !== t) track(`tab-${t}`);
     st.tab = t;
     $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t));
-    ["board", "matrix", "scatter"].forEach(k => $("v-" + k).hidden = k !== t);
+    $("v-board").hidden = !(t === "board" && !st.career); $("v-career").hidden = !(t === "board" && st.career);
+    ["matrix", "scatter", "prog"].forEach(k => $("v-" + k).hidden = k !== t);
+    $("view").hidden = st.career || t === "prog";
+    $("cview").hidden = !st.career || t === "prog";
+    if (t === "prog" && !st.crows) return careerRecompute();
     render();
   }
   $("more").addEventListener("click", () => { const open = $("adv").hidden; if (open) track("open-settings"); $("adv").hidden = !open; $("more").setAttribute("aria-expanded", open); });
@@ -664,6 +711,234 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     th.addEventListener("click", go); th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   });
 
+  // ---------- Career / all-time mode and career progression ----------
+  // Career numbers combine each season's IMPACT (computed exactly as on the season pages):
+  // totals add up net points (per-100 × possessions), rates are possession-weighted.
+  st.career = false; st.cview = "tot"; st.csort = "net"; st.cdir = -1; st.copen = null;
+  const CDEF = { tot: 10000, rate: 10000, peak1: 1500, peak3: 1500 };
+  const isDefault = () => !+$("pad").value && !+$("bl").value && !+$("ol").value && !+$("dl").value;
+  const careerCache = {};
+  const ageAt = (b, season) => { if (!b) return null; const y = parseInt(season) + 1, d = new Date(b + "T12:00:00Z"); return (Date.UTC(y, 1, 1) - d) / 31557600000; };
+  // one row per season (traded players' teams combined)
+  function seasonsOf(p) {
+    const by = {};
+    for (const r of p.s) {
+      const [season, team, gp, min, op, dp, o100, d100] = r;
+      const a = by[season] || (by[season] = { season, y: parseInt(season), teams: [], gp: 0, min: 0, op: 0, dp: 0, oT: 0, dT: 0 });
+      a.teams.push(team); a.gp += gp; a.min += min; a.op += op; a.dp += dp; a.oT += o100 * op / 100; a.dT += d100 * dp / 100;
+    }
+    return Object.values(by).sort((a, b) => a.y - b.y).map(a => ({ ...a, o: a.op ? 100 * a.oT / a.op : 0, d: a.dp ? 100 * a.dT / a.dp : 0, get net() { return this.o - this.d; }, age: ageAt(p.b, a.season) }));
+  }
+  async function careerData() {
+    const type = $("stype").value, k = isDefault() ? "base" : [$("pad").value, $("bl").value, $("ol").value, $("dl").value].join("/");
+    const ck = type + ":" + k;
+    if (careerCache[ck]) return careerCache[ck];
+    const base = await getJSON(`data/career_${type}.json`);
+    if (k === "base") return careerCache[ck] = base;
+    // custom settings: recompute every season with them (Low Leverage stays off so every era is measured the same way)
+    $("count").textContent = "Computing every season with your settings…";
+    const files = manifest.files.filter(f => f.endsWith("_" + type)).sort();
+    const o = { lev: "all", offLuck: +$("ol").value / 100, defLuck: +$("dl").value / 100, pad: +$("pad").value, priorK: +$("bl").value * 20, floor: 2 };
+    const players = {};
+    for (const f of files) {
+      const d = await getJSON(`data/${f}.json`), y = parseInt(d.season);
+      for (const t of d.teams) {
+        const abbr = histAbbr(t.abbr, y);
+        for (const x of IMPACT.computeTeam(t, { ...o, lg3: d.lg3 })) {
+          const bp = base.players[x.id]; if (!x.player) continue;
+          const p = players[x.id] || (players[x.id] = { n: x.player, p: bp ? bp.p : (posMap[x.id] || ""), b: bp ? bp.b : null, pre: bp ? bp.pre : 0, s: [] });
+          p.s.push([d.season, abbr, x.gp, x.min, x.op, x.dp, x.o100, x.d100]);
+        }
+      }
+      await new Promise(r => setTimeout(r, 0));
+    }
+    return careerCache[ck] = { ...base, players };
+  }
+  async function careerRecompute() {
+    const myTurn = (careerRecompute.n = (careerRecompute.n || 0) + 1);
+    const d = await careerData();
+    if (myTurn !== careerRecompute.n) return;
+    st.cdata = d;
+    st.crows = Object.entries(d.players).map(([id, p]) => {
+      const ss = seasonsOf(p), oT = ss.reduce((a, s) => a + s.oT, 0), dT = ss.reduce((a, s) => a + s.dT, 0);
+      const op = ss.reduce((a, s) => a + s.op, 0), dp = ss.reduce((a, s) => a + s.dp, 0);
+      const teams = {}; for (const r of p.s) teams[r[1]] = (teams[r[1]] || 0) + r[3];
+      return { id, player: p.n, pos: p.p, pre: p.pre, b: p.b, ss, teams: Object.entries(teams).sort((a, b) => b[1] - a[1]).map(t => t[0]),
+        gp: ss.reduce((a, s) => a + s.gp, 0), min: ss.reduce((a, s) => a + s.min, 0), first: ss[0].season, last: ss[ss.length - 1].season,
+        tot: { o: oT, d: dT, net: oT - dT }, rate: { o: op ? 100 * oT / op : 0, d: dp ? 100 * dT / dp : 0, get net() { return this.o - this.d; } } };
+    });
+    const plist = $("plist");
+    if (plist.dataset.k !== $("stype").value) {
+      plist.dataset.k = $("stype").value;
+      plist.innerHTML = st.crows.filter(x => x.min >= 300).sort((a, b) => b.min - a.min).map(x => `<option value="${esc(pLabel(x))}">`).join("");
+    }
+    render();
+  }
+  const yrs = x => `${x.first.slice(0, 4)}–${(parseInt(x.last) + 1)}`;
+  const pLabel = x => `${x.player} (${yrs(x)})`;
+  // the rows behind the current career view
+  function careerView() {
+    const q = $("q").value.trim().toLowerCase(), sel = st.teams, ps = $("pos").value, mm = +$("minmin").value || 0, v = st.cview;
+    const keep = x => (!sel.size || x.teams.some(t => sel.has(t))) && (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q));
+    let out = [];
+    for (const x of st.crows || []) {
+      if (!keep(x)) continue;
+      if (v === "tot" || v === "rate") { if (x.min >= mm) out.push({ ...x, val: v === "tot" ? x.tot : x.rate, span: yrs(x), age: null }); continue; }
+      let best = null;
+      if (v === "peak1") {
+        for (const s of x.ss) if (s.min >= mm && (!best || s.net > best.val.net)) best = { val: { o: s.o, d: s.d, net: s.net }, gp: s.gp, min: s.min, span: s.season, age: s.age, pteams: s.teams };
+      } else {
+        for (let i = 0; i + 2 < x.ss.length; i++) {
+          const w = x.ss.slice(i, i + 3); if (w[2].y - w[0].y !== 2) continue;
+          const min = w.reduce((a, s) => a + s.min, 0); if (min < 3 * mm) continue;
+          const op = w.reduce((a, s) => a + s.op, 0), dp = w.reduce((a, s) => a + s.dp, 0), o = 100 * w.reduce((a, s) => a + s.oT, 0) / op, d = 100 * w.reduce((a, s) => a + s.dT, 0) / dp;
+          if (!best || o - d > best.val.net) best = { val: { o, d, net: o - d }, gp: w.reduce((a, s) => a + s.gp, 0), min, span: `${w[0].season}–${w[2].season.slice(5)}`, age: w[0].age, pteams: [...new Set(w.flatMap(s => s.teams))] };
+        }
+      }
+      if (best) out.push({ ...x, ...best });
+    }
+    const k = st.csort, g = x => k === "o" || k === "d" || k === "net" ? x.val[k] : x[k];
+    return out.sort((a, b) => { const p = g(a), r = g(b); if (typeof p === "string") return st.cdir * p.localeCompare(r); return st.cdir * ((p ?? -1e9) - (r ?? -1e9)); });
+  }
+  const CCOLS = () => st.cview.startsWith("peak")
+    ? [["player", "Player", "l"], ["teams", "Team", "l opt"], ["pos", "Pos", "l opt"], ["span", st.cview === "peak1" ? "Season" : "Seasons", "l"], ["age", "Age", "opt"], ["gp", "GP", "opt"], ["min", "Min", "opt"], ["o", "O-IMPACT", "grp opt"], ["d", "D-IMPACT", "opt"], ["net", "NET-IMPACT", "grp-m"]]
+    : [["player", "Player", "l"], ["teams", "Teams", "l opt"], ["pos", "Pos", "l opt"], ["span", "Seasons", "l opt"], ["gp", "GP", "opt"], ["min", "Min", ""], ["o", st.cview === "tot" ? "O pts" : "O-IMPACT", "grp opt"], ["d", st.cview === "tot" ? "D pts" : "D-IMPACT", "opt"], ["net", st.cview === "tot" ? "NET pts added" : "NET-IMPACT", "grp-m"]];
+  const teamCell = (x, n) => { const ts = x.pteams || x.teams; return ts.slice(0, n).map(t => tm(t)).join(" ") + (ts.length > n ? ` <span class="rk">+${ts.length - n}</span>` : ""); };
+  function renderCareer() {
+    const r = careerView(), cols = CCOLS(), dig = st.cview === "tot" ? 0 : 1, mx = Math.max(1, ...r.slice(0, 200).map(x => Math.abs(x.val.net)));
+    $("cth").innerHTML = cols.map(([k, h, c]) => `<th class="${c}" data-k="${k}" tabindex="0"${k === st.csort ? ` aria-sort="${st.cdir < 0 ? "descending" : "ascending"}"` : ""}>${h}</th>`).join("");
+    const lab = { tot: "career totals: net points added", rate: "career per 100 possessions", peak1: "best single season, per 100", peak3: "best 3 straight seasons, per 100" }[st.cview];
+    $("count").textContent = st.crows ? `${r.length} players · ${lab}` : "Loading career data…";
+    $("asof").textContent = st.cdata ? `Career ${$("stype").value === "po" ? "playoffs" : "regular season"} · ${st.cdata.seasons[0]} to ${st.cdata.seasons[st.cdata.seasons.length - 1]} · ${st.cdata.asof || ""}` : "";
+    const shown = r.slice(0, 300);
+    $("ctb").innerHTML = shown.length ? shown.map((x, i) => {
+      const open = st.copen === x.id, n = x.val.net;
+      const cells = cols.map(([k, , c]) => {
+        if (k === "player") return `<td class="l name"><span class="rk">${i + 1}</span>${esc(x.player)}${x.pre ? ` <span title="Career began before 1996-97" class="rk">✱</span>` : ""}</td>`;
+        if (k === "teams") return `<td class="${c}">${teamCell(x, st.cview.startsWith("peak") ? 2 : 3)}</td>`;
+        if (k === "pos") return `<td class="${c}">${esc(x.pos)}</td>`;
+        if (k === "span") return `<td class="${c}">${esc(x.span)}</td>`;
+        if (k === "age") return `<td class="${c}">${x.age == null ? "–" : Math.floor(x.age)}</td>`;
+        if (k === "gp" || k === "min") return `<td class="${c}">${x[k].toLocaleString()}</td>`;
+        if (k === "o") return `<td class="${c} ${cls(x.val.o, 1)}">${fmt(x.val.o, dig)}</td>`;
+        if (k === "d") return `<td class="${c} ${cls(x.val.d, 0)}">${fmt(x.val.d, dig)}</td>`;
+        return `<td class="grp-m"><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n, dig)}</b></span>${bar(n, mx)}</span></td>`;
+      }).join("");
+      return `<tr class="row crow${open ? " open" : ""}" data-c="${esc(x.id)}" tabindex="0" aria-expanded="${open}">${cells}</tr>${open ? ccard(x, cols.length) : ""}`;
+    }).join("") : `<tr><td colspan="${cols.length}" class="empty">${st.crows ? "No players match these filters. Try a lower minimum." : "Loading…"}</td></tr>`;
+    const mm = +$("minmin").value || 0;
+    $("cnote").innerHTML = `${r.length > 300 ? `Showing the top 300 of ${r.length}; search or filter to find others. ` : ""}${st.cview.startsWith("peak") ? `Min. minutes applies per season${st.cview === "peak3" ? ` (a 3-season stretch needs ${(3 * mm).toLocaleString()} total)` : ""}. ` : `Min. ${mm.toLocaleString()} career minutes. `}Data starts in 1996-97: ✱ marks players whose careers began earlier, so only their seasons from 1996-97 on are counted. ${st.cview === "tot" ? "Points added = each season's NET-IMPACT per 100 × his possessions, summed. " : ""}Age is as of Feb. 1 of each season. Low Leverage filtering is off in career views so every era is measured the same way.`;
+  }
+  function ccard(x, span) {
+    const rows = x.ss.map(s => `<tr><td class="l">${esc(s.season)}</td><td class="l">${s.teams.map(t => tm(t)).join(" ")}</td><td>${s.age == null ? "–" : Math.floor(s.age)}</td><td>${s.gp}</td><td>${s.min.toLocaleString()}</td><td class="opt ${cls(s.o, 1)}">${fmt(s.o)}</td><td class="opt ${cls(s.d, 0)}">${fmt(s.d)}</td><td class="${cls(s.net, 1)}"><b>${fmt(s.net)}</b></td><td class="${cls(s.oT - s.dT, 1)}">${fmt(s.oT - s.dT, 0)}</td></tr>`).join("");
+    return `<tr class="cardrow"><td colspan="${span}" class="card"><div class="cardin">
+      <h3>${esc(x.player)} · season by season</h3>
+      <p class="cs">Per 100 possessions, except Pts added (NET per 100 × possessions). Seasons with more than one team combine them, weighted by possessions. <button class="btn" type="button" data-chart="${esc(x.id)}">Chart his career →</button></p>
+      <div class="scroll"><table><thead><tr><th class="l">Season</th><th class="l">Team</th><th>Age</th><th>GP</th><th>Min</th><th class="opt">O-IMPACT</th><th class="opt">D-IMPACT</th><th>NET</th><th>Pts added</th></tr></thead>
+      <tbody>${rows}</tbody><tfoot><tr><td class="l" colspan="3">Career</td><td>${x.gp}</td><td>${x.min.toLocaleString()}</td><td class="opt">${fmt(x.rate.o)}</td><td class="opt">${fmt(x.rate.d)}</td><td class="${cls(x.rate.net, 1)}">${fmt(x.rate.net)}</td><td class="${cls(x.tot.net, 1)}">${fmt(x.tot.net, 0)}</td></tr></tfoot></table></div>
+    </div></td></tr>`;
+  }
+  $("ctb").addEventListener("click", e => {
+    const b = e.target.closest("[data-chart]"); if (b) { addProg(b.dataset.chart); setTab("prog"); return; }
+    const tr = e.target.closest("tr.crow"); if (!tr) return;
+    const id = tr.dataset.c; if (st.copen !== id) track("open-career-card", tr.querySelector(".name")?.childNodes[1]?.textContent || id);
+    st.copen = st.copen === id ? null : id; render();
+  });
+  $("ctb").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr.crow")) { e.preventDefault(); e.target.click(); } });
+  $("cth").addEventListener("click", e => { const th = e.target.closest("th"); if (!th) return; const k = th.dataset.k;
+    if (st.csort === k) st.cdir *= -1; else { st.csort = k; st.cdir = ["player", "teams", "pos", "span", "d", "age"].includes(k) ? 1 : -1; } render(); });
+  $("cth").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } });
+  $("cview").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    const was = st.cview; st.cview = b.dataset.c; $("cview").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    if (+$("minmin").value === CDEF[was]) $("minmin").value = CDEF[st.cview];
+    track("career-" + st.cview); render(); });
+
+  // Progression chart
+  st.prog = []; st.pmet = "net"; st.pxax = "season";
+  const PCOL = ["#1d7fd1", "#e8590c", "#2b9348", "#c9a227"];
+  function addProg(id) {
+    if (!id || st.prog.includes(id)) return;
+    if (st.prog.length >= 4) st.prog.shift();
+    st.prog.push(id); track("prog-add", (st.cdata?.players[id] || {}).n);
+  }
+  $("padd").addEventListener("change", e => {
+    const v = e.target.value.trim(); if (!v || !st.crows) return;
+    const x = st.crows.find(x => pLabel(x) === v) || st.crows.filter(x => x.player.toLowerCase() === v.toLowerCase()).sort((a, b) => b.min - a.min)[0];
+    if (x) { addProg(x.id); e.target.value = ""; drawProg(); }
+  });
+  $("pchips").addEventListener("click", e => { const b = e.target.closest("button[data-rm]"); if (!b) return; st.prog = st.prog.filter(i => i !== b.dataset.rm); drawProg(); });
+  $("pmet").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.pmet = b.dataset.m; $("pmet").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawProg(); });
+  $("pxax").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.pxax = b.dataset.ax; $("pxax").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawProg(); });
+  $("pmin").addEventListener("input", () => drawProg());
+  let ppts = [];
+  function progSeries() {
+    const pmin = +$("pmin").value || 0, byId = {}; for (const x of st.crows || []) byId[x.id] = x;
+    return st.prog.map((id, i) => byId[id] && { x: byId[id], col: PCOL[i % 4], pts: byId[id].ss.map((s, j) => ({ s, n: j + 1 })).filter(p => p.s.min >= pmin) }).filter(Boolean);
+  }
+  function drawProg() {
+    const svg = $("pv"), W = svg.clientWidth, H = svg.clientHeight;
+    if (st.crows && !st.prog.length) for (const n of ["Victor Wembanyama", "Nikola Jokić", "Stephen Curry", "LeBron James"]) { const x = st.crows.find(x => x.player === n); if (x) st.prog.push(x.id); }
+    $("pchips").innerHTML = st.prog.map((id, i) => { const x = (st.crows || []).find(x => x.id === id); return x ? `<span class="pchip"><i style="background:${PCOL[i % 4]}"></i>${esc(x.player)}<button type="button" data-rm="${esc(id)}" aria-label="Remove ${esc(x.player)}">×</button></span>` : ""; }).join("");
+    if (!W || !H) return;
+    if (!st.crows) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" font-size="14">Loading career data…</text>`; return; }
+    const S = progSeries(), met = st.pmet, sg = met === "d" ? -1 : 1, val = s => sg * (met === "o" ? s.o : met === "d" ? s.d : s.net);
+    const xv = p => st.pxax === "season" ? p.s.y + 0.5 : st.pxax === "age" ? p.s.age : p.n;
+    const all = S.flatMap(r => r.pts.filter(p => xv(p) != null));
+    if (!all.length) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" font-size="14">${S.length ? "No seasons meet the minutes filter." : "Add a player above."}</text>`; ppts = []; return; }
+    const narrow = W < 520, m = { l: 46, r: 16, t: 16, b: 42 };
+    let x0 = Math.min(...all.map(xv)), x1 = Math.max(...all.map(xv)); if (x1 - x0 < 2) { x0 -= 1; x1 += 1; }
+    x0 = Math.floor(x0); x1 = Math.ceil(x1);
+    const vs = all.map(p => val(p.s)), step = 5, y0 = Math.min(-step, Math.floor(Math.min(...vs) / step) * step), y1 = Math.max(step, Math.ceil(Math.max(...vs) / step) * step);
+    const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+    let g = "";
+    const xstep = Math.max(1, Math.ceil((x1 - x0) / (narrow ? 6 : 12)));
+    for (let v = x0; v <= x1; v += xstep) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)"/><text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle" font-size="11" fill="var(--mut)">${st.pxax === "season" ? `'${String(v).slice(2)}` : v}</text>`;
+    const ystep = (y1 - y0) > 40 ? 10 : 5;
+    for (let v = y0; v <= y1; v += ystep) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${sg * v > 0 ? "+" : ""}${sg * v}</text>`;
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    const xl = st.pxax === "season" ? "Season (start year)" : st.pxax === "age" ? "Age (as of Feb. 1)" : "Seasons played (since 1996-97)";
+    const yl = met === "net" ? "NET-IMPACT (per 100)" : met === "o" ? "O-IMPACT (per 100)" : "D-IMPACT, flipped: lower (better) is up";
+    g += `<text x="${(W + m.l) / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mut)">${xl}</text><text transform="translate(12 ${(H - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mut)">${yl}</text>`;
+    const maxMin = Math.max(...all.map(p => p.s.min)), rad = mn => Math.max(2.5, (narrow ? 7 : 9) * Math.sqrt(mn / maxMin));
+    ppts = [];
+    S.forEach(r => {
+      const P = r.pts.filter(p => xv(p) != null);
+      // smoothed trend: possession-weighted Gaussian kernel over neighbouring seasons
+      const sm = P.map(p => { let a = 0, w = 0; for (const q of P) { const k = Math.exp(-((xv(q) - xv(p)) ** 2) / (2 * 1.2 ** 2)) * (q.s.op + q.s.dp); a += k * val(q.s); w += k; } return [X(xv(p)), Y(a / w)]; });
+      if (sm.length > 1) { let d = `M${sm[0][0]},${sm[0][1]}`; for (let i = 0; i < sm.length - 1; i++) { const p0 = sm[i - 1] || sm[i], p1 = sm[i], p2 = sm[i + 1], p3 = sm[i + 2] || p2;
+          d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`; }
+        g += `<path d="${d}" fill="none" stroke="${r.col}" stroke-width="3" stroke-linecap="round"/>`; }
+      for (const p of P) { ppts.push({ r, p }); g += `<circle data-i="${ppts.length - 1}" cx="${X(xv(p))}" cy="${Y(val(p.s))}" r="${rad(p.s.min)}" fill="${r.col}" fill-opacity=".45" stroke="var(--card)" style="cursor:pointer"/>`; }
+    });
+    let lx = m.l + 10, ly = m.t + 12;
+    g += S.map(r => { const t = r.x.player, w = t.length * 6.6 + 26; if (lx > m.l + 10 && lx + w > W - m.r) { lx = m.l + 10; ly += 18; }
+      const out = `<circle cx="${lx + 6}" cy="${ly}" r="5" fill="${r.col}"/><text x="${lx + 15}" y="${ly + 4}" font-size="12" fill="var(--ink)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${esc(t)}</text>`; lx += w; return out; }).join("");
+    svg.innerHTML = g;
+  }
+  new ResizeObserver(() => { if (st.tab === "prog") drawProg(); }).observe($("pv"));
+  $("pv").addEventListener("pointermove", e => {
+    const c = e.target.closest("circle[data-i]"), tt = $("ptt"); if (!c) { tt.style.display = "none"; return; }
+    const { r, p } = ppts[+c.dataset.i], s = p.s, b = $("pfig").getBoundingClientRect();
+    tt.textContent = `${r.x.player} · ${s.season} ${s.teams.join("/")}${s.age != null ? ` · age ${Math.floor(s.age)}` : ""} · NET ${fmt(s.net)} (O ${fmt(s.o)} / D ${fmt(s.d)}) · ${s.min.toLocaleString()} min`;
+    tt.style.display = "block"; tt.style.left = Math.max(4, Math.min(e.clientX - b.left + 10, b.width - tt.offsetWidth - 4)) + "px"; tt.style.top = (e.clientY - b.top - 34) + "px";
+  });
+
+  // switching in and out of career mode
+  function setCareerUI(on) {
+    st.career = on;
+    $("cview").hidden = !on; $("view").hidden = on;
+    document.querySelectorAll('#tabs [data-t="matrix"], #tabs [data-t="scatter"]').forEach(b => b.hidden = on);
+    ["from", "to", "clr", "lev"].forEach(id => $(id).disabled = on || (id !== "lev" && !st.games));
+    $("lev").parentElement.title = on ? "Off in career views so every era is measured the same way" : "";
+    if (on) {
+      // career views start from the default model settings
+      [["pad", 0, "padv", "0 (pure)"], ["bl", 0, "blv", "0"], ["ol", 0, "olv", "0"], ["dl", 0, "dlv", "0"]].forEach(([id, v, l, t]) => { $(id).value = v; $(l).textContent = t; });
+      $("minmin").value = CDEF[st.cview];
+      if (st.tab === "matrix" || st.tab === "scatter") st.tab = "board";
+    } else if (CDEF[st.cview] === +$("minmin").value) $("minmin").value = 150;
+    setTab(st.tab);
+  }
+
   // data loading
   const cache = {};
   let manifest = null, posMap = {};
@@ -671,6 +946,9 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   function load() {
     const f = `${$("season").value}_${$("stype").value}`;
     if (load._ran) track("season-" + f); load._ran = true;
+    if ($("season").value === "career") { st.crows = null; buildTeams(Object.keys(TEAMC).sort()); setCareerUI(true); return careerRecompute(); }
+    if (st.career) setCareerUI(false);
+    if (st.tab === "prog") { st.crows = null; careerRecompute(); }
     if (!manifest.files.includes(f)) { st.data = null; st.games = null; st.rows = []; $("count").textContent = ""; $("asof").textContent = ""; $("tb").innerHTML = `<tr><td colspan="12" class="empty">No ${$("stype").value === "po" ? "playoff" : "regular-season"} data for ${esc($("season").value)} yet.</td></tr>`; return; }
     $("count").textContent = "Loading…";
     const hasGames = (manifest.games || []).includes(f);
@@ -689,7 +967,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   $("season").addEventListener("change", load); $("stype").addEventListener("change", load);
   Promise.all([getJSON("data/index.json"), getJSON("data/positions.json").catch(() => ({}))]).then(([m, p]) => {
     manifest = m; posMap = p;
-    $("season").innerHTML = m.seasons.map(s => `<option>${esc(s)}</option>`).join("");
+    $("season").innerHTML = m.seasons.map(s => `<option>${esc(s)}</option>`).join("") + `<option value="career">Career (all seasons)</option>`;
     load();
   }).catch(() => { $("tb").innerHTML = `<tr><td colspan="12" class="empty">Couldn't load the data index.</td></tr>`; });
 }
