@@ -244,7 +244,8 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   const cls = (v, good) => v == null ? "" : (good ? v > 0 : v < 0) ? "p" : "n";
   const key = k => ({ o: { "100": "o100", pg: "o_pg", tot: "o_tot" }, d: { "100": "d100", pg: "d_pg", tot: "d_tot" }, net: { "100": "net100", pg: "net_pg", tot: "net_tot" } }[k]?.[st.view] || k);
   const bar = (n, mx) => { const w = Math.min(50, Math.abs(n) / mx * 50); return `<i aria-hidden="true"><b style="${n >= 0 ? `left:50%;width:${w}%;background:var(--pos)` : `right:50%;width:${w}%;background:var(--neg)`}"></b></i>`; };
-  const opts = () => ({ lev: $("lev").checked && !rangeOn() ? "nolow" : "all", offLuck: +$("ol").value / 100, defLuck: +$("dl").value / 100, lg3: st.data.lg3, pad: +$("pad").value, priorK: +$("bl").value * 20, floor: 2 });
+  const levOK = () => !rangeOn() && !!st.data && st.data.teams.some(t => t.nolow && t.nolow.length);
+  const opts = () => ({ lev: $("lev").checked && levOK() ? "nolow" : "all", offLuck: +$("ol").value / 100, defLuck: +$("dl").value / 100, lg3: st.data.lg3, pad: +$("pad").value, priorK: +$("bl").value * 20, floor: 2 });
   const rangeOn = () => !!(st.games && ($("from").value || $("to").value) && ($("from").value !== st.games.first || $("to").value !== st.games.last));
   const inRange = gi => { const d = st.games.games[gi][1]; return (!$("from").value || d >= $("from").value) && (!$("to").value || d <= $("to").value); };
 
@@ -266,7 +267,8 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   function recompute() {
     if (!st.data) return;
     const o = opts(), teams = rangeOn() ? rangeTeams() : st.data.teams;
-    $("lev").disabled = rangeOn();
+    $("lev").disabled = !levOK();
+    $("lev").parentElement.title = rangeOn() ? "Not available with a date range" : levOK() ? "" : "Leverage data starts in 2012-13";
     st.rows = teams.flatMap(t => IMPACT.computeTeam(t, o));
     // league-average ratings for the scatter's center lines (same luck settings)
     let P = 0, OP = 0, OPP = 0, DP = 0;
@@ -279,7 +281,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     return st.rows.filter(x => x.min >= mm && (!sel.size || sel.has(x.team)) && (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q)));
   }
   function badge() {
-    const n = [rangeOn(), $("pos").value, +$("minmin").value !== 150, $("lev").checked && !rangeOn(), +$("pad").value !== 0, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
+    const n = [rangeOn(), $("pos").value, +$("minmin").value !== 150, $("lev").checked && levOK(), +$("pad").value !== 0, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
     $("advn").textContent = n ? n : "";
     $("more").setAttribute("aria-label", n ? `Filters and settings, ${n} changed` : "Filters and settings");
   }
@@ -479,7 +481,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   else (async () => { try { dlr = await window.claude.use("downloads"); } catch (e) { dlr = null; } document.querySelectorAll(".dl").forEach(b => b.hidden = !dlr); })();
   const settingsLine = () => {
     const d = st.data, rng = rangeOn() ? `${$("from").value || st.games.first} to ${$("to").value || st.games.last}` : "full season";
-    const lev = $("lev").checked && !rangeOn() ? " · excl. low leverage" : "";
+    const lev = $("lev").checked && levOK() ? " · excl. low leverage" : "";
     return `${d.season} ${d.type.toLowerCase()} · ${rng} · padding ${$("pad").value} · luck O${$("ol").value}/D${$("dl").value} · blend ${$("bl").value}${lev}`;
   };
   const cellTxt = (v, d = 1) => v == null || (typeof v === "number" && !isFinite(v)) ? "" : typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(d)) : String(v);
