@@ -536,7 +536,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     }
     if (st.career) {
       const r = careerView(), cols = CCOLS(), lab = { tot: "career net points added", rate: "career, per 100", peak1: "peak season, per 100", peak3: "peak 3 straight seasons, per 100" }[st.cview];
-      return { title: `IMPACT all-time: ${lab}`, sub: `${typ} · ${st.cdata.seasons[0]} to ${st.cdata.seasons[st.cdata.seasons.length - 1]} · min ${(+$("minmin").value).toLocaleString()} minutes${st.cview.startsWith("peak") ? " per season" : ""} · ${model}`, max: 15,
+      return { title: `IMPACT all-time: ${lab}${st.teams.size ? ` (${[...st.teams].join("/")} seasons only)` : ""}`, sub: `${typ} · ${st.cdata.seasons[0]} to ${st.cdata.seasons[st.cdata.seasons.length - 1]} · min ${(+$("minmin").value).toLocaleString()} minutes${st.cview.startsWith("peak") ? " per season" : ""} · ${model}`, max: 15,
         headers: cols.map(c => c[1]), align: cols.map(c => ["player", "teams", "pos", "span"].includes(c[0]) ? "l" : "r").join(""), color: cols.map(c => c[0] === "o" || c[0] === "net" ? 1 : c[0] === "d" ? -1 : 0), dec: cols.map(c => ["o", "d", "net"].includes(c[0]) ? (st.cview === "tot" ? 0 : 1) : null), teamCol: st.cview.startsWith("peak") ? 1 : undefined,
         rows: r.map(x => cols.map(([k]) => k === "player" ? x.player + (x.pre ? " ✱" : "") : k === "teams" ? (x.pteams || x.teams).join(st.cview.startsWith("peak") ? "/" : ", ") : k === "age" ? (x.age == null ? null : Math.floor(x.age)) : k === "o" || k === "d" || k === "net" ? (st.cview === "tot" ? Math.round(x.val[k]) : x.val[k]) : x[k])) };
     }
@@ -759,15 +759,8 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const myTurn = (careerRecompute.n = (careerRecompute.n || 0) + 1);
     const d = await careerData();
     if (myTurn !== careerRecompute.n) return;
-    st.cdata = d;
-    st.crows = Object.entries(d.players).map(([id, p]) => {
-      const ss = seasonsOf(p), oT = ss.reduce((a, s) => a + s.oT, 0), dT = ss.reduce((a, s) => a + s.dT, 0);
-      const op = ss.reduce((a, s) => a + s.op, 0), dp = ss.reduce((a, s) => a + s.dp, 0);
-      const teams = {}; for (const r of p.s) teams[r[1]] = (teams[r[1]] || 0) + r[3];
-      return { id, player: p.n, pos: p.p, pre: p.pre, b: p.b, ss, teams: Object.entries(teams).sort((a, b) => b[1] - a[1]).map(t => t[0]),
-        gp: ss.reduce((a, s) => a + s.gp, 0), min: ss.reduce((a, s) => a + s.min, 0), first: ss[0].season, last: ss[ss.length - 1].season,
-        tot: { o: oT, d: dT, net: oT - dT }, rate: { o: op ? 100 * oT / op : 0, d: dp ? 100 * dT / dp : 0, get net() { return this.o - this.d; } } };
-    });
+    st.cdata = d; st.cteamCache = {};
+    st.crows = Object.entries(d.players).map(([id, p]) => careerRow(id, p));
     const plist = $("plist");
     if (plist.dataset.k !== $("stype").value) {
       plist.dataset.k = $("stype").value;
@@ -775,14 +768,35 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     }
     render();
   }
+  // one player's career line from his season-team rows (all of them, or only those with the filtered teams)
+  function careerRow(id, p) {
+      const ss = seasonsOf(p), oT = ss.reduce((a, s) => a + s.oT, 0), dT = ss.reduce((a, s) => a + s.dT, 0);
+      const op = ss.reduce((a, s) => a + s.op, 0), dp = ss.reduce((a, s) => a + s.dp, 0);
+      const teams = {}; for (const r of p.s) teams[r[1]] = (teams[r[1]] || 0) + r[3];
+      return { id, player: p.n, pos: p.p, pre: p.pre, b: p.b, ss, teams: Object.entries(teams).sort((a, b) => b[1] - a[1]).map(t => t[0]),
+        gp: ss.reduce((a, s) => a + s.gp, 0), min: ss.reduce((a, s) => a + s.min, 0), first: ss[0].season, last: ss[ss.length - 1].season,
+        tot: { o: oT, d: dT, net: oT - dT }, rate: { o: op ? 100 * oT / op : 0, d: dp ? 100 * dT / dp : 0, get net() { return this.o - this.d; } } };
+  }
+  // with a team filter on, a player's career counts only his seasons with those teams
+  function careerRowsFor(sel) {
+    if (!sel.size) return st.crows || [];
+    const k = [...sel].sort().join(",");
+    if (st.cteamCache[k]) return st.cteamCache[k];
+    const out = [];
+    for (const [id, p] of Object.entries(st.cdata.players)) {
+      const s = p.s.filter(r => sel.has(r[1]));
+      if (s.length) out.push(careerRow(id, { ...p, s }));
+    }
+    return st.cteamCache[k] = out;
+  }
   const yrs = x => `${x.first.slice(0, 4)}–${(parseInt(x.last) + 1)}`;
   const pLabel = x => `${x.player} (${yrs(x)})`;
   // the rows behind the current career view
   function careerView() {
     const q = $("q").value.trim().toLowerCase(), sel = st.teams, ps = $("pos").value, mm = +$("minmin").value || 0, v = st.cview;
-    const keep = x => (!sel.size || x.teams.some(t => sel.has(t))) && (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q));
+    const keep = x => (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q));
     let out = [];
-    for (const x of st.crows || []) {
+    for (const x of st.crows ? careerRowsFor(sel) : []) {
       if (!keep(x)) continue;
       if (v === "tot" || v === "rate") { if (x.min >= mm) out.push({ ...x, val: v === "tot" ? x.tot : x.rate, span: yrs(x), age: null }); continue; }
       let best = null;
@@ -828,12 +842,12 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       return `<tr class="row crow${open ? " open" : ""}" data-c="${esc(x.id)}" tabindex="0" aria-expanded="${open}">${cells}</tr>${open ? ccard(x, cols.length) : ""}`;
     }).join("") : `<tr><td colspan="${cols.length}" class="empty">${st.crows ? "No players match these filters. Try a lower minimum." : "Loading…"}</td></tr>`;
     const mm = +$("minmin").value || 0;
-    $("cnote").innerHTML = `${r.length > 300 ? `Showing the top 300 of ${r.length}; search or filter to find others. ` : ""}${st.cview.startsWith("peak") ? `Min. minutes applies per season${st.cview === "peak3" ? ` (a 3-season stretch needs ${(3 * mm).toLocaleString()} total)` : ""}. ` : `Min. ${mm.toLocaleString()} career minutes. `}Data starts in 1996-97: ✱ marks players whose careers began earlier, so only their seasons from 1996-97 on are counted. ${st.cview === "tot" ? "Points added = each season's NET-IMPACT per 100 × his possessions, summed. " : ""}Age is as of Feb. 1 of each season. Low Leverage filtering is off in career views so every era is measured the same way.`;
+    $("cnote").innerHTML = `${r.length > 300 ? `Showing the top 300 of ${r.length}; search or filter to find others. ` : ""}${st.cview.startsWith("peak") ? `Min. minutes applies per season${st.cview === "peak3" ? ` (a 3-season stretch needs ${(3 * mm).toLocaleString()} total)` : ""}. ` : `Min. ${mm.toLocaleString()} career minutes. `}Data starts in 1996-97: ✱ marks players whose careers began earlier, so only their seasons from 1996-97 on are counted. ${st.cview === "tot" ? "Points added = each season's NET-IMPACT per 100 × his possessions, summed. " : ""}${st.teams.size ? "With a team filter on, only each player's seasons with that team count. " : ""}Age is as of Feb. 1 of each season. Low Leverage filtering is off in career views so every era is measured the same way.`;
   }
   function ccard(x, span) {
     const rows = x.ss.map(s => `<tr><td class="l">${esc(s.season)}</td><td class="l">${s.teams.map(t => tm(t)).join(" ")}</td><td>${s.age == null ? "–" : Math.floor(s.age)}</td><td>${s.gp}</td><td>${s.min.toLocaleString()}</td><td class="opt ${cls(s.o, 1)}">${fmt(s.o)}</td><td class="opt ${cls(s.d, 0)}">${fmt(s.d)}</td><td class="${cls(s.net, 1)}"><b>${fmt(s.net)}</b></td><td class="${cls(s.oT - s.dT, 1)}">${fmt(s.oT - s.dT, 0)}</td></tr>`).join("");
     return `<tr class="cardrow"><td colspan="${span}" class="card"><div class="cardin">
-      <h3>${esc(x.player)} · season by season</h3>
+      <h3>${esc(x.player)} · season by season${st.teams.size ? ` with ${esc([...st.teams].join("/"))}` : ""}</h3>
       <p class="cs">Per 100 possessions, except Pts added (NET per 100 × possessions). Seasons with more than one team combine them, weighted by possessions. <button class="btn" type="button" data-chart="${esc(x.id)}">Chart his career →</button></p>
       <div class="scroll"><table><thead><tr><th class="l">Season</th><th class="l">Team</th><th>Age</th><th>GP</th><th>Min</th><th class="opt">O-IMPACT</th><th class="opt">D-IMPACT</th><th>NET</th><th>Pts added</th></tr></thead>
       <tbody>${rows}</tbody><tfoot><tr><td class="l" colspan="3">Career</td><td>${x.gp}</td><td>${x.min.toLocaleString()}</td><td class="opt">${fmt(x.rate.o)}</td><td class="opt">${fmt(x.rate.d)}</td><td class="${cls(x.rate.net, 1)}">${fmt(x.rate.net)}</td><td class="${cls(x.tot.net, 1)}">${fmt(x.tot.net, 0)}</td></tr></tfoot></table></div>
