@@ -78,7 +78,7 @@ html{scroll-padding-top:72px}
     <figcaption>2025-26 regular season, 155 players with at least 1,500 minutes, unpadded (default settings). Each dot is a player; dot area is minutes. Across the bottom: his team's Net Rating with him on the floor. Up the side: his NET-IMPACT, how much better those lineups were than the ones that replaced him.</figcaption>
   </figure>
 
-  <nav class="scroll" aria-label="Sections"><a href="#idea">The idea</a><a href="#pairs">Pairs</a><a href="#weights">Weights</a><a href="#formula">Formula</a><a href="#others">vs. EPM etc.</a><a href="#settings">Settings</a><a href="#read">Reading the site</a><a href="#limits">Limits</a><a href="#data">Data</a></nav>
+  <nav class="scroll" aria-label="Sections"><a href="#idea">The idea</a><a href="#pairs">Pairs</a><a href="#weights">Weights</a><a href="#formula">Formula</a><a href="#others">vs. EPM etc.</a><a href="#settings">Settings</a><a href="#career">Career</a><a href="#read">Reading the site</a><a href="#limits">Limits</a><a href="#data">Data</a></nav>
 
   <h2 id="idea">The idea</h2>
   <div class="box hook"><p><strong>Picture a player who averages 0 points, 0 rebounds and 0 assists, and shoots 0%.</strong> Yet over hundreds of games and thousands of minutes, his team's Net Rating goes up by 20 points every time he steps on the floor.</p><p style="margin:0">Box-score metrics would call him worthless. He'd actually be one of the most valuable players in the league. IMPACT is built to find him.</p></div>
@@ -151,6 +151,17 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
   <p>These follow the convention popularized by DataBallr. The offensive slider blends a lineup's actual 3P% with the league average (0 = actual, 50 = half and half, 100 = league average) and recalculates points. The defensive slider does the same for opponents' threes. It's simplified on purpose and doesn't model shot quality.</p>
   <h3>Exclude Low Leverage</h3>
   <p>This drops possessions that pbpstats tags as low leverage. It's similar to a garbage-time filter, but it isn't the same as any one site's garbage-time definition. It's available for full seasons from 2012-13 on (pbpstats has no leverage data before that), not for custom date ranges.</p>
+
+  <h2 id="career">Career and all-time views</h2>
+  <p>Choose <strong>Career (all seasons)</strong> in the Season menu. Every season since 1996-97 is computed exactly as on the season pages, then combined. Pooling a player's lineups across years would mix rosters and scoring eras that have nothing to do with each other, so each comparison stays inside one season.</p>
+  <ul>
+    <li><strong>Total</strong> is net points added: each season's NET-IMPACT per 100 times his possessions, summed over his career. It rewards being good for a long time.</li>
+    <li><strong>Per 100</strong> is his career rate, with seasons weighted by possessions.</li>
+    <li><strong>Peak season</strong> and <strong>Peak 3-yr</strong> show his best single season and his best three straight seasons.</li>
+  </ul>
+  <p>Seasons with more than one team combine those teams, weighted by possessions. Min. minutes means career minutes for Total and Per 100 (default 10,000) and minutes per season for the peak views (default 1,500; a three-season stretch needs three times that in total). Ages are as of Feb. 1 of each season.</p>
+  <p>The data starts in 1996-97, the first season with full play-by-play. Players marked ✱ began their careers earlier, so only their seasons from 1996-97 on count. Model settings apply to career views, but switching to Career resets them to the defaults. Exclude Low Leverage is off in career views because pbpstats only has leverage data from 2012-13 on, and every era should be measured the same way.</p>
+  <p>The <strong>Progression</strong> tab charts up to four players' careers, one dot per season (sized by minutes) with a smoothed trend line. The x-axis can be season, age, or seasons played.</p>
 
   <h2 id="read">Reading the site</h2>
   <ul>
