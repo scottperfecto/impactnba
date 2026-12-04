@@ -122,7 +122,7 @@ a{color:var(--pos)}
 .acts{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;align-items:center}
 .acts .btn{min-height:40px}
 .msg{font-size:12px;color:var(--mut);min-width:0}
-.ctrl .grow{flex:1 1 180px}.ctrl .grow input{width:100%}
+#mode button{min-height:44px}.ctrl .grow{flex:1 1 180px}.ctrl .grow input{width:100%}
 .more{margin-left:auto;font-weight:600}.more[aria-expanded=true]{background:var(--ink);color:var(--bg)}
 #advn:not(:empty){display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:10px;background:var(--neg);color:#fff;font-size:12px;line-height:20px}
 .adv{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px 22px;align-items:start}
@@ -141,7 +141,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   .top{margin-bottom:6px;flex-wrap:nowrap}.top nav{gap:12px;font-size:13px}.top a{padding:8px 0}
   .ctrl{gap:8px;padding:10px}.ctrl label{flex:1 1 28%;font-size:12px;gap:2px}.ctrl .grow{flex:1 1 55%}.more{flex:0 0 auto;margin:0;align-self:end}
   .ctrl select,.ctrl input{padding:0 6px}
-  .ms{flex:1 1 28%;font-size:12px;gap:2px}.msb{max-width:none;width:100%;min-width:0;padding-left:6px}.msp{left:auto;right:0}.msl{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ms{flex:1 1 28%;font-size:12px;gap:2px}.modew{flex:1 1 100%}#mode button{flex:1;min-height:40px}.msb{max-width:none;width:100%;min-width:0;padding-left:6px}.msp{left:auto;right:0}.msl{grid-template-columns:repeat(3,minmax(0,1fr))}
   .adv fieldset label{flex:1 1 40%}
   select,input{width:100%}input[type=range]{width:100%}.chk input{width:20px}
   fieldset label{flex:1 1 40%}
@@ -167,7 +167,8 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   <p class="sub">How much better each player's lineups are than his replacement's, next to every teammate. Pure on/off data, no box score. <a href="about.html">How it works</a></p>
 
   <div class="ctrl" role="group" aria-label="Filters">
-    <label>Season<select id="season"></select></label>
+    <div class="ms modew"><span class="mslab" id="modelab">View</span><div class="seg" id="mode" role="group" aria-labelledby="modelab"><button type="button" data-m="season" aria-pressed="true">Season</button><button type="button" data-m="career" aria-pressed="false">Career</button></div></div>
+    <label id="seasonl">Season<select id="season"></select></label>
     <label>Type<select id="stype"><option value="rs">Regular</option><option value="po">Playoffs</option></select></label>
     <div class="ms" id="teamms"><span class="mslab" id="teamlab">Team</span><button class="msb" id="teamb" type="button" aria-haspopup="true" aria-expanded="false" aria-labelledby="teamlab teamb">All teams</button>
       <div class="msp" id="teamp" hidden><div class="msa"><button type="button" data-a="all">All teams</button><button type="button" data-a="none">Clear</button></div><div class="msl" id="teaml" role="group" aria-label="Teams"></div></div></div>
@@ -194,7 +195,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   </div>
 
   <div class="tabs"><div class="seg" role="tablist" id="tabs">
-    <button role="tab" data-t="board" aria-selected="true">Leaderboard</button><button role="tab" data-t="matrix" aria-selected="false">Pairs</button><button role="tab" data-t="scatter" aria-selected="false">Scatter</button><button role="tab" data-t="prog" aria-selected="false">Progression</button>
+    <button role="tab" data-t="board" aria-selected="true"><span class="lg">Leaderboard</span><span class="sm">Board</span></button><button role="tab" data-t="matrix" aria-selected="false">Pairs</button><button role="tab" data-t="scatter" aria-selected="false">Scatter</button><button role="tab" data-t="prog" aria-selected="false"><span class="lg">Progression</span><span class="sm">Progress</span></button>
   </div>
   <div class="seg" id="cview" aria-label="Career view" hidden><button data-c="tot" aria-pressed="true">Total</button><button data-c="rate" aria-pressed="false">Per 100</button><button data-c="peak1" aria-pressed="false"><span class="lg">Peak season</span><span class="sm">Peak</span></button><button data-c="peak3" aria-pressed="false"><span class="lg">Peak 3-yr</span><span class="sm">3-yr</span></button></div>
   <div class="seg" id="view" aria-label="Units"><button data-v="100" aria-pressed="true">Per 100</button><button data-v="pg" aria-pressed="false">Per game</button><button data-v="tot" aria-pressed="false">Total</button></div>
@@ -945,8 +946,9 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   const getJSON = f => cache[f] || (cache[f] = fetch(f).then(r => { if (!r.ok) throw 0; return r.json(); }));
   function load() {
     const f = `${$("season").value}_${$("stype").value}`;
-    if (load._ran) track("season-" + f); load._ran = true;
-    if ($("season").value === "career") { st.crows = null; buildTeams(Object.keys(TEAMC).sort()); setCareerUI(true); return careerRecompute(); }
+    if (load._ran && st.mode !== "career") track("season-" + f); load._ran = true;
+    $("seasonl").hidden = st.mode === "career";
+    if (st.mode === "career") { st.crows = null; buildTeams(Object.keys(TEAMC).sort()); setCareerUI(true); return careerRecompute(); }
     if (st.career) setCareerUI(false);
     if (st.tab === "prog") { st.crows = null; careerRecompute(); }
     if (!manifest.files.includes(f)) { st.data = null; st.games = null; st.rows = []; $("count").textContent = ""; $("asof").textContent = ""; $("tb").innerHTML = `<tr><td colspan="12" class="empty">No ${$("stype").value === "po" ? "playoff" : "regular-season"} data for ${esc($("season").value)} yet.</td></tr>`; return; }
@@ -964,10 +966,13 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       recompute();
     }).catch(() => { $("tb").innerHTML = `<tr><td colspan="12" class="empty">Couldn't load the data file.</td></tr>`; });
   }
+  st.mode = "season";
+  $("mode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.dataset.m === st.mode) return;
+    st.mode = b.dataset.m; $("mode").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); track("mode-" + st.mode); load(); });
   $("season").addEventListener("change", load); $("stype").addEventListener("change", load);
   Promise.all([getJSON("data/index.json"), getJSON("data/positions.json").catch(() => ({}))]).then(([m, p]) => {
     manifest = m; posMap = p;
-    $("season").innerHTML = m.seasons.map(s => `<option>${esc(s)}</option>`).join("") + `<option value="career">Career (all seasons)</option>`;
+    $("season").innerHTML = m.seasons.map(s => `<option>${esc(s)}</option>`).join("");
     load();
   }).catch(() => { $("tb").innerHTML = `<tr><td colspan="12" class="empty">Couldn't load the data index.</td></tr>`; });
 }
