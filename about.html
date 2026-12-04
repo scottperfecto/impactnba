@@ -78,7 +78,7 @@ html{scroll-padding-top:72px}
     <figcaption>2025-26 regular season, 155 players with at least 1,500 minutes, unpadded (default settings). Each dot is a player; dot area is minutes. Across the bottom: his team's Net Rating with him on the floor. Up the side: his NET-IMPACT, how much better those lineups were than the ones that replaced him.</figcaption>
   </figure>
 
-  <nav class="scroll" aria-label="Sections"><a href="#idea">The idea</a><a href="#pairs">Pairs</a><a href="#weights">Weights</a><a href="#formula">Formula</a><a href="#settings">Settings</a><a href="#read">Reading the site</a><a href="#limits">Limits</a><a href="#data">Data</a></nav>
+  <nav class="scroll" aria-label="Sections"><a href="#idea">The idea</a><a href="#pairs">Pairs</a><a href="#weights">Weights</a><a href="#formula">Formula</a><a href="#others">vs. EPM etc.</a><a href="#settings">Settings</a><a href="#read">Reading the site</a><a href="#limits">Limits</a><a href="#data">Data</a></nav>
 
   <h2 id="idea">The idea</h2>
   <div class="box hook"><p><strong>Picture a player who averages 0 points, 0 rebounds and 0 assists, and shoots 0%.</strong> Yet over hundreds of games and thousands of minutes, his team's Net Rating goes up by 20 points every time he steps on the floor.</p><p style="margin:0">Box-score metrics would call him worthless. He'd actually be one of the most valuable players in the league. IMPACT is built to find him.</p></div>
@@ -135,6 +135,12 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
   <p>Signs follow the usual on/off convention: positive is good on offense, negative is good on defense, positive is good for NET. Scores are per 100 possessions. <strong>Total</strong> multiplies by the player's possessions, and <strong>Per game</strong> divides that by games played.</p>
   <p>In each player's card on the leaderboard, every teammate's <strong>contribution</strong> (weight share × pair score) is listed, and they add up exactly to his NET-IMPACT.</p>
 
+  <h2 id="others">Why not just use EPM, LEBRON or DARKO?</h2>
+  <p>You should use them, because they are excellent! IMPACT isn't trying to replace them. They answer a similar question in a different way, and the difference is the point.</p>
+  <p>EPM and LEBRON are built on regression (RAPM): one big model that solves for every player's value at once, separating each player from everyone he shares the floor with. Both start from a box-score estimate of each player and let lineup data move him from there. EPM also uses player-tracking data and a player's history across seasons. DARKO is mainly a box-score projection system that tracks how a player is trending. All three aim to estimate how good a player <em>is</em>, how much of that travels to any team, and in some versions how he'll play going forward.</p>
+  <p>IMPACT does none of that: no box score, no tracking, no regression, no prior seasons. It asks what happened to the team, in this stretch of games, when this player joined each teammate on the floor, compared with that teammate playing without him. Every number traces back to actual lineup minutes you can check.</p>
+  <p>That makes IMPACT noisier and more tied to its context, by design. When IMPACT and EPM, LEBRON or DARKO disagree, it's usually not that one is wrong&hellip; it's a clue. It might be a role player whose value never shows up in the box score, a star whose backup holds up fine without him, or a fit that works on this roster and might not elsewhere. Read them side by side.</p>
+
   <h2 id="settings">Settings you can change</h2>
   <h3>Padding (default 0: pure results)</h3>
   <p>By default every number is pure and unpadded: exactly what happened on the court. Small samples are noisy, though. Turning padding up adds that many possessions of team-average play to each sample before ratings are calculated. Big samples barely move, and small ones get pulled toward average. About 800 possessions gave the most stable results in our testing. On-court ratings shown beside IMPACT use the same padding.</p>
@@ -144,7 +150,7 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
   <h3>3P luck adjustments (default 0)</h3>
   <p>These follow the convention popularized by DataBallr. The offensive slider blends a lineup's actual 3P% with the league average (0 = actual, 50 = half and half, 100 = league average) and recalculates points. The defensive slider does the same for opponents' threes. It's simplified on purpose and doesn't model shot quality.</p>
   <h3>Exclude Low Leverage</h3>
-  <p>This drops possessions that pbpstats tags as low leverage. It's similar to a garbage-time filter, but it isn't the same as any one site's garbage-time definition. It's available for full seasons, not custom date ranges.</p>
+  <p>This drops possessions that pbpstats tags as low leverage. It's similar to a garbage-time filter, but it isn't the same as any one site's garbage-time definition. It's available for full seasons from 2012-13 on (pbpstats has no leverage data before that), not for custom date ranges.</p>
 
   <h2 id="read">Reading the site</h2>
   <ul>
