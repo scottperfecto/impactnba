@@ -183,6 +183,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       <label>Position<select id="pos"><option value="">All</option><option value="G">Guards</option><option value="F">Forwards</option><option value="C">Centers</option></select></label>
       <label>Min. minutes<input id="minmin" type="number" min="0" step="25" value="150" inputmode="numeric" style="width:110px"></label>
       <label class="chk"><input id="lev" type="checkbox">Exclude Low Leverage</label>
+      <label class="chk" id="grpl" hidden title="Count a relocated or renamed team's earlier years with today's team (e.g. Seattle with OKC, New Jersey with Brooklyn)"><input id="grp" type="checkbox">Group franchise history</label>
     </fieldset>
     <fieldset><legend>Model</legend>
       <label>Padding <span class="val" id="padv">0 (pure)</span><input id="pad" type="range" min="0" max="1600" step="100" value="0"></label>
@@ -314,7 +315,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     return st.rows.filter(x => x.min >= mm && (!sel.size || sel.has(x.team)) && (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q)));
   }
   function badge() {
-    const n = [rangeOn(), $("pos").value, +$("minmin").value !== (st.career ? CDEF[st.cview] : 150), $("lev").checked && levOK(), +$("pad").value !== 0, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
+    const n = [rangeOn(), $("pos").value, +$("minmin").value !== (st.career ? CDEF[st.cview] : 150), $("lev").checked && levOK(), grouped(), +$("pad").value !== 0, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
     $("advn").textContent = n ? n : "";
     $("more").setAttribute("aria-label", n ? `Filters and settings, ${n} changed` : "Filters and settings");
   }
@@ -536,7 +537,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     }
     if (st.career) {
       const r = careerView(), cols = CCOLS(), lab = { tot: "career net points added", rate: "career, per 100", peak1: "peak season, per 100", peak3: "peak 3 straight seasons, per 100" }[st.cview];
-      return { title: `IMPACT all-time: ${lab}${st.teams.size ? ` (${[...st.teams].join("/")} seasons only)` : ""}`, sub: `${typ} · ${st.cdata.seasons[0]} to ${st.cdata.seasons[st.cdata.seasons.length - 1]} · min ${(+$("minmin").value).toLocaleString()} minutes${st.cview.startsWith("peak") ? " per season" : ""} · ${model}`, max: 15,
+      return { title: `IMPACT all-time: ${lab}${st.teams.size ? ` (${[...st.teams].join("/")}${grouped() ? " franchise" : ""} seasons only)` : ""}`, sub: `${typ} · ${st.cdata.seasons[0]} to ${st.cdata.seasons[st.cdata.seasons.length - 1]} · min ${(+$("minmin").value).toLocaleString()} minutes${st.cview.startsWith("peak") ? " per season" : ""} · ${model}`, max: 15,
         headers: cols.map(c => c[1]), align: cols.map(c => ["player", "teams", "pos", "span"].includes(c[0]) ? "l" : "r").join(""), color: cols.map(c => c[0] === "o" || c[0] === "net" ? 1 : c[0] === "d" ? -1 : 0), dec: cols.map(c => ["o", "d", "net"].includes(c[0]) ? (st.cview === "tot" ? 0 : 1) : null), teamCol: st.cview.startsWith("peak") ? 1 : undefined,
         rows: r.map(x => cols.map(([k]) => k === "player" ? x.player + (x.pre ? " ✱" : "") : k === "teams" ? (x.pteams || x.teams).join(st.cview.startsWith("peak") ? "/" : ", ") : k === "age" ? (x.age == null ? null : Math.floor(x.age)) : k === "o" || k === "d" || k === "net" ? (st.cview === "tot" ? Math.round(x.val[k]) : x.val[k]) : x[k])) };
     }
@@ -670,6 +671,10 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   $("pad").addEventListener("input", e => { $("padv").textContent = +e.target.value ? e.target.value + " poss" : "0 (pure)"; later(); });
   $("bl").addEventListener("input", e => { $("blv").textContent = e.target.value; later(); });
   $("lev").addEventListener("change", recompute);
+  $("grp").addEventListener("change", () => {
+    if (grouped()) st.teams = new Set([...st.teams].map(a => FRANCHISE[a] || a));
+    buildTeams(careerTeams()); track("group-franchise-" + $("grp").checked); render();
+  });
   ["from", "to"].forEach(id => $(id).addEventListener("change", recompute));
   $("clr").addEventListener("click", () => { if (st.games) { $("from").value = st.games.first; $("to").value = st.games.last; } recompute(); });
   ["q", "pos", "minmin"].forEach(id => $(id).addEventListener("input", render));
@@ -704,6 +709,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   $("more").addEventListener("click", () => { const open = $("adv").hidden; if (open) track("open-settings"); $("adv").hidden = !open; $("more").setAttribute("aria-expanded", open); });
   $("reset").addEventListener("click", () => {
     [["pad", 0], ["bl", 0], ["ol", 0], ["dl", 0]].forEach(([id, v]) => { $(id).value = v; $(id).dispatchEvent(new Event("input")); });
+    if ($("grp").checked) { $("grp").checked = false; $("grp").dispatchEvent(new Event("change")); }
   });
   $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTab(b.dataset.t); });
   document.querySelectorAll("#t th").forEach(th => {
@@ -717,6 +723,11 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   // totals add up net points (per-100 × possessions), rates are possession-weighted.
   st.career = false; st.cview = "tot"; st.csort = "net"; st.cdir = -1; st.copen = null;
   const CDEF = { tot: 10000, rate: 10000, peak1: 1500, peak3: 1500 };
+  // earlier names of today's franchises (the original Charlotte Hornets' history belongs to today's Hornets)
+  const FRANCHISE = { NJN: "BKN", SEA: "OKC", VAN: "MEM", WSB: "WAS", NOH: "NOP", NOK: "NOP", CHH: "CHA" };
+  const grouped = () => st.career && $("grp").checked;
+  const frOf = a => grouped() ? (FRANCHISE[a] || a) : a;
+  const careerTeams = () => Object.keys(TEAMC).filter(a => !(grouped() && FRANCHISE[a])).sort();
   const isDefault = () => !+$("pad").value && !+$("bl").value && !+$("ol").value && !+$("dl").value;
   const careerCache = {};
   const ageAt = (b, season) => { if (!b) return null; const y = parseInt(season) + 1, d = new Date(b + "T12:00:00Z"); return (Date.UTC(y, 1, 1) - d) / 31557600000; };
@@ -780,11 +791,11 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   // with a team filter on, a player's career counts only his seasons with those teams
   function careerRowsFor(sel) {
     if (!sel.size) return st.crows || [];
-    const k = [...sel].sort().join(",");
+    const k = [...sel].sort().join(",") + (grouped() ? ":grp" : "");
     if (st.cteamCache[k]) return st.cteamCache[k];
     const out = [];
     for (const [id, p] of Object.entries(st.cdata.players)) {
-      const s = p.s.filter(r => sel.has(r[1]));
+      const s = p.s.filter(r => sel.has(frOf(r[1])));
       if (s.length) out.push(careerRow(id, { ...p, s }));
     }
     return st.cteamCache[k] = out;
@@ -842,7 +853,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       return `<tr class="row crow${open ? " open" : ""}" data-c="${esc(x.id)}" tabindex="0" aria-expanded="${open}">${cells}</tr>${open ? ccard(x, cols.length) : ""}`;
     }).join("") : `<tr><td colspan="${cols.length}" class="empty">${st.crows ? "No players match these filters. Try a lower minimum." : "Loading…"}</td></tr>`;
     const mm = +$("minmin").value || 0;
-    $("cnote").innerHTML = `${r.length > 300 ? `Showing the top 300 of ${r.length}; search or filter to find others. ` : ""}${st.cview.startsWith("peak") ? `Min. minutes applies per season${st.cview === "peak3" ? ` (a 3-season stretch needs ${(3 * mm).toLocaleString()} total)` : ""}. ` : `Min. ${mm.toLocaleString()} career minutes. `}Data starts in 1996-97: ✱ marks players whose careers began earlier, so only their seasons from 1996-97 on are counted. ${st.cview === "tot" ? "Points added = each season's NET-IMPACT per 100 × his possessions, summed. " : ""}${st.teams.size ? "With a team filter on, only each player's seasons with that team count. " : ""}Age is as of Feb. 1 of each season. Low Leverage filtering is off in career views so every era is measured the same way.`;
+    $("cnote").innerHTML = `${r.length > 300 ? `Showing the top 300 of ${r.length}; search or filter to find others. ` : ""}${st.cview.startsWith("peak") ? `Min. minutes applies per season${st.cview === "peak3" ? ` (a 3-season stretch needs ${(3 * mm).toLocaleString()} total)` : ""}. ` : `Min. ${mm.toLocaleString()} career minutes. `}Data starts in 1996-97: ✱ marks players whose careers began earlier, so only their seasons from 1996-97 on are counted. ${st.cview === "tot" ? "Points added = each season's NET-IMPACT per 100 × his possessions, summed. " : ""}${st.teams.size ? `With a team filter on, only each player's seasons with that team count${grouped() ? ", including the franchise's earlier names" : ""}. ` : ""}Age is as of Feb. 1 of each season. Low Leverage filtering is off in career views so every era is measured the same way.`;
   }
   function ccard(x, span) {
     const rows = x.ss.map(s => `<tr><td class="l">${esc(s.season)}</td><td class="l">${s.teams.map(t => tm(t)).join(" ")}</td><td>${s.age == null ? "–" : Math.floor(s.age)}</td><td>${s.gp}</td><td>${s.min.toLocaleString()}</td><td class="opt ${cls(s.o, 1)}">${fmt(s.o)}</td><td class="opt ${cls(s.d, 0)}">${fmt(s.d)}</td><td class="${cls(s.net, 1)}"><b>${fmt(s.net)}</b></td><td class="${cls(s.oT - s.dT, 1)}">${fmt(s.oT - s.dT, 0)}</td></tr>`).join("");
@@ -945,6 +956,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     document.querySelectorAll('#tabs [data-t="matrix"], #tabs [data-t="scatter"]').forEach(b => b.hidden = on);
     ["from", "to", "clr", "lev"].forEach(id => $(id).disabled = on || (id !== "lev" && !st.games));
     $("lev").parentElement.title = on ? "Off in career views so every era is measured the same way" : "";
+    $("grpl").hidden = !on;
     if (on) {
       // career views start from the default model settings
       [["pad", 0, "padv", "0 (pure)"], ["bl", 0, "blv", "0"], ["ol", 0, "olv", "0"], ["dl", 0, "dlv", "0"]].forEach(([id, v, l, t]) => { $(id).value = v; $(l).textContent = t; });
@@ -962,7 +974,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const f = `${$("season").value}_${$("stype").value}`;
     if (load._ran && st.mode !== "career") track("season-" + f); load._ran = true;
     $("seasonl").hidden = st.mode === "career";
-    if (st.mode === "career") { st.crows = null; buildTeams(Object.keys(TEAMC).sort()); setCareerUI(true); return careerRecompute(); }
+    if (st.mode === "career") { st.crows = null; buildTeams(careerTeams()); setCareerUI(true); return careerRecompute(); }
     if (st.career) setCareerUI(false);
     if (st.tab === "prog") { st.crows = null; careerRecompute(); }
     if (!manifest.files.includes(f)) { st.data = null; st.games = null; st.rows = []; $("count").textContent = ""; $("asof").textContent = ""; $("tb").innerHTML = `<tr><td colspan="12" class="empty">No ${$("stype").value === "po" ? "playoff" : "regular-season"} data for ${esc($("season").value)} yet.</td></tr>`; return; }
