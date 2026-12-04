@@ -133,13 +133,41 @@ def update_positions(pos, season_file, games_file):
     return pos, left
 
 
+def build_history(season, d, workers):
+    """Build data/<season>_rs.json and _po.json for a finished season and add them to the manifest."""
+    os.makedirs(d, exist_ok=True)
+    made = []
+    for st, tag in (("Regular Season", "rs"), ("Playoffs", "po")):
+        data = build_season(season, st, workers)
+        if not data["teams"]:
+            print(f"{season} {st}: no data", flush=True)
+            continue
+        json.dump(data, open(os.path.join(d, f"{season}_{tag}.json"), "w"), separators=(",", ":"))
+        made.append(f"{season}_{tag}")
+        print(f"ok {season} {st}: {len(data['teams'])} teams", flush=True)
+    ipath = os.path.join(d, "index.json")
+    idx = json.load(open(ipath)) if os.path.exists(ipath) else {"seasons": [], "files": [], "asof": {}, "games": []}
+    for f in made:
+        if f not in idx["files"]:
+            idx["files"].append(f)
+        idx["asof"][f] = "final"
+    if made and season not in idx["seasons"]:
+        idx["seasons"] = sorted(idx["seasons"] + [season], reverse=True)
+    idx["files"] = sorted(idx["files"])
+    json.dump(idx, open(ipath, "w"))
+    return made
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--season", default="auto", help="e.g. 2026-27, or auto (current NBA season by date)")
     a.add_argument("--dir", required=True)
     a.add_argument("--workers", type=int, default=2, help="concurrent API requests; keep low to be polite to pbpstats")
     a.add_argument("--skip-season", action="store_true", help="only refresh game data")
+    a.add_argument("--history", help="build a past season's files (regular season + playoffs), e.g. 2016-17")
     g = a.parse_args()
+    if g.history:
+        return build_history(g.history, g.dir, g.workers)
     if g.season == "auto":
         t = datetime.date.today()
         y = t.year if t.month >= 10 else t.year - 1

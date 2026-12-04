@@ -1,0 +1,44 @@
+name: History import
+
+# Run by hand from the Actions tab. Imports past seasons one at a time (regular season + playoffs),
+# politely (2 requests at a time), and publishes each season as soon as it's done.
+on:
+  workflow_dispatch:
+    inputs:
+      seasons:
+        description: "Seasons to import, newest first (comma-separated)"
+        required: true
+        default: "2016-17,2015-16,2014-15,2013-14,2012-13,2011-12,2010-11,2009-10,2008-09,2007-08,2006-07,2005-06,2004-05,2003-04,2002-03,2001-02,2000-01,1999-00,1998-99,1997-98,1996-97"
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      seasons: ${{ steps.p.outputs.seasons }}
+    steps:
+      - id: p
+        env:
+          S: ${{ github.event.inputs.seasons }}
+        run: python3 -c "import json,os; s=[x.strip() for x in os.environ['S'].split(',') if x.strip()]; open(os.environ['GITHUB_OUTPUT'],'a').write('seasons='+json.dumps(s)+'\n')"
+
+  season:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      max-parallel: 1        # one season at a time, to be gentle on pbpstats
+      fail-fast: false
+      matrix:
+        season: ${{ fromJSON(needs.plan.outputs.seasons) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build ${{ matrix.season }}
+        run: python3 scripts/refresh.py --history "${{ matrix.season }}" --dir /tmp/out
+      - name: Publish
+        run: 'scripts/publish.sh /tmp/out "History: ${{ matrix.season }}"'

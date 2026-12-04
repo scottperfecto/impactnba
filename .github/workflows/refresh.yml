@@ -23,17 +23,20 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Copy current data to a work folder
+        run: cp -r data /tmp/out
+
       - name: Remember current game count
-        run: python3 -c "import json,glob; f=sorted(glob.glob('data/*_rs_games.json'))[-1]; print(len(json.load(open(f))['games']))" > /tmp/before.txt
+        run: python3 -c "import json,glob; f=sorted(glob.glob('/tmp/out/*_rs_games.json'))[-1]; print(len(json.load(open(f))['games']))" > /tmp/before.txt
 
       - name: Refresh current season from pbpstats
-        run: python3 scripts/refresh.py --season auto --dir data
+        run: python3 scripts/refresh.py --season auto --dir /tmp/out
 
       - name: Sanity checks
         run: |
           python3 - <<'EOF'
           import json, glob, sys
-          g = sorted(glob.glob("data/*_rs_games.json"))[-1]
+          g = sorted(glob.glob("/tmp/out/*_rs_games.json"))[-1]
           s = g.replace("_games", "")
           before = int(open("/tmp/before.txt").read())
           after = len(json.load(open(g))["games"])
@@ -43,11 +46,5 @@ jobs:
               sys.exit("Sanity check failed: not publishing")
           EOF
 
-      - name: Commit updated data
-        run: |
-          git config user.name "impactnba-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add data
-          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Data refresh $(date -u +%Y-%m-%d)"
-          git push
+      - name: Publish
+        run: scripts/publish.sh /tmp/out "Data refresh $(date -u +%Y-%m-%d)"
