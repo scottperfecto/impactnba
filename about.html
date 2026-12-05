@@ -149,6 +149,8 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
   <p>This pulls each pair score part of the way toward the player's overall on/off. It makes results more stable, at the cost of making IMPACT look more like plain on/off. At 0 the score is purely pairwise.</p>
   <h3>3P luck adjustments (default 0)</h3>
   <p>These follow the convention popularized by DataBallr. The offensive slider blends a lineup's actual 3P% with the league average (0 = actual, 50 = half and half, 100 = league average) and recalculates points. The defensive slider does the same for opponents' threes. It's simplified on purpose and doesn't model shot quality.</p>
+  <h3>Minimum minutes</h3>
+  <p>The leaderboard hides players below a minutes threshold, because per-100 numbers from a few hundred minutes swing wildly. The default is 1,000 minutes for completed regular seasons, enough to keep real bench and role players, who are exactly who IMPACT is built to find. For the current season it scales with games played (1,000 × share of the season so far, never below 150), and for playoffs it's 200. You can set any number in Settings, and your choice stays when you switch seasons.</p>
   <h3>Exclude Low Leverage</h3>
   <p>This drops possessions that pbpstats tags as low leverage. It's similar to a garbage-time filter, but it isn't the same as any one site's garbage-time definition. It's available for full seasons from 2012-13 on (pbpstats has no leverage data before that), not for custom date ranges.</p>
 

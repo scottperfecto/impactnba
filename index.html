@@ -316,7 +316,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     return st.rows.filter(x => x.min >= mm && (!sel.size || sel.has(x.team)) && (!ps || x.pos === ps) && (!q || x.player.toLowerCase().includes(q)));
   }
   function badge() {
-    const n = [rangeOn(), $("pos").value, +$("minmin").value !== (st.career ? CDEF[st.cview] : 150), $("lev").checked && levOK(), grouped(), st.career && $("onep").checked, +$("pad").value !== 0, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
+    const n = [rangeOn(), $("pos").value, +$("minmin").value !== (st.career ? CDEF[st.cview] : st.minDef), $("lev").checked && levOK(), grouped(), st.career && $("onep").checked, +$("pad").value !== 0, +$("bl").value, +$("ol").value, +$("dl").value].filter(Boolean).length;
     $("advn").textContent = n ? n : "";
     $("more").setAttribute("aria-label", n ? `Filters and settings, ${n} changed` : "Filters and settings");
   }
@@ -965,9 +965,10 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     if (on) {
       // career views start from the default model settings
       [["pad", 0, "padv", "0 (pure)"], ["bl", 0, "blv", "0"], ["ol", 0, "olv", "0"], ["dl", 0, "dlv", "0"]].forEach(([id, v, l, t]) => { $(id).value = v; $(l).textContent = t; });
+      st.savedMin = [+$("minmin").value, st.minDef];
       $("minmin").value = CDEF[st.cview];
       if (st.tab === "matrix" || st.tab === "scatter") st.tab = "board";
-    } else if (CDEF[st.cview] === +$("minmin").value) $("minmin").value = 150;
+    } else { const [v, d] = st.savedMin || [st.minDef, st.minDef]; $("minmin").value = v === d ? st.minDef : v; }
     setTab(st.tab);
   }
 
@@ -993,11 +994,17 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       ["from", "to"].forEach(id => { $(id).disabled = !g; $(id).min = g ? g.first : ""; $(id).max = g ? g.last : ""; });
       $("from").value = g ? g.first : ""; $("to").value = g ? g.last : ""; $("clr").disabled = !g;
       buildTeams(d.teams.map(t => t.abbr).sort());
+      // default minimum minutes: 1,000 for completed regular seasons, scaled to games played for the current one, 200 for playoffs
+      const prevDef = st.minDef;
+      if (d.type.toLowerCase().startsWith("play")) st.minDef = 200;
+      else if (d.season !== manifest.seasons[0]) st.minDef = 1000;
+      else { const gp = Math.max(0, ...d.teams.flatMap(t => Object.values(t.players).map(p => p[1] || 0))); st.minDef = Math.max(150, Math.min(1000, Math.round(1000 * gp / 82 / 50) * 50)); }
+      if (+$("minmin").value === prevDef) $("minmin").value = st.minDef;
       $("asof").textContent = `${d.season} ${d.type.toLowerCase()} · ${manifest.asof[f] || ""}${g ? "" : " · date ranges and game logs not yet available for this season"}`;
       recompute();
     }).catch(() => { $("tb").innerHTML = `<tr><td colspan="12" class="empty">Couldn't load the data file.</td></tr>`; });
   }
-  st.mode = "season";
+  st.mode = "season"; st.minDef = 150;
   $("mode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.dataset.m === st.mode) return;
     st.mode = b.dataset.m; $("mode").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); track("mode-" + st.mode); load(); });
   $("season").addEventListener("change", load); $("stype").addEventListener("change", load);
