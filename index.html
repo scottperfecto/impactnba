@@ -93,6 +93,7 @@ tr.pr{cursor:pointer}
 .pchip button{border:0;background:transparent;color:var(--mut);font-size:16px;line-height:1;cursor:pointer;min-height:28px;min-width:28px}
 .pctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 2px 10px;font-size:12px;color:var(--mut)}
 .pctl input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.noisenote{font-size:13px;color:var(--mut);margin:10px 2px 0;line-height:1.45}.noisenote a{color:inherit;text-decoration:underline}
 .cnote{font-size:12px;color:var(--mut);margin:8px 2px}
 .tip2{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;display:none}
 /* dialog */
@@ -196,6 +197,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     <p class="tip" id="rangenote">Padding adds team-average possessions to every sample (0 = pure, unshrunk). Blend pulls each pairing toward the player's overall on/off (0 = purely pairwise). Luck sliders blend actual 3P% with the league average (0 = actual, 100 = league average). Date ranges use game-by-game data; Exclude Low Leverage is for full seasons only.</p>
   </div>
 
+  <p class="noisenote">⚠️ Small samples are very noisy! Read more on the <a href="about.html#noise">methodology page</a>, or use the padding slider in <a href="#" id="opennoise">Settings</a> to smooth out some of the noise.</p>
   <div class="tabs"><div class="seg" role="tablist" id="tabs">
     <button role="tab" data-t="board" aria-selected="true"><span class="lg">Leaderboard</span><span class="sm">Board</span></button><button role="tab" data-t="matrix" aria-selected="false">Pairs</button><button role="tab" data-t="scatter" aria-selected="false">Scatter</button><button role="tab" data-t="prog" aria-selected="false"><span class="lg">Progression</span><span class="sm">Progress</span></button>
   </div>
@@ -708,6 +710,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     if (t === "prog" && !st.crows) return careerRecompute();
     render();
   }
+  $("opennoise").addEventListener("click", e => { e.preventDefault(); track("noise-note-settings"); if ($("adv").hidden) $("more").click(); $("pad").focus(); $("pad").scrollIntoView({ block: "center", behavior: "smooth" }); });
   $("more").addEventListener("click", () => { const open = $("adv").hidden; if (open) track("open-settings"); $("adv").hidden = !open; $("more").setAttribute("aria-expanded", open); });
   $("reset").addEventListener("click", () => {
     [["pad", 0], ["bl", 0], ["ol", 0], ["dl", 0]].forEach(([id, v]) => { $(id).value = v; $(id).dispatchEvent(new Event("input")); });
