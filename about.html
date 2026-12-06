@@ -78,7 +78,7 @@ html{scroll-padding-top:72px}
     <figcaption>2025-26 regular season, 155 players with at least 1,500 minutes, unpadded (default settings). Each dot is a player; dot area is minutes. Across the bottom: his team's Net Rating with him on the floor. Up the side: his NET-IMPACT, how much better those lineups were than the ones that replaced him.</figcaption>
   </figure>
 
-  <nav class="scroll" aria-label="Sections"><a href="#idea">The idea</a><a href="#pairs">Pairs</a><a href="#weights">Weights</a><a href="#formula">Formula</a><a href="#others">vs. EPM etc.</a><a href="#settings">Settings</a><a href="#career">Career</a><a href="#read">Reading the site</a><a href="#limits">Limits</a><a href="#data">Data</a></nav>
+  <nav class="scroll" aria-label="Sections"><a href="#idea">The idea</a><a href="#pairs">Pairs</a><a href="#weights">Weights</a><a href="#formula">Formula</a><a href="#others">vs. EPM etc.</a><a href="#noise">Noise</a><a href="#settings">Settings</a><a href="#career">Career</a><a href="#read">Reading the site</a><a href="#limits">Limits</a><a href="#data">Data</a></nav>
 
   <h2 id="idea">The idea</h2>
   <div class="box hook"><p><strong>Picture a player who averages 0 points, 0 rebounds and 0 assists, and shoots 0%.</strong> Yet over hundreds of games and thousands of minutes, his team's Net Rating goes up by 20 points every time he steps on the floor.</p><p style="margin:0">Box-score metrics would call him worthless. He'd actually be one of the most valuable players in the league. IMPACT is built to find him.</p></div>
@@ -141,6 +141,23 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
   <p>IMPACT does none of that: no box score, no tracking, no regression, no prior seasons. It asks what happened to the team, in this stretch of games, when this player joined each teammate on the floor, compared with that teammate playing without him. Every number traces back to actual lineup minutes you can check.</p>
   <p>That makes IMPACT noisier and more tied to its context, by design. When IMPACT and EPM, LEBRON or DARKO disagree, it's usually not that one is wrong&hellip; it's a clue. It might be a role player whose value never shows up in the box score, a star whose backup holds up fine without him, or a fit that works on this roster and might not elsewhere. Read them side by side.</p>
 
+  <h2 id="noise">Why no regression? Isn't that just noise?</h2>
+  <p>It's a fair question, and the honest answer is that IMPACT is noisier than regression-based metrics. When we tested it by splitting a season into alternating two-week blocks and checking how well one half predicts the other, unpadded IMPACT came out less stable than plain on/off (about 0.15 vs. 0.25), and RAPM-style metrics are steadier still.</p>
+  <p>A few things are worth knowing, though:</p>
+  <ul>
+    <li><strong>Regression without a prior isn't really an option.</strong> Plain lineup regression falls apart when teammates share most of their minutes. RAPM works because of its ridge penalty, which pulls every player toward zero, and that pull is itself a mild prior. So the real choice is which kind of shrinkage to use, and how much.</li>
+    <li><strong>IMPACT still adjusts for teammates, just one at a time.</strong> Each pair score holds one teammate fixed and compares the team with and without the player beside him. Regression does the same thing across all players at once, but you can't see how it divided the credit. Here every piece is visible.</li>
+    <li><strong>The shrinkage is there; it's just off by default.</strong> Padding pulls small samples toward team average, which is the same job ridge does. At 800 possessions of padding, split-half stability rises from about 0.15 to 0.20, and adding the on/off blend takes it to 0.24. The default is unpadded so you see exactly what happened. Turn padding up for something steadier.</li>
+  </ul>
+  <h3>Handling noise in general</h3>
+  <ul>
+    <li><strong>Sample size is everything.</strong> Early in a season, or over a few hundred minutes, per-100 numbers swing wildly. That's why the minimum-minutes default rises as the season goes on.</li>
+    <li><strong>Trust big gaps more than small ones.</strong> A few points of difference between two players is often noise. A gap of 10+ over a full season usually isn't.</li>
+    <li><strong>Check the player card.</strong> If a big number comes from one thin pairing (a few hundred possessions), be skeptical. If it holds up across most teammates, it's real.</li>
+    <li><strong>Use longer windows.</strong> Full seasons and the career views average out a lot of the noise. A player who rates well year after year is a much safer bet than one great season.</li>
+    <li><strong>Compare with other metrics.</strong> When IMPACT agrees with on/off, EPM or LEBRON, you can be confident. When it disagrees, look at the pairings to see why.</li>
+  </ul>
+
   <h2 id="settings">Settings you can change</h2>
   <h3>Padding (default 0: pure results)</h3>
   <p>By default every number is pure and unpadded: exactly what happened on the court. Small samples are noisy, though. Turning padding up adds that many possessions of team-average play to each sample before ratings are calculated. Big samples barely move, and small ones get pulled toward average. About 800 possessions gave the most stable results in our testing. On-court ratings shown beside IMPACT use the same padding.</p>
@@ -161,7 +178,7 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
     <li><strong>Per 100</strong> is his career rate, with seasons weighted by possessions.</li>
     <li><strong>Peak season</strong> and <strong>Peak 3-yr</strong> rank the best single seasons and the best three-season stretches. A player can appear more than once; Settings has an option to show only each player's best.</li>
   </ul>
-  <p>Seasons with more than one team combine those teams, weighted by possessions. With a team filter on, a player's career counts only his seasons with that team. The <strong>Group franchise history</strong> setting folds in a franchise's earlier names: New Jersey with Brooklyn, Seattle with Oklahoma City, Vancouver with Memphis, the Washington Bullets with the Wizards, the New Orleans Hornets with the Pelicans, and the original Charlotte Hornets with today's Hornets. Min. minutes means career minutes for Total and Per 100 (default 10,000) and minutes per season for the peak views (default 1,500; a three-season stretch needs three times that in total). Ages are as of Feb. 1 of each season.</p>
+  <p>Seasons with more than one team combine those teams, weighted by possessions. With a team filter on, a player's career counts only his seasons with that team. The <strong>Group franchise history</strong> setting folds in a franchise's earlier names: New Jersey with Brooklyn, Seattle with Oklahoma City, Vancouver with Memphis, the Washington Bullets with the Wizards, the New Orleans Hornets with the Pelicans, and the original Charlotte Hornets with today's Hornets. Min. minutes means career minutes for Total and Per 100 and minutes per season for the peak views (a three-season stretch needs three times that in total). Defaults are 10,000 career and 1,500 per season for the regular season, and 1,500 career and 300 per season for the playoffs. Ages are as of Feb. 1 of each season.</p>
   <p>The data starts in 1996-97, the first season with full play-by-play. Players marked ✱ began their careers earlier, so only their seasons from 1996-97 on count. Model settings apply to career views, but switching to Career resets them to the defaults. Exclude Low Leverage is off in career views because pbpstats only has leverage data from 2012-13 on, and every era should be measured the same way.</p>
   <p>The <strong>Progression</strong> tab charts up to four players' careers, one dot per season (sized by minutes) with a smoothed trend line. The x-axis can be season, age, or seasons played.</p>
 
