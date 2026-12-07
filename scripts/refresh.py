@@ -83,13 +83,23 @@ def build_games(season, st, old, workers):
     print(f"games: {len(games)} total, {len(new)} new", flush=True)
 
     def fetch(g):
-        out = {}
-        for typ in ("Lineup", "LineupOpponent"):
-            out[typ] = get(f"{API}/get-game-stats?" + urllib.parse.urlencode({"GameId": g["GameId"], "Type": typ}))["stats"]
-        return g, out
+        # one game that pbpstats can't serve (502s, stats not ready yet) must not sink the whole refresh:
+        # skip it and it is picked up again on the next run, since it has no rows yet
+        try:
+            out = {}
+            for typ in ("Lineup", "LineupOpponent"):
+                out[typ] = get(f"{API}/get-game-stats?" + urllib.parse.urlencode({"GameId": g["GameId"], "Type": typ}))["stats"]
+            return g, out
+        except Exception as e:
+            print(f"::warning::skipped game {g['GameId']} ({g.get('Date', '')}) after retries: {e}; will retry next run", flush=True)
+            return g, None
 
+    skipped = []
     with ThreadPoolExecutor(workers) as ex:
         for g, s in ex.map(fetch, new):
+            if s is None:
+                skipped.append(g["GameId"])
+                continue
             rows = []
             for side, abbr in (("Home", g["HomeTeamAbbreviation"]), ("Away", g["AwayTeamAbbreviation"])):
                 lu = s["Lineup"].get(side, {}).get("FullGame", [])
@@ -106,6 +116,8 @@ def build_games(season, st, old, workers):
         glist.append([g["GameId"], g["Date"], g["HomeTeamAbbreviation"], g["AwayTeamAbbreviation"], g["HomePoints"], g["AwayPoints"]])
         for abbr, r in have.get(g["GameId"], []):
             teams.setdefault(abbr, []).append([gi] + list(r))
+    if skipped:
+        print(f"::warning::{len(skipped)} of {len(new)} new games skipped (pbpstats errors); they will be retried next run", flush=True)
     return {"season": season, "type": st, "games": glist, "teams": teams, "names": names}
 
 
@@ -206,8 +218,15 @@ def main():
     if new_games == 0 and os.path.exists(spath):
         g.skip_season = True  # nothing new: don't re-pull season files (keeps load on pbpstats low)
     if not g.skip_season or not os.path.exists(spath):
-        season = build_season(g.season, "Regular Season", g.workers)
-        json.dump(season, open(spath, "w"), separators=(",", ":"))
+        try:
+            season = build_season(g.season, "Regular Season", g.workers)
+            json.dump(season, open(spath, "w"), separators=(",", ":"))
+        except Exception as e:
+            if not os.path.exists(spath):
+                raise
+            # pbpstats is struggling: keep yesterday's season totals, publish the new games, try again tomorrow
+            print(f"::warning::season totals not refreshed (pbpstats error: {e}); keeping the previous file", flush=True)
+            season = json.load(open(spath))
     else:
         season = json.load(open(spath))
     ppath = os.path.join(d, "positions.json")
@@ -228,7 +247,8 @@ def main():
     idx.setdefault("games", [])
     if f not in idx["games"]:
         idx["games"].append(f)
-    last = games["games"][-1][1] if games["games"] else ""
+    loaded = {r[0] for rows in games["teams"].values() for r in rows}
+    last = max((x[1] for i, x in enumerate(games["games"]) if i in loaded), default="")
     idx["asof"][f] = f"pulled {datetime.date.today():%b %-d, %Y}" + (f" · games through {last}" if last else "")
     json.dump(idx, open(ipath, "w"))
     print(f"done: {len(games['games'])} games through {last}; {new_games} new; positions still missing: {left}; birthdates missing: {nobio}", flush=True)
