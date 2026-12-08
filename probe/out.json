@@ -1,0 +1,557 @@
+{
+ "games": {
+  "0022300001": {
+   "n_possessions": 205,
+   "stat_keys": {
+    "SecondsPlayedOff": 1110,
+    "SecondsPlayedDef": 1110,
+    "PlusMinus": 1100,
+    "OffPoss": 1015,
+    "DefPoss": 1015,
+    "OpponentPoints": 550,
+    "PenaltySecondsPlayedDef": 250,
+    "PenaltySecondsPlayedOff": 250,
+    "Period1Fouls0SecondsPlayedOff": 230,
+    "Period1Fouls0SecondsPlayedDef": 230,
+    "PenaltyDefPoss": 230,
+    "PenaltyOffPoss": 230,
+    "Period2Fouls1SecondsPlayedOff": 139,
+    "Period2Fouls1SecondsPlayedDef": 138,
+    "Period2Fouls0SecondsPlayedDef": 133,
+    "Period2Fouls0SecondsPlayedOff": 127,
+    "Period3Fouls1SecondsPlayedDef": 127,
+    "Period3Fouls1SecondsPlayedOff": 124,
+    "Period4Fouls1SecondsPlayedOff": 120,
+    "Period4Fouls1SecondsPlayedDef": 113,
+    "Total2ptShotDistance": 111,
+    "Total2ptShotsWithDistance": 111,
+    "Period4Fouls2SecondsPlayedOff": 110,
+    "Period4Fouls2SecondsPlayedDef": 110,
+    "Arc3DefReboundOpportunities": 100,
+    "Arc3OffReboundOpportunities": 100,
+    "OnFloorOffReb": 90,
+    "SecondChanceOffPoss": 90,
+    "SecondChanceDefPoss": 90,
+    "Period3Fouls2SecondsPlayedOff": 77,
+    "Period3Fouls2SecondsPlayedDef": 76,
+    "SecondChanceSecondsPlayedOff": 75,
+    "SecondChanceSecondsPlayedDef": 75,
+    "ShortMidRangeDefReboundOpportunities": 70,
+    "ShortMidRangeOffReboundOpportunities": 70,
+    "Corner3OffReboundOpportunities": 60,
+    "Corner3DefReboundOpportunities": 60,
+    "Total3ptShotDistance": 59,
+    "Total3ptShotsWithDistance": 59,
+    "Period1Fouls1SecondsPlayedDef": 52,
+    "Period1Fouls1SecondsPlayedOff": 51,
+    "AtRimOffReboundOpportunities": 50,
+    "AtRimDefReboundOpportunities": 50,
+    "Period3Fouls0SecondsPlayedDef": 48,
+    "Period3Fouls0SecondsPlayedOff": 47,
+    "AtRimBlockedDefReboundOpportunities": 45,
+    "AtRimBlockedOffReboundOpportunities": 45,
+    "LongMidRangeDefReboundOpportunities": 40,
+    "LongMidRangeOffReboundOpportunities": 40,
+    "FTDefReboundOpportunities": 40,
+    "FTOffReboundOpportunities": 40,
+    "AssistedAtRim": 27,
+    "AtRimAssists": 27,
+    "Period4Fouls4SecondsPlayedDef": 26,
+    "MissedArc3": 23,
+    "Period4Fouls4SecondsPlayedOff": 23,
+    "FtsMade": 20,
+    "Shooting Fouls Drawn": 20,
+    "Shooting Fouls": 20,
+    "Arc3OffReboundedOpportunities": 20
+   },
+   "sample": [
+    {
+     "period": 1,
+     "start": "PT12M00.00S",
+     "offense": 1610612754,
+     "lineups": {
+      "1610612754": "1626167-1628971-1630167-1630169-1631097",
+      "1610612739": "1628378-1628386-1629622-1629636-1630596"
+     },
+     "stats": [
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "AssistedAtRim",
+       "stat_value": 1
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "OffPoss",
+       "stat_value": 1
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "Period1Fouls0SecondsPlayedOff",
+       "stat_value": 19.0
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "PlusMinus",
+       "stat_value": 2
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "SecondsPlayedOff",
+       "stat_value": 19.0
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "Total2ptShotDistance",
+       "stat_value": 2.1
+      }
+     ]
+    },
+    {
+     "period": 1,
+     "start": "PT11M41.00S",
+     "offense": 1610612739,
+     "lineups": {
+      "1610612754": "1626167-1628971-1630167-1630169-1631097",
+      "1610612739": "1628378-1628386-1629622-1629636-1630596"
+     },
+     "stats": [
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "DefPoss",
+       "stat_value": 1
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "Period1Fouls0SecondsPlayedDef",
+       "stat_value": 21.0
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "SecondsPlayedDef",
+       "stat_value": 21.0
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "ShortMidRangeDefReboundOpportunities",
+       "stat_value": 1
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "ShortMidRangeDefRebounds",
+       "stat_value": 1
+      },
+      {
+       "player_id": 1628378,
+       "team_id": 1610612739,
+       "opponent_team_id": 1610612754,
+       "lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "opponent_lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "stat_key": "OffPoss",
+       "stat_value": 1
+      }
+     ]
+    },
+    {
+     "period": 1,
+     "start": "PT11M20.00S",
+     "offense": 1610612754,
+     "lineups": {
+      "1610612754": "1626167-1628971-1630167-1630169-1631097",
+      "1610612739": "1628378-1628386-1629622-1629636-1630596"
+     },
+     "stats": [
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "AtRimOffReboundOpportunities",
+       "stat_value": 1
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "OffPoss",
+       "stat_value": 1
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "OnFloorOffReb",
+       "stat_value": 1
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "Period1Fouls0SecondsPlayedOff",
+       "stat_value": 11.0
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "PlusMinus",
+       "stat_value": 3
+      },
+      {
+       "player_id": 1626167,
+       "team_id": 1610612754,
+       "opponent_team_id": 1610612739,
+       "lineup_id": "1626167-1628971-1630167-1630169-1631097",
+       "opponent_lineup_id": "1628378-1628386-1629622-1629636-1630596",
+       "stat_key": "SecondChanceOffPoss",
+       "stat_value": 1
+      }
+     ]
+    }
+   ],
+   "team_totals": {
+    "1610612754": {
+     "OffPoss": 510.0,
+     "DefPoss": 505.0
+    },
+    "1610612739": {
+     "OffPoss": 505.0,
+     "DefPoss": 510.0
+    }
+   },
+   "n_lineup_matchups": 60,
+   "seconds": 0.4
+  },
+  "0022400001": {
+   "n_possessions": 199,
+   "stat_keys": {
+    "SecondsPlayedDef": 1040,
+    "SecondsPlayedOff": 1040,
+    "PlusMinus": 1020,
+    "DefPoss": 995,
+    "OffPoss": 985,
+    "OpponentPoints": 510,
+    "PenaltySecondsPlayedDef": 190,
+    "PenaltySecondsPlayedOff": 190,
+    "Arc3OffReboundOpportunities": 185,
+    "Arc3DefReboundOpportunities": 185,
+    "PenaltyDefPoss": 180,
+    "PenaltyOffPoss": 180,
+    "Period1Fouls0SecondsPlayedDef": 172,
+    "Period1Fouls0SecondsPlayedOff": 167,
+    "SecondChanceSecondsPlayedDef": 125,
+    "OnFloorOffReb": 125,
+    "SecondChanceSecondsPlayedOff": 125,
+    "SecondChanceDefPoss": 120,
+    "SecondChanceOffPoss": 120,
+    "Period2Fouls0SecondsPlayedDef": 118,
+    "Period2Fouls0SecondsPlayedOff": 115,
+    "Period3Fouls2SecondsPlayedDef": 111,
+    "Period3Fouls2SecondsPlayedOff": 110,
+    "Period2Fouls1SecondsPlayedOff": 95,
+    "Total2ptShotDistance": 94,
+    "Total2ptShotsWithDistance": 94,
+    "Period2Fouls1SecondsPlayedDef": 94,
+    "Period4Fouls2SecondsPlayedDef": 83,
+    "Period4Fouls2SecondsPlayedOff": 81,
+    "Total3ptShotDistance": 76,
+    "Total3ptShotsWithDistance": 76,
+    "Period3Fouls0SecondsPlayedOff": 69,
+    "Period3Fouls0SecondsPlayedDef": 69,
+    "Period3Fouls1SecondsPlayedOff": 69,
+    "Period3Fouls1SecondsPlayedDef": 69,
+    "Period4Fouls1SecondsPlayedOff": 67,
+    "Period4Fouls1SecondsPlayedDef": 66,
+    "ShortMidRangeDefReboundOpportunities": 65,
+    "ShortMidRangeOffReboundOpportunities": 65,
+    "Period1Fouls1SecondsPlayedOff": 65,
+    "Period1Fouls1SecondsPlayedDef": 62,
+    "Period2Fouls2SecondsPlayedOff": 55,
+    "Period2Fouls2SecondsPlayedDef": 54,
+    "LongMidRangeOffReboundOpportunities": 50,
+    "LongMidRangeDefReboundOpportunities": 50,
+    "Period4Fouls3SecondsPlayedOff": 43,
+    "Period4Fouls3SecondsPlayedDef": 42,
+    "MissedArc3": 40,
+    "Arc3OffReboundedOpportunities": 39,
+    "Period4Fouls0SecondsPlayedDef": 33,
+    "Period4Fouls0SecondsPlayedOff": 33,
+    "Period4Fouls4SecondsPlayedDef": 32,
+    "Period4Fouls4SecondsPlayedOff": 31,
+    "Corner3OffReboundOpportunities": 30,
+    "Corner3DefReboundOpportunities": 30,
+    "Period1Fouls2SecondsPlayedOff": 28,
+    "Arc3DefRebounds": 27,
+    "Period1Fouls2SecondsPlayedDef": 27,
+    "FTDefReboundOpportunities": 25,
+    "FTOffReboundOpportunities": 25
+   },
+   "sample": [
+    {
+     "period": 1,
+     "start": "PT12M00.00S",
+     "offense": 1610612737,
+     "lineups": {
+      "1610612737": "1630552-1630700-1630811-1642258-203991",
+      "1610612738": "1627759-1628369-1628401-201143-201950"
+     },
+     "stats": [
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "Arc3BlockedDefReboundOpportunities",
+       "stat_value": 1
+      },
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "DefPoss",
+       "stat_value": 1
+      },
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "Period1Fouls0SecondsPlayedDef",
+       "stat_value": 23.0
+      },
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "SecondChanceDefPoss",
+       "stat_value": 1
+      },
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "SecondChanceSecondsPlayedDef",
+       "stat_value": 5.0
+      },
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "SecondsPlayedDef",
+       "stat_value": 23.0
+      }
+     ]
+    },
+    {
+     "period": 1,
+     "start": "PT11M37.00S",
+     "offense": 1610612738,
+     "lineups": {
+      "1610612737": "1630552-1630700-1630811-1642258-203991",
+      "1610612738": "1627759-1628369-1628401-201143-201950"
+     },
+     "stats": [
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "Arc3OffReboundOpportunities",
+       "stat_value": 1
+      },
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "OffPoss",
+       "stat_value": 1
+      },
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "Period1Fouls0SecondsPlayedOff",
+       "stat_value": 15.0
+      },
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "SecondsPlayedOff",
+       "stat_value": 15.0
+      },
+      {
+       "player_id": 201950,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "Arc3OffReboundOpportunities",
+       "stat_value": 1
+      },
+      {
+       "player_id": 201950,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "OffPoss",
+       "stat_value": 1
+      }
+     ]
+    },
+    {
+     "period": 1,
+     "start": "PT11M22.00S",
+     "offense": 1610612737,
+     "lineups": {
+      "1610612737": "1630552-1630700-1630811-1642258-203991",
+      "1610612738": "1627759-1628369-1628401-201143-201950"
+     },
+     "stats": [
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "DefPoss",
+       "stat_value": 1
+      },
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "Period1Fouls0SecondsPlayedDef",
+       "stat_value": 5.0
+      },
+      {
+       "player_id": 201143,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "SecondsPlayedDef",
+       "stat_value": 5.0
+      },
+      {
+       "player_id": 201950,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "DefPoss",
+       "stat_value": 1
+      },
+      {
+       "player_id": 201950,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "Period1Fouls0SecondsPlayedDef",
+       "stat_value": 5.0
+      },
+      {
+       "player_id": 201950,
+       "team_id": 1610612738,
+       "opponent_team_id": 1610612737,
+       "lineup_id": "1627759-1628369-1628401-201143-201950",
+       "opponent_lineup_id": "1630552-1630700-1630811-1642258-203991",
+       "stat_key": "SecondsPlayedDef",
+       "stat_value": 5.0
+      }
+     ]
+    }
+   ],
+   "team_totals": {
+    "1610612738": {
+     "OffPoss": 490.0,
+     "DefPoss": 500.0
+    },
+    "1610612737": {
+     "OffPoss": 495.0,
+     "DefPoss": 495.0
+    }
+   },
+   "n_lineup_matchups": 52,
+   "seconds": 0.3
+  },
+  "0022500001": {
+   "n_possessions": 227,
+   "error": "Traceback (most recent call last):\n  File \"/home/runner/work/impactnba/impactnba/probe/probe.py\", line 21, in <module>\n    for st in p.possession_stats:\n              ^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pbpstats/resources/possessions/possession.py\", line 325, in possession_stats\n    event_stat for event in self.events for event_stat in event.event_stats\n                                                          ^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pbpstats/resources/enhanced_pbp/rebound.py\", line 157, in event_stats\n    shot_type = self.missed_shot.shot_type\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'LiveEnhancedPbpItem' object has no attribute 'shot_type'\n",
+   "seconds": 0.2
+  }
+ }
+}
