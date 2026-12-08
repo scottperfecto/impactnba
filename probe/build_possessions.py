@@ -7,27 +7,28 @@ from pbpstats.client import Client
 from pbpstats.resources.enhanced_pbp import FieldGoal, FreeThrow
 
 season = sys.argv[1]                       # e.g. 2023-24
+last_game = int(sys.argv[2]) if len(sys.argv) > 2 else 1230
 yy = season[2:4]
 client = Client({"dir": "/tmp/pbp", "Possessions": {"source": "web", "data_provider": "live"}})
 agg = collections.defaultdict(lambda: [0] * 7)
 fails, ok = {}, 0
-for n in range(1, 1231):
+for n in range(1, last_game + 1):
     gid = f"002{yy}{n:05d}"
     try:
         game = client.Game(gid)
+        running = collections.defaultdict(int)
         for p in game.possessions.items:
             off = p.offense_team_id
             ev = p.events
             lu0 = ev[0].lineup_ids
             defn = [t for t in lu0 if t != off][0]
-            prev = ev[0].previous_event.score if ev[0].previous_event is not None else collections.defaultdict(int)
             agg[(gid, off, lu0[off], lu0[defn])][0] += 1
-            last = dict(prev)
             for e in ev:
                 lu = e.lineup_ids; key = (gid, off, lu[off], lu[defn]); a = agg[key]
-                sc = e.score
-                a[1] += sc.get(off, 0) - last.get(off, 0); a[2] += sc.get(defn, 0) - last.get(defn, 0)
-                last = dict(sc)
+                # scores never go down: ignore events whose recorded score is missing or lower (fixes overcounting)
+                new = {t: max(running[t], e.score.get(t, 0)) for t in (off, defn)}
+                a[1] += new[off] - running[off]; a[2] += new[defn] - running[defn]
+                running.update(new)
                 if isinstance(e, FieldGoal) and e.team_id == off and e.shot_value == 3:
                     a[4] += 1; a[3] += int(e.is_made)
                 if isinstance(e, FreeThrow) and e.team_id == off:
