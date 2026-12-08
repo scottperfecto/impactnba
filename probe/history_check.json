@@ -1,0 +1,137 @@
+{
+ "1996-97": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "1997-98": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "1998-99": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "1999-00": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2000-01": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2001-02": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2002-03": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2003-04": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2004-05": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2005-06": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2006-07": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2007-08": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2008-09": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2009-10": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2010-11": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2011-12": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2012-13": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2013-14": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2014-15": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2015-16": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2016-17": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2017-18": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2018-19": [
+  "HTTPError",
+  "HTTPError",
+  "HTTPError"
+ ],
+ "2019-20": [
+  227,
+  208,
+  "InvalidNumberOfStartersException"
+ ],
+ "2020-21": [
+  224,
+  195,
+  179
+ ],
+ "2021-22": [
+  206,
+  189,
+  206
+ ],
+ "2022-23": [
+  195,
+  "InvalidNumberOfStartersException",
+  198
+ ]
+}
