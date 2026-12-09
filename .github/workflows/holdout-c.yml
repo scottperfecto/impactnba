@@ -1,0 +1,32 @@
+name: Holdout C data (NBA.com, 2026-27 to date)
+
+# Frozen-plan holdout data only (branch possessions-probe). Possession-level build of the current season
+# to date, on the run date (Dec 9, 2026). Builds data; computes no results.
+on:
+  push:
+    branches: [possessions-probe]
+    paths: [.github/workflows/holdout-c.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: possessions-probe
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pbpstats==1.3.11
+      - run: python3 probe/build_possessions_v2.py 2026-27 600
+      - name: Commit result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add probe/pp_2026-27.json.gz
+          git commit -m "Holdout C data 2026-27 to date"
+          for i in 1 2 3; do git pull --rebase -q origin possessions-probe && git push && break; sleep 5; done
