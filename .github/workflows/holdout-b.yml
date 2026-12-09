@@ -1,0 +1,36 @@
+name: Holdout B data (pbpstats)
+
+# Frozen-plan holdout data only (branch possessions-probe). One season per job, one job at a time,
+# throttled to ~8 requests/minute. Builds data; computes no results.
+on:
+  push:
+    branches: [possessions-probe]
+    paths: [probe/holdout_b.py, .github/workflows/holdout-b.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  season:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        season: ["2018-19", "2017-18", "2016-17", "2015-16", "2014-15", "2013-14", "2012-13"]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: possessions-probe
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python3 probe/holdout_b.py ${{ matrix.season }}
+      - name: Commit result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add probe/hb_${{ matrix.season }}.json.gz
+          git commit -m "Holdout B data ${{ matrix.season }}"
+          for i in 1 2 3; do git pull --rebase -q origin possessions-probe && git push && break; sleep 5; done
