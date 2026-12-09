@@ -5,7 +5,7 @@ name: Holdout C data full id range (NBA.com, 2026-27 to date)
 on:
   push:
     branches: [possessions-probe]
-    paths: [.github/workflows/holdout-c2.yml]
+    paths: [.github/workflows/holdout-c2.yml, probe/build_possessions_v2.py]
 
 permissions:
   contents: write
@@ -28,5 +28,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add probe/pp_2026-27_full.json.gz
-          git commit -m "Holdout C data 2026-27 to date (all game ids, incl. NBA Cup)"
+          git commit -m "Holdout C data 2026-27 to date (all game ids, incl. NBA Cup; personId fix)"
           for i in 1 2 3; do git pull --rebase -q origin possessions-probe && git push && break; sleep 5; done

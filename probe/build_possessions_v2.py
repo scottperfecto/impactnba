@@ -6,6 +6,9 @@ pts_* = points scored during the possession, counted from the running score (sco
 import sys, json, gzip, time, collections, re
 from pbpstats.client import Client
 from pbpstats.resources.enhanced_pbp import FieldGoal, FreeThrow
+from pbpstats.resources.enhanced_pbp.live.enhanced_pbp_item import LiveEnhancedPbpItem
+# 2026-27 NBA.com feeds omit personId on events with no player (earlier seasons sent 0); restore that default
+LiveEnhancedPbpItem.player1_id = 0
 
 season = sys.argv[1]; yy = season[2:4]
 last_game = int(sys.argv[2]) if len(sys.argv) > 2 else 1230
