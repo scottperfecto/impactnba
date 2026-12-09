@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What I'm building with IMPACT · IMPACT blog</title>
+<meta name="description" content="IMPACT is getting its first big upgrade: what I've tested, what surprised me, and what has to happen before anything changes on the site.">
+<meta property="og:title" content="What I'm building with IMPACT · IMPACT blog">
+<meta property="og:description" content="IMPACT is getting its first big upgrade: what I've tested, what surprised me, and what has to happen before anything changes on the site.">
+<meta property="og:url" content="https://impactnba.com/blog/impact-v2/">
+<meta property="og:image" content="https://impactnba.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@beermonkey">
+<meta name="twitter:image" content="https://impactnba.com/assets/og.png">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#06222e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0b2f3e);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#4c6873,#93b4c0);--line:light-dark(#c4dfe8,#1a4556);--pos:light-dark(#0b6f8f,#5cc8ea);--neg:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px;font-size:14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}.top a:hover{text-decoration:underline}
+.top nav{display:flex;gap:18px}.top .brand{font:700 20px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:6px;letter-spacing:.5px}.dl-ta{color:var(--neg)}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px;text-wrap:balance}
+h2{font:700 26px/1.15 "Space Grotesk",sans-serif;margin:44px 0 10px;text-wrap:balance}
+h3{font:600 18px "Space Grotesk",sans-serif;margin:22px 0 6px}
+p{margin:0 0 14px}
+a{color:var(--pos)}
+.lede{font-size:19px;color:var(--mut)}
+.scroll{overflow-x:auto;display:flex;gap:16px;font-size:14px;padding:8px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0 6px}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;padding:8px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.hook{border-left:4px solid var(--neg)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;color:var(--mut);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+.p{color:var(--pos)}.n{color:var(--neg)}
+.hero{margin:22px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px}
+.hero-t{font:700 20px/1.25 "Space Grotesk",sans-serif;margin:0 0 6px;text-wrap:balance}
+.hfig{position:relative;height:clamp(320px,52vw,440px)}.hfig svg{position:absolute;inset:0;width:100%;height:100%}
+.hero figcaption{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.5}
+.bio{display:flex;gap:14px;align-items:flex-start;font-size:15px;color:var(--mut)}
+.bio svg{flex:none}
+.fig{margin:10px 0 18px}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+ul{padding-left:20px;margin:0 0 14px}li{margin:4px 0}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--line);margin-top:48px;padding-top:18px}
+@media(min-width:900px){.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:72px}
+@media(max-width:700px){.lg{display:none}.top nav{gap:14px}}
+
+.byline{font-size:14px;color:var(--mut);margin:0 0 22px}
+.posts{list-style:none;padding:0;margin:18px 0}.posts li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.posts a.t{font:700 21px/1.25 "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none}.posts a.t:hover{text-decoration:underline}
+.posts p{margin:6px 0 0;color:var(--mut);font-size:15px}
+</style>
+  <script data-goatcounter="https://impactnba.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top"><a class="brand" href="../../" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="../../" class="lg">Leaderboard</a><a href="../../about.html" class="lg">Methodology</a><a href="../../blog/" aria-current="page">Blog</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
+  <article>
+  <h1>What I'm building with IMPACT (and what I've learned so far)</h1>
+  <p class="byline">December 8, 2026 · Scott Perfecto</p>
+  <p class="lede">IMPACT is getting its first big upgrade, and I want to show my work as I go. This post covers what IMPACT is trying to do, what I've tested so far, what surprised me, and what has to happen before anything changes on the site.</p>
+
+  <h2>The question IMPACT answers</h2>
+  <p>IMPACT asks one thing: <strong>is the team better when this player is on the floor?</strong> That's a question about winning, and it can have a different answer than who scores the most or fills the stat sheet.</p>
+  <p>It answers by going teammate by teammate. Take Victor Wembanyama and De'Aaron Fox. How do the Spurs do when both are on the floor? And how do they do when Fox plays without Wemby? The gap between those two is Wemby's score with Fox. Do that for every teammate, give more weight to the teammates who matter most, and you get his IMPACT. You also get something most stats can't show you: which teammates a player's value comes from.</p>
+
+  <h2>Version 1: a validation of the method</h2>
+  <p>The current IMPACT lines up closely with plain on/off, the simple "team with him vs team without him" number. Across every minutes cutoff I checked, the two correlate at about 0.96.</p>
+  <p>That's a good sign. Two different routes landed on nearly the same answer, which tells me the teammate-by-teammate math is sound. But I want IMPACT to tell you more than on/off already does, and I want it to be more accurate. That's what version 2 is about.</p>
+
+  <h2>How I test a change</h2>
+  <p>Every idea gets the same two tests, run on three full seasons (2023-24 through 2025-26).</p>
+  <ol>
+    <li><strong>Does it predict?</strong> Pretend it's the All-Star break. Rate every player using only first-half games. Then check how well those ratings predict which lineups do well in the second half. This is the main test.</li>
+    <li><strong>Does it hold steady?</strong> Split a season into two interleaved halves and rate players separately in each. A rating that measures the player should mostly agree with itself. One that mostly measures luck won't.</li>
+  </ol>
+  <p>NBA lineups play a few dozen possessions at a time, so any single lineup's results are mostly noise. Even a perfect rating can't predict them well, so I compare ideas to each other, starting with plain on/off as the bar to beat. Noise doesn't mean there's no signal, though. Statistics gives us tools to separate the two: pooling many comparisons, leaning less on small samples, and removing luck we can measure. Over enough possessions, the signal comes through.</p>
+
+  <h2>What I've learned so far</h2>
+  <p>These are early results. None of this is live on the site yet, and I'll re-check all of it on seasons I haven't touched before anything changes.</p>
+  <p><strong>1. Shooting luck is the biggest fix.</strong> When an opponent goes 9-for-14 from three against a lineup, most of that is luck. Same for opponent free throws: the defense has no say once the shot goes up. But shooting is also a skill. A team that shoots 40% from three all season and then shoots 40% against you just did what it always does. So I now pull each lineup's shooting halfway toward what you'd expect from the shooters involved: the other team's own season averages for their threes and free throws, and each of our shooters' own track records for ours. That one change made IMPACT about a third more accurate than plain on/off.</p>
+  <p><strong>2. Small samples get a small cushion.</strong> A player who has shared 80 possessions with a teammate can look like a superstar or a disaster by pure chance. I add a modest cushion of team-average possessions to every comparison. For rotation players it barely moves anything; for a guy with a handful of games, it keeps one hot week from defining him. I'll also show how much of each rating comes from the player's own minutes. The leaderboard already defaults to players with at least 1,000 minutes (scaled down for the current season) for the same reason. You can lower that filter to hunt for low-minute gems, just with the noise in mind.</p>
+  <p><strong>3. Opponents matter less than you'd think.</strong> I'll have a post soon that explains why.</p>
+  <p><strong>4. When the box score and lineup data disagree, lineup data has been right more often.</strong> I looked at players whose box score said "below average" while their lineup numbers said "helps a lot" in the first half of a season. In the second half, their teams kept being better with them. It's a small group so far, so I'm treating it as a lead, and I'm digging into it next. Plain on/off shows the same pattern, so it's a point for lineup data in general.</p>
+  <p><strong>5. Lineup ratings don't travel well.</strong> Across 20 pairs of seasons, a player's IMPACT carries over to the next season fairly well when he stays on the same team, and much less when he changes teams. That fits what IMPACT measures: a player in his situation, with his teammates and his role. The players whose IMPACT did hold up after a move stand out: Chris Paul (twice), Kevin Garnett, LeBron James, Jimmy Butler and Damian Lillard, plus a run of stretch shooters. A player who helps one team is valuable. A player who helps every team he joins is rare, and I want to study that group more.</p>
+  <p><strong>6. Some ideas didn't work.</strong> Comparing each player against an "average backup" instead of his actual backup made the ratings noisier and less accurate. So did several other ways of weighting teammates. They're out.</p>
+
+  <h2>Why IMPACT and on/off agree, and why I'm keeping the method</h2>
+  <p>If you give plain on/off the same luck and opponent fixes, it gets almost as accurate as IMPACT, and a bit steadier. Most of the improvement comes from the fixes, not the teammate-by-teammate method. I'm keeping the method anyway, for three reasons:</p>
+  <ul>
+    <li><strong>It shows where a player's value comes from.</strong> On/off gives you one number. IMPACT shows that a player's +6 comes mostly from his minutes with two specific teammates. Everything I'm building next depends on that: pairs, chemistry, fit and lineups.</li>
+    <li><strong>Garbage units don't fool it.</strong> When a team falls apart every time its reserves play together, every regular's on/off gets inflated. IMPACT only compares a player against minutes with the same teammate, so most of that distortion drops out. Memphis last season was the clearest example.</li>
+    <li><strong>It carries everything on/off knows.</strong> In my tests, once you know a player's IMPACT and his box score, his on/off adds nothing to predicting how his team will do with him later.</li>
+  </ul>
+
+  <h2>What happens next</h2>
+  <p>I've tested a lot of ideas on the same three seasons, and the more ideas you test on the same data, the easier it is to fool yourself. So before anything goes live:</p>
+  <ol>
+    <li><strong>I lock the method in writing:</strong> the exact formula, every setting and every test, published before I look at any new data.</li>
+    <li><strong>I test it on seasons it has never seen.</strong> If the gains hold up there, they're real. If they don't, I'll say so.</li>
+    <li><strong>Then IMPACT v2.0 goes live</strong>, with a public Model versions page that keeps every past formula, so you can always see how the model has changed and why.</li>
+  </ol>
+  <p>I'll also publish a full write-up of the method and results for anyone who wants the details.</p>
+
+  <h2>Thanks</h2>
+  <ul>
+    <li><strong>Darryl Blackport and <a href="https://www.pbpstats.com">pbpstats.com</a>.</strong> pbpstats data powers the site today, and Darryl's open-source pbpstats library is how I now rebuild every possession, with all ten players on the floor, straight from NBA.com's play-by-play.</li>
+    <li><strong>NBA.com</strong>, for publishing the play-by-play that all of this is built on.</li>
+    <li><strong>The plus-minus researchers whose work IMPACT stands on:</strong> Wayne Winston, Jeff Sagarin and Dan Rosenbaum (adjusted plus-minus); Joe Sill (RAPM); Jeremias Engelmann (xRAPM and RPM); Daniel Myers (BPM); Jacob Goldstein (PIPM); FiveThirtyEight (RAPTOR); Taylor Snarr (EPM); BBall Index (LEBRON); Kostya Medvedovsky (<a href="https://www.darko.app">DARKO</a>); and Christos Petridis and Konstantinos Pelechrinis (<a href="https://arxiv.org/html/2601.15000v1">L-RAPM</a>).</li>
+  </ul>
+  <p><a href="../">← All posts</a></p>
+  </article>
+
+  <p class="foot">IMPACT is built by Scott Perfecto. Follow along on X at <a href="https://x.com/beermonkey">@beermonkey</a>. Not affiliated with the NBA.</p>
+</div></section>
+</body>
+</html>
