@@ -9,6 +9,24 @@ from pbpstats.resources.enhanced_pbp import FieldGoal, FreeThrow
 from pbpstats.resources.enhanced_pbp.live.enhanced_pbp_item import LiveEnhancedPbpItem
 # 2026-27 NBA.com feeds omit personId on events with no player (earlier seasons sent 0); restore that default
 LiveEnhancedPbpItem.player1_id = 0
+# 2026-27 feeds also drop shotActionNumber on some rebounds, so pbpstats cannot link the rebound to its missed
+# shot (and then crashes on a misnamed exception). Fall back to the nearest earlier missed field goal or free throw.
+from pbpstats.resources.enhanced_pbp.live.rebound import LiveRebound
+from pbpstats.resources.enhanced_pbp import FieldGoal, FreeThrow
+def _missed_shot(self):
+    target = getattr(self, "shot_action_number", None)
+    ev = self.previous_event
+    while ev is not None and target:
+        if ev.event_num == target:
+            return ev
+        ev = ev.previous_event
+    ev = self.previous_event
+    while ev is not None:
+        if isinstance(ev, (FieldGoal, FreeThrow)) and not ev.is_made:
+            return ev
+        ev = ev.previous_event
+    raise ValueError(f"rebound {self.event_num}: no earlier missed shot")
+LiveRebound.missed_shot = property(_missed_shot)
 
 season = sys.argv[1]; yy = season[2:4]
 last_game = int(sys.argv[2]) if len(sys.argv) > 2 else 1230
