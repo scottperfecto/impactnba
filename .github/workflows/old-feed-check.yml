@@ -1,0 +1,25 @@
+name: Old-season feed check (one game, 2007-08 and 2011-12)
+on:
+  push:
+    branches: [possessions-probe]
+    paths: [probe/old_feed_check.py, .github/workflows/old-feed-check.yml]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: possessions-probe
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests pbpstats==1.3.11
+      - run: python3 probe/old_feed_check.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add probe/old_feed_check.json && git commit -m "Old-season feed check result"
+          for i in 1 2 3; do git pull --rebase -q origin possessions-probe && git push && break; sleep 5; done
