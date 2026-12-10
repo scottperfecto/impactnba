@@ -1,0 +1,30 @@
+{
+ "0020700001": {
+  "stats_nba": {
+   "ok": false,
+   "error": "ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='stats.nba.com', port=443): Read timed out. (read timeout=30)\"))",
+   "trace": "ts/sessions.py\", line 651, in request\n    resp = self.send(prep, **send_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/sessions.py\", line 784, in send\n    r = adapter.send(request, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/adapters.py\", line 742, in send\n    raise ReadTimeout(e, request=request)\nrequests.exceptions.ReadTimeout: HTTPSConnectionPool(host='stats.nba.com', port=443): Read timed out. (read timeout=30)\n",
+   "secs": 30.4
+  },
+  "data_nba": {
+   "ok": false,
+   "error": "HTTPError('403 Client Error: Forbidden for url: https://data.nba.com/data/v2015/json/mobile_teams/nba/2007/scores/pbp/0020700001_full_pbp.json')",
+   "trace": " return self._load_request_data()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pbpstats/data_loader/data_nba/web_loader.py\", line 23, in _load_request_data\n    response.raise_for_status()\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py\", line 1167, in raise_for_status\n    raise HTTPError(http_error_msg, response=self)\nrequests.exceptions.HTTPError: 403 Client Error: Forbidden for url: https://data.nba.com/data/v2015/json/mobile_teams/nba/2007/scores/pbp/0020700001_full_pbp.json\n",
+   "secs": 0.2
+  }
+ },
+ "0021100001": {
+  "stats_nba": {
+   "ok": false,
+   "error": "ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='stats.nba.com', port=443): Read timed out. (read timeout=30)\"))",
+   "trace": "ts/sessions.py\", line 651, in request\n    resp = self.send(prep, **send_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/sessions.py\", line 784, in send\n    r = adapter.send(request, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/adapters.py\", line 742, in send\n    raise ReadTimeout(e, request=request)\nrequests.exceptions.ReadTimeout: HTTPSConnectionPool(host='stats.nba.com', port=443): Read timed out. (read timeout=30)\n",
+   "secs": 30.2
+  },
+  "data_nba": {
+   "ok": false,
+   "error": "HTTPError('403 Client Error: Forbidden for url: https://data.nba.com/data/v2015/json/mobile_teams/nba/2011/scores/pbp/0021100001_full_pbp.json')",
+   "trace": " return self._load_request_data()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pbpstats/data_loader/data_nba/web_loader.py\", line 23, in _load_request_data\n    response.raise_for_status()\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py\", line 1167, in raise_for_status\n    raise HTTPError(http_error_msg, response=self)\nrequests.exceptions.HTTPError: 403 Client Error: Forbidden for url: https://data.nba.com/data/v2015/json/mobile_teams/nba/2011/scores/pbp/0021100001_full_pbp.json\n",
+   "secs": 0.2
+  }
+ }
+}
