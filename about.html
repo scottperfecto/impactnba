@@ -62,6 +62,12 @@ ul{padding-left:20px;margin:0 0 14px}li{margin:4px 0}
 @media(min-width:900px){.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
 html{scroll-padding-top:72px}
 @media(max-width:700px){.lg{display:none}.top nav{gap:14px}}
+.vtabs{display:flex;gap:6px;margin:6px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.vtabs button{font:600 15px Inter,system-ui,sans-serif;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px 9px;cursor:pointer}
+.vtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--neg)}
+.vtabs small{font-weight:500;color:var(--mut);margin-left:6px}
+.vpanel[hidden]{display:none}
+.vtbl td,.vtbl th{white-space:nowrap}.vtbl td:first-child{white-space:normal}
 </style>
   <script data-goatcounter="https://impactnba.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -71,6 +77,12 @@ html{scroll-padding-top:72px}
 
   <h1>How IMPACT works</h1>
   <p class="lede">IMPACT (Individual Marginal Pairwise-Adjusted Contribution Total) was developed by <a href="#author">Scott Perfecto</a> and measures how much a player changes his team's results when he's on the floor. It uses only on/off lineup data. It doesn't use a single box-score stat.</p>
+  <div class="vtabs" role="tablist" aria-label="Model version">
+    <button role="tab" id="tab-v12" aria-controls="v12" aria-selected="true">v1.2<small>live now</small></button>
+    <button role="tab" id="tab-v20" aria-controls="v20" aria-selected="false" tabindex="-1">v2.0<small>tested, not shipped</small></button>
+  </div>
+  <div class="vpanel" id="v12" role="tabpanel" aria-labelledby="tab-v12">
+
 
   <figure class="hero" aria-labelledby="hero-t">
     <p class="hero-t" id="hero-t">On-court numbers show who played in good lineups. IMPACT asks who made them good.</p>
@@ -150,7 +162,7 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
   <h2 id="onoff">How is this different from plain on/off?</h2>
   <p>Right now, not by much, and we'd rather say so up front. Across 2025-26 rotation players, IMPACT v1.2 correlates about 0.96 with plain on/off, and the typical gap is under a point.</p>
   <p>We read that as validation. IMPACT rebuilds each player's value from scratch, one teammate pairing at a time, and lands where the full-season numbers say it should. The pairwise approach works.</p>
-  <p>It also shows where the next gains are. Weighting each pairing by shared possessions pulls the result back toward the same minutes on/off already counts. Version 2 is being built to fix that. We're testing new ways to weight and compare pairings, and we'll judge each one on two questions: does it predict future lineup results better than on/off, and does it hold up from one half of the season to the other? Every change will be published with its evidence on a model versions page.</p>
+  <p>It also shows where the next gains are. I built and tested a version 2 to improve on this. It passed its own test, but on/off with the same fixes did just as well, so it didn't ship. Its method and results are under the <a href="#v20" onclick="document.getElementById('tab-v20').click();return false;">v2.0 tab</a>, and the next version is being rebuilt from on/off up, one fix at a time (<a href="blog/back-to-the-drawing-board/">why</a>).</p>
   <p>The difference today is convenience and the breakdown. Anyone can rebuild a player's pairings by hand with a WOWY tool like <a href="https://databallr.com">DataBallr</a>'s, one teammate at a time, but it's slow work. IMPACT does it for every player at once and shows how much each pairing contributes to his total: who he lifts, who he doesn't, and how much each pairing counts. Open any player card to see it.</p>
 
   <h2 id="noise">Why no regression? Isn't that just noise?</h2>
@@ -220,6 +232,51 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
 
   <h2 id="data">Data and credits</h2>
   <p>Lineup possessions, points and three-point data come from the free public API at <a href="https://www.pbpstats.com">pbpstats.com</a> by Darryl Blackport, which is supported by its community on Patreon. The data refreshes once a day, overnight Hawaii time, and requests are kept light. Positions come from ESPN team rosters. IMPACT is free and for information only. It's not affiliated with the NBA, its teams, pbpstats or ESPN.</p>
+  </div>
+  <div class="vpanel" id="v20" role="tabpanel" aria-labelledby="tab-v20" hidden>
+  <div class="box hook"><p style="margin:0"><strong>v2.0 was built, tested and not shipped.</strong> It passed the test I wrote for it, but a simpler version did just as well, so I retired it on December 10, 2026. It's kept here so anyone can see exactly what it was and how it did. The story is in the blog post <a href="blog/back-to-the-drawing-board/">Why I'm failing my own model</a>.</p></div>
+
+  <h2 id="v20-what">What v2.0 was</h2>
+  <p>v2.0 kept v1.2's idea (compare a player with each teammate, one pair at a time) and added fixes for the usual problems with lineup data. It was built from NBA.com play-by-play rebuilt into single possessions, with all ten players on the floor.</p>
+  <ol>
+    <li><strong>Shooting luck.</strong> Half of each lineup's three-point and opponent free-throw results were replaced with what you'd expect. Our own threes: each shooter's three-point percentage, pulled toward league average as if he had taken 200 more attempts. Opponent threes and free throws: that opponent's own season average.</li>
+    <li><strong>Opponents.</strong> Each possession was adjusted for the five players on the other side, using ridge-regression ratings (strength 1,000).</li>
+    <li><strong>Pair comparisons.</strong> Each comparison (team with both players, minus the teammate without him) got a cushion of 400 possessions at the team's average, on each side.</li>
+    <li><strong>Weights.</strong> Each pairing counted in proportion to the smaller of its two samples (a harmonic mean of possessions together and the teammate's possessions without him), times how much the team depends on that teammate, squared, with a floor of 2 points per 100.</li>
+    <li><strong>Head start.</strong> Players who stayed on the same team started from last season's rating, worth 3,000 possessions; players who moved and rookies started at 0. The published number blended that start with this season's result by possessions.</li>
+  </ol>
+
+  <h2 id="v20-test">How it was tested</h2>
+  <p>On December 8, 2026 I wrote the method, every setting, the tests and the ship rule down before looking at any new data. Then I ran it once on ten seasons it was never tuned on: 2012-13 to 2018-19 (built from pbpstats lineup data, without the opponent step) and 2020-21 to 2022-23 (possession data). I left out 2019-20 because too many of its games couldn't be rebuilt.</p>
+  <p>The main test: rate every player on the first half of a season, then see how well those ratings predict lineup results in the second half. The ship rule: ship if v2.0 beats plain on/off in at least one group of seasons and is never clearly worse.</p>
+
+  <h2 id="v20-results">Results</h2>
+  <p>How well first-half ratings predicted second-half lineups, with plain on/off set to 100. Higher is better.</p>
+  <div style="overflow-x:auto"><table class="vtbl">
+    <tr><th>Rating</th><th>2012-13<br>to 2018-19</th><th>2020-21<br>to 2022-23</th></tr>
+    <tr><td>Plain on/off</td><td>100</td><td>100</td></tr>
+    <tr><td>IMPACT v1.2 (live now)</td><td>89</td><td>79</td></tr>
+    <tr><td>On/off with v2.0's luck and opponent fixes</td><td>110</td><td>144</td></tr>
+    <tr><td><strong>IMPACT v2.0</strong></td><td><strong>137</strong></td><td><strong>141</strong></td></tr>
+    <tr><td>Box-score rating (BPM-style estimate)</td><td>120</td><td>243</td></tr>
+  </table></div>
+  <p>v2.0 beat plain on/off clearly in the older seasons and was ahead, though not by a margin I could call certain, in the 2020s seasons. Under the ship rule, that's a pass.</p>
+  <p><strong>Steadiness</strong> (how well a rating agrees with itself across two halves of a season, players with 500+ minutes in both; 1 = perfect):</p>
+  <div style="overflow-x:auto"><table class="vtbl">
+    <tr><th>Rating</th><th>2012-13<br>to 2018-19</th><th>2020-21<br>to 2022-23</th></tr>
+    <tr><td>Plain on/off</td><td>0.35</td><td>0.25</td></tr>
+    <tr><td>IMPACT v1.2</td><td>0.23</td><td>0.18</td></tr>
+    <tr><td>On/off with the luck and opponent fixes</td><td>0.40</td><td>0.39</td></tr>
+    <tr><td>IMPACT v2.0 (before the head start)</td><td>0.29</td><td>0.30</td></tr>
+  </table></div>
+
+  <h2 id="v20-why">Why it didn't ship</h2>
+  <p>v2.0 had a head start that plain on/off didn't: last season's rating. After the locked test, I gave on/off the same luck fix and the same head start. It scored 134 in the older seasons (v2.0: 137) and 175 in the 2020s seasons (v2.0: 141), and it was steadier everywhere. That comparison came after the locked test, on the same seasons, so it isn't a clean test, but it was clear: the luck fix and the head start did the work, and v2.0's pair weighting on top of them added nothing I could measure.</p>
+  <p>Two other findings shaped what comes next. A box-score rating predicted second-half lineups about as well or better over half a season, though when the box score and v2.0 disagreed, lineup results in the older seasons sided with v2.0. And a player's on/off splits almost exactly into one piece per teammate plus a small piece for who else played, so the per-teammate breakdown doesn't need v2.0's extra machinery.</p>
+
+  <h2 id="v20-next">What replaces it</h2>
+  <p>The next version starts from raw on/off and tests one fix for each common criticism of on/off: shooting luck, opponents, schedule, game situation, tired legs, teammates and sample size. A fix stays only if it improves accuracy, steadiness or prediction without hurting the others. The test plan was written down before any results, four seasons are locked away for a single final test, and results will be posted on the <a href="blog/">blog</a> as they come in. v1.2 stays live until then.</p>
+  </div>
   <h2 id="author">About the author</h2>
   <div class="bio"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg>
   <p style="margin:0"><strong style="color:var(--ink)">Scott Perfecto</strong> is an economist and operations executive based in Hawaii and a longtime NBA analytics junkie. Follow him on X at <a href="https://x.com/beermonkey">@beermonkey</a>.</p></div>
@@ -289,6 +346,15 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
     s.innerHTML = g;
   };
   new ResizeObserver(draw).observe(s);
+}
+</script>
+<script>
+{
+  const tabs=[...document.querySelectorAll('.vtabs [role=tab]')];
+  const show=id=>{tabs.forEach(t=>{const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});};
+  tabs.forEach(t=>t.addEventListener('click',()=>{const id=t.getAttribute('aria-controls');show(id);history.replaceState(null,'',id==='v12'?location.pathname:'#'+id);scrollTo({top:document.querySelector('.vtabs').offsetTop-12});}));
+  tabs.forEach((t,i)=>t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();n.click();}}));
+  if(location.hash==='#v20')show('v20');
 }
 </script>
 </body>
