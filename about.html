@@ -93,7 +93,7 @@ html{scroll-padding-top:72px}
   <figure class="hero" aria-labelledby="hero2-t">
     <p class="hero-t" id="hero2-t">The box score shows who filled the stat sheet. IMPACT shows whether his team was better for it.</p>
     <div class="hfig"><svg id="hsv2" role="img" aria-label="Scatter of 2025-26 players: a box-score rating against NET-IMPACT, with five players called out"></svg></div>
-    <figcaption>2025-26 regular season, 155 players with at least 1,500 minutes, unpadded (default settings). Across the bottom: a box-score rating, our estimate of Box Plus/Minus using Daniel Myers' published BPM 2.0 formula on pbpstats.com box totals (not Basketball-Reference's figures). Up the side: NET-IMPACT. The two agree only loosely (correlation 0.42). The players in the upper left are the ones IMPACT is built to find.</figcaption>
+    <figcaption>2025-26 regular season, 155 players with at least 1,500 minutes, unpadded (default settings). Across the bottom: a box-score rating, my estimate of Box Plus/Minus using Daniel Myers' published BPM 2.0 formula on pbpstats.com box totals (not Basketball-Reference's figures). Up the side: NET-IMPACT. The two agree only loosely (correlation 0.42). The players in the upper left are the ones IMPACT is built to find.</figcaption>
   </figure>
 
   <nav class="scroll" aria-label="Sections"><a href="#idea">The idea</a><a href="#pairs">Pairs</a><a href="#weights">Weights</a><a href="#formula">Formula</a><a href="#others">vs. EPM etc.</a><a href="#onoff">vs. on/off</a><a href="#noise">Noise</a><a href="#settings">Settings</a><a href="#career">Career</a><a href="#read">Reading the site</a><a href="#limits">Limits</a><a href="#data">Data</a></nav>
@@ -160,13 +160,13 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
   <p>That makes IMPACT noisier and more tied to its context, by design. When IMPACT and EPM, LEBRON or DARKO disagree, it's usually not that one is wrong&hellip; it's a clue. It might be a role player whose value never shows up in the box score, a star whose backup holds up fine without him, or a fit that works on this roster and might not elsewhere. Read them side by side.</p>
 
   <h2 id="onoff">How is this different from plain on/off?</h2>
-  <p>Right now, not by much, and we'd rather say so up front. Across 2025-26 rotation players, IMPACT v1.2 correlates about 0.96 with plain on/off, and the typical gap is under a point.</p>
-  <p>We read that as validation. IMPACT rebuilds each player's value from scratch, one teammate pairing at a time, and lands where the full-season numbers say it should. The pairwise approach works.</p>
+  <p>Right now, not by much, and I'd rather say so up front. Across 2025-26 rotation players, IMPACT v1.2 correlates about 0.96 with plain on/off, and the typical gap is under a point.</p>
+  <p>I read that as validation. IMPACT rebuilds each player's value from scratch, one teammate pairing at a time, and lands where the full-season numbers say it should. The pairwise approach works.</p>
   <p>It also shows where the next gains are. I built and tested a version 2 to improve on this. It passed its own test, but on/off with the same fixes did just as well, so it didn't ship. Its method and results are under the <a href="#v20" onclick="document.getElementById('tab-v20').click();return false;">v2.0 tab</a>, and the next version is being rebuilt from on/off up, one fix at a time (<a href="blog/back-to-the-drawing-board/">why</a>).</p>
   <p>The difference today is convenience and the breakdown. Anyone can rebuild a player's pairings by hand with a WOWY tool like <a href="https://databallr.com">DataBallr</a>'s, one teammate at a time, but it's slow work. IMPACT does it for every player at once and shows how much each pairing contributes to his total: who he lifts, who he doesn't, and how much each pairing counts. Open any player card to see it.</p>
 
   <h2 id="noise">Why no regression? Isn't that just noise?</h2>
-  <p>It's a fair question, and the honest answer is that IMPACT is noisier than regression-based metrics. When we tested it by splitting a season into alternating two-week blocks and checking how well one half predicts the other, unpadded IMPACT came out less stable than plain on/off (about 0.15 vs. 0.25), and RAPM-style metrics are steadier still.</p>
+  <p>It's a fair question, and the honest answer is that IMPACT is noisier than regression-based metrics. When I tested it by splitting a season into alternating two-week blocks and checking how well one half predicts the other, unpadded IMPACT came out less stable than plain on/off (about 0.15 vs. 0.25), and RAPM-style metrics are steadier still.</p>
   <p>A few things are worth knowing, though:</p>
   <ul>
     <li><strong>Regression without a prior isn't really an option.</strong> Plain lineup regression falls apart when teammates share most of their minutes. RAPM works because of its ridge penalty, which pulls every player toward zero, and that pull is itself a mild prior. So the real choice is which kind of shrinkage to use, and how much.</li>
@@ -184,7 +184,7 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
 
   <h2 id="settings">Settings you can change</h2>
   <h3>Padding (default 0: pure results)</h3>
-  <p>By default every number is pure and unpadded: exactly what happened on the court. Small samples are noisy, though. Turning padding up adds that many possessions of team-average play to each sample before ratings are calculated. Big samples barely move, and small ones get pulled toward average. About 800 possessions gave the most stable results in our testing. On-court ratings shown beside IMPACT use the same padding.</p>
+  <p>By default every number is pure and unpadded: exactly what happened on the court. Small samples are noisy, though. Turning padding up adds that many possessions of team-average play to each sample before ratings are calculated. Big samples barely move, and small ones get pulled toward average. About 800 possessions gave the most stable results in my testing. On-court ratings shown beside IMPACT use the same padding.</p>
   <pre>ORtg(sample) = 100 × [ Points + k × TeamORtg/100 ] / [ OffPoss + k ]</pre>
   <h3>Blend toward own on/off (default 0)</h3>
   <p>This pulls each pair score part of the way toward the player's overall on/off. It makes results more stable, at the cost of making IMPACT look more like plain on/off. At 0 the score is purely pairwise.</p>
@@ -217,7 +217,7 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
   </ul>
 
   <h2 id="limits">Limits, honestly</h2>
-  <p>We tested stability by splitting the 2025-26 season into alternating two-week halves and checking how well each player's score in one half predicts the other:</p>
+  <p>I tested stability by splitting the 2025-26 season into alternating two-week halves and checking how well each player's score in one half predicts the other:</p>
   <div class="box" style="padding:6px 10px"><table>
     <thead><tr><th>Setting</th><th>Split-half correlation</th></tr></thead>
     <tbody><tr><td>Raw on/off Net (for reference)</td><td>0.25</td></tr><tr><td>IMPACT, little or no padding (default)</td><td>0.14–0.15</td></tr><tr><td>IMPACT, 800 padding</td><td>0.20</td></tr><tr><td>IMPACT, 800 padding + strong blend</td><td>0.24</td></tr></tbody>
@@ -239,7 +239,7 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
   <h2 id="v20-what">What v2.0 was</h2>
   <p>v2.0 kept v1.2's idea (compare a player with each teammate, one pair at a time) and added fixes for the usual problems with lineup data. It was built from NBA.com play-by-play rebuilt into single possessions, with all ten players on the floor.</p>
   <ol>
-    <li><strong>Shooting luck.</strong> Half of each lineup's three-point and opponent free-throw results were replaced with what you'd expect. Our own threes: each shooter's three-point percentage, pulled toward league average as if he had taken 200 more attempts. Opponent threes and free throws: that opponent's own season average.</li>
+    <li><strong>Shooting luck.</strong> Half of each lineup's three-point and opponent free-throw results were replaced with what you'd expect. The team's own threes: each shooter's three-point percentage, pulled toward league average as if he had taken 200 more attempts. Opponent threes and free throws: that opponent's own season average.</li>
     <li><strong>Opponents.</strong> Each possession was adjusted for the five players on the other side, using ridge-regression ratings (strength 1,000).</li>
     <li><strong>Pair comparisons.</strong> Each comparison (team with both players, minus the teammate without him) got a cushion of 400 possessions at the team's average, on each side.</li>
     <li><strong>Weights.</strong> Each pairing counted in proportion to the smaller of its two samples (a harmonic mean of possessions together and the teammate's possessions without him), times how much the team depends on that teammate, squared, with a floor of 2 points per 100.</li>
