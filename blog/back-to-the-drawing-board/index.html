@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why I'm failing my own model · IMPACT blog</title>
+<meta name="description" content="IMPACT v2.0 passed the test I wrote for it. I'm not shipping it. What the testing showed, and what I'm building instead.">
+<meta property="og:title" content="Why I'm failing my own model · IMPACT blog">
+<meta property="og:description" content="IMPACT v2.0 passed the test I wrote for it. I'm not shipping it. What the testing showed, and what I'm building instead.">
+<meta property="og:url" content="https://impactnba.com/blog/back-to-the-drawing-board/">
+<meta property="og:image" content="https://impactnba.com/blog/back-to-the-drawing-board/simpler-version-chart.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@beermonkey">
+<meta name="twitter:image" content="https://impactnba.com/blog/back-to-the-drawing-board/simpler-version-chart.png">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#06222e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0b2f3e);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#4c6873,#93b4c0);--line:light-dark(#c4dfe8,#1a4556);--pos:light-dark(#0b6f8f,#5cc8ea);--neg:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px;font-size:14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}.top a:hover{text-decoration:underline}
+.top nav{display:flex;gap:18px}.top .brand{font:700 20px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:6px;letter-spacing:.5px}.dl-ta{color:var(--neg)}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px;text-wrap:balance}
+h2{font:700 26px/1.15 "Space Grotesk",sans-serif;margin:44px 0 10px;text-wrap:balance}
+h3{font:600 18px "Space Grotesk",sans-serif;margin:22px 0 6px}
+p{margin:0 0 14px}
+a{color:var(--pos)}
+.lede{font-size:19px;color:var(--mut)}
+.scroll{overflow-x:auto;display:flex;gap:16px;font-size:14px;padding:8px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0 6px}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;padding:8px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.hook{border-left:4px solid var(--neg)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;color:var(--mut);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+.p{color:var(--pos)}.n{color:var(--neg)}
+.hero{margin:22px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px}
+.hero-t{font:700 20px/1.25 "Space Grotesk",sans-serif;margin:0 0 6px;text-wrap:balance}
+.hfig{position:relative;height:clamp(320px,52vw,440px)}.hfig svg{position:absolute;inset:0;width:100%;height:100%}
+.hero figcaption{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.5}
+.bio{display:flex;gap:14px;align-items:flex-start;font-size:15px;color:var(--mut)}
+.bio svg{flex:none}
+.fig{margin:10px 0 18px}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+ul{padding-left:20px;margin:0 0 14px}li{margin:4px 0}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--line);margin-top:48px;padding-top:18px}
+@media(min-width:900px){.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:72px}
+@media(max-width:700px){.lg{display:none}.top nav{gap:14px}}
+
+.byline{font-size:14px;color:var(--mut);margin:0 0 22px}
+.posts{list-style:none;padding:0;margin:18px 0}.posts li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.posts a.t{font:700 21px/1.25 "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none}.posts a.t:hover{text-decoration:underline}
+.posts p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.chart{margin:18px 0 22px}.chart img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}.chart figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+</style>
+  <script data-goatcounter="https://impactnba.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top"><a class="brand" href="../../" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="../../" class="lg">Leaderboard</a><a href="../../about.html" class="lg">Methodology</a><a href="../../blog/" aria-current="page">Blog</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
+  <article>
+  <h1>Why I'm failing my own model (and going back to the drawing board)</h1>
+  <p class="byline">December 10, 2026 · Scott Perfecto</p>
+  <p class="lede">Two days ago I wrote that IMPACT was getting its first big upgrade. I also promised two things before anything changed on the site: I'd lock the new method in writing, and I'd test it on seasons it had never seen.</p>
+  <p>I did both. The new version passed the test I wrote for it.</p>
+  <p>I'm not shipping it.</p>
+  <p>This post covers what the testing showed, why a passing grade wasn't good enough, and what I'm building instead.</p>
+
+  <h2>What the testing showed</h2>
+  <p>On December 8 I wrote down the exact formula for IMPACT v2.0, every setting, every test, and the rule for deciding whether to ship it. Then I ran it once on ten seasons it was never tuned on (2012-13 through 2018-19 and 2020-21 through 2022-23), plus this season so far. I left out 2019-20, because too many of that season's games couldn't be rebuilt from the play-by-play.</p>
+  <p>The main test is the same one from my last post: rate every player using only the first half of a season, then see how well those ratings predict which lineups do well in the second half.</p>
+  <p><strong>The headline result: v2.0 passed.</strong> It beat plain on/off clearly in the older seasons, and it was ahead in the 2020s seasons, though not by enough to rule out luck. Under the rule I wrote down in advance, that's a ship.</p>
+  <p><strong>Then I ran a fairer comparison.</strong> v2.0 had a head start that plain on/off didn't: it starts each player from last season's rating (for players who stayed on the same team) and moves away from it as this season's data comes in. When I gave on/off the same shooting-luck fix and the same head start, it matched v2.0 in the older seasons, did better in the 2020s seasons (by a margin that could still be luck), and was steadier everywhere.</p>
+  <figure class="chart"><img src="simpler-version-chart.png" width="1600" height="900" alt="Bar chart: how well first-half ratings predicted second-half lineups, with plain on/off set to 100. 2012-13 to 2018-19: IMPACT v2.0 137, on/off with the same fixes 134. 2020-21 to 2022-23: IMPACT v2.0 141, on/off with the same fixes 175."><figcaption>Plain on/off = 100. “The same fixes” = the shooting-luck fix plus last season's rating as a starting point.</figcaption></figure>
+  <p>To be upfront, that comparison came after the locked test, on the same seasons, so it isn't a clean test. But it was clear enough to change my mind. The two things that made v2.0 better than plain on/off were the shooting-luck fix and the head start. The teammate-by-teammate machinery on top of them didn't add anything I could measure.</p>
+  <p><strong>One more result I didn't love.</strong> I also tested a rating built only from the box score (points, rebounds, assists and so on). Over half a season, it predicted second-half lineup results better than v2.0 in the 2020s seasons, and about as well in the older ones. The box score is a lot less noisy than lineup data, and that matters when you only have half a season. Lineup data still caught things the box score missed, though. In the older seasons, players whose box score said "below average" while v2.0 said "helps a lot" kept making their teams better in the second half, by about 3 points per 100 possessions.</p>
+
+  <h2>Why I'm failing it anyway</h2>
+  <p>The rule I wrote asked whether v2.0 beat plain on/off. It did. But the point of a more complicated model is to beat the simpler version of itself, and v2.0 didn't beat on/off with the same fixes. If someone else shipped a more complicated number that was no better than a simpler one, I'd call it out. So I'm calling it out on myself.</p>
+  <p>This also made me rethink what IMPACT is for. Two things became clear:</p>
+  <ol>
+    <li><strong>IMPACT describes; it doesn't forecast.</strong> It tells you what happened when a player was on the floor, with his teammates, in his role. If you want to predict next season, the all-in-one metrics that blend the box score with plus-minus (EPM, DARKO, LEBRON and others) are built for that job, and I'm not trying to beat them. I ran IMPACT and plain on/off through <a href="https://hoopimpactbench.org/">Hoop Impact Bench</a>, which scores those metrics on how well they predict games, and neither came close. That's expected for a rating that compares a player with his own teammates and says nothing about how good the team is.</li>
+    <li><strong>On/off can be broken down by teammate.</strong> A player's on/off splits cleanly into one piece per teammate (how the team did with both of them, minus how that teammate did without him), plus a small piece for who else was on the floor. For regular rotation players, the teammate pieces alone line up with on/off at 0.96 to 0.97 in every season I checked (six of them, 2005-06 to 2024-25). So the breakdown I care about doesn't need the extra machinery. It can sit right on top of the best version of on/off.</li>
+  </ol>
+  <p>That's the IMPACT I want: on/off with its known blind spots fixed, broken down teammate by teammate, so it can power everything else on the site (pair splits, chemistry, fit and lineups).</p>
+
+  <h2>Back to the drawing board</h2>
+  <p>I'm starting over from plain, raw on/off. It's a perfect record of what happened: the team with him and the team without him. The criticisms of on/off are well known (Zach Kram's <a href="https://www.theringer.com/2023/04/13/nba/2023-nba-playoff-preview-how-to-use-and-not-use-lineup-data">"Five Reasons NBA Lineup Data Is Lying to You"</a> at The Ringer is a good summary), so I'm going to take them one at a time:</p>
+  <ul>
+    <li><strong>Shooting luck.</strong> Did the other team just get hot from three while he was out there?</li>
+    <li><strong>Who he played against.</strong> Did his minutes come against starters or bench units?</li>
+    <li><strong>Strength of schedule.</strong> Everyone on a team plays the same opponents, but his "off" minutes can include games he missed against a different slate.</li>
+    <li><strong>Game situation.</strong> Were his minutes in close games or garbage time?</li>
+    <li><strong>Tired legs.</strong> Was he usually on the floor with teammates near the end of their stints?</li>
+    <li><strong>His teammates.</strong> Did he mostly play next to the team's best (or worst) players?</li>
+    <li><strong>Sample size.</strong> Is there enough data to trust the number?</li>
+  </ul>
+  <p>These are fair criticisms. My theory is that most of them can be controlled for, and that's what I'm testing. Each fix has to earn its place. I'll measure three things: how well a version explains the games it was built from, how well it agrees with itself across two halves of a season, and how well it predicts games it hasn't seen. A fix stays if it helps at least one of those without hurting the others. If a criticism turns out not to matter much, I'll show the numbers and say so. That's a useful answer too.</p>
+  <p><strong>How I am keeping myself honest:</strong></p>
+  <ul>
+    <li><strong>More seasons.</strong> Thanks to cleaned-up NBA.com play-by-play files that pbpstats makes public, I can now rebuild every possession, with all ten players, back to 2000-01. That's over two decades of seasons instead of three.</li>
+    <li><strong>Seasons locked away.</strong> Before building anything, I picked four seasons at random and set them aside. I won't look at them until the final version is done, and then I'll test it on them once.</li>
+    <li><strong>Settings picked on some seasons, tested on others.</strong> Any setting (how much shooting luck to remove, how much cushion to add) gets chosen on one mix of seasons and scored on the others, rotating through all of them.</li>
+    <li><strong>Results season by season.</strong> A fix that only helps in one stretch of years will show it.</li>
+  </ul>
+
+  <h2>What's next</h2>
+  <p>The site stays on the current IMPACT until the rebuilt version passes its test on the locked-away seasons. When it does, it goes live with a public Model versions page that keeps every past formula, including the v2.0 that didn't make it, so you can see exactly what changed and why. I'll post the fix-by-fix results here as they come in, including the ones that don't pan out.</p>
+  <p>After that comes the part I'm most excited about: how players change each other. That means Pair Splits, chemistry between teammates, how a player would fit somewhere new, and eventually full rotations.</p>
+
+  <h2>Thanks</h2>
+  <ul>
+    <li><strong>Vladislav Shufinskiy</strong>, for the <a href="https://github.com/shufinskiy/nba_data">nba_data archive</a> of NBA.com play-by-play going back to 1996-97, which I used to get started and to cross-check.</li>
+    <li><strong>Darryl Blackport and <a href="https://www.pbpstats.com">pbpstats.com</a></strong>, whose open-source pbpstats library turns play-by-play into possessions with all ten players on the floor, and whose public set of corrected play-by-play files made the older seasons possible: 22,815 of 22,821 games from 2000-01 to 2018-19 rebuilt cleanly.</li>
+    <li><strong>Zach Kram</strong>, whose Ringer piece gave me a checklist of everything on/off is perceived to get wrong.</li>
+    <li><strong>LUMA Basketball Research</strong>, for <a href="https://hoopimpactbench.org/">Hoop Impact Bench</a>, an open, reproducible scoreboard for player metrics.</li>
+  </ul>
+  <p><a href="../">← All posts</a></p>
+  </article>
+
+  <p class="foot">IMPACT is built by Scott Perfecto. Follow along on X at <a href="https://x.com/beermonkey">@beermonkey</a>. Not affiliated with the NBA.</p>
+</div></section>
+</body>
+</html>
