@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMPACT v3.0 is now live: what changed · IMPACT blog</title>
+<meta name="description" content="I rebuilt IMPACT from plain on/off, tested a fix for every common criticism of lineup data, and kept what earned its place. What changed, what didn't, and where it's still weak.">
+<meta property="og:title" content="IMPACT v3.0 is now live: what changed · IMPACT blog">
+<meta property="og:description" content="I rebuilt IMPACT from plain on/off, tested a fix for every common criticism of lineup data, and kept what earned its place. What changed, what didn't, and where it's still weak.">
+<meta property="og:url" content="https://impactnba.com/blog/impact-v3/">
+<meta property="og:image" content="https://impactnba.com/blog/impact-v3/sga-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@beermonkey">
+<meta name="twitter:image" content="https://impactnba.com/blog/impact-v3/sga-card.png">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#06222e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0b2f3e);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#4c6873,#93b4c0);--line:light-dark(#c4dfe8,#1a4556);--pos:light-dark(#0b6f8f,#5cc8ea);--neg:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px;font-size:14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}.top a:hover{text-decoration:underline}
+.top nav{display:flex;gap:18px}.top .brand{font:700 20px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:6px;letter-spacing:.5px}.dl-ta{color:var(--neg)}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px;text-wrap:balance}
+h2{font:700 26px/1.15 "Space Grotesk",sans-serif;margin:44px 0 10px;text-wrap:balance}
+h3{font:600 18px "Space Grotesk",sans-serif;margin:22px 0 6px}
+p{margin:0 0 14px}
+a{color:var(--pos)}
+.lede{font-size:19px;color:var(--mut)}
+.scroll{overflow-x:auto;display:flex;gap:16px;font-size:14px;padding:8px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0 6px}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;padding:8px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.hook{border-left:4px solid var(--neg)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;color:var(--mut);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+.p{color:var(--pos)}.n{color:var(--neg)}
+.hero{margin:22px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px}
+.hero-t{font:700 20px/1.25 "Space Grotesk",sans-serif;margin:0 0 6px;text-wrap:balance}
+.hfig{position:relative;height:clamp(320px,52vw,440px)}.hfig svg{position:absolute;inset:0;width:100%;height:100%}
+.hero figcaption{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.5}
+.bio{display:flex;gap:14px;align-items:flex-start;font-size:15px;color:var(--mut)}
+.bio svg{flex:none}
+.fig{margin:10px 0 18px}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+ul{padding-left:20px;margin:0 0 14px}li{margin:4px 0}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--line);margin-top:48px;padding-top:18px}
+@media(min-width:900px){.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:72px}
+@media(max-width:700px){.lg{display:none}.top nav{gap:14px}}
+
+.byline{font-size:14px;color:var(--mut);margin:0 0 22px}
+.posts{list-style:none;padding:0;margin:18px 0}.posts li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.posts a.t{font:700 21px/1.25 "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none}.posts a.t:hover{text-decoration:underline}
+.posts p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.chart{margin:18px 0 22px}.chart img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}.chart figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+</style>
+  <script data-goatcounter="https://impactnba.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top"><a class="brand" href="../../" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="../../" class="lg">Leaderboard</a><a href="../../about.html" class="lg">Methodology</a><a href="../../blog/" aria-current="page">Blog</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
+  <article>
+  <h1>IMPACT v3.0 is now live: what changed</h1>
+  <p class="byline">December 13, 2026 · Scott Perfecto</p>
+<p class="lede">On December 10 I said I was going back to the drawing board. I'd
+rebuild IMPACT from plain on/off, test one fix for every common
+criticism of lineup data, keep only what earned its place, and run the
+finished version once on four seasons I had locked away. That's done,
+and v3.0 is now the default on the leaderboard.</p>
+<p>This post covers what I kept, what I dropped and why, what the final
+test showed, and where the new numbers are still weak.</p>
+<h2 id="the-short-version">The short version</h2>
+<p>v3.0 gives two numbers, because describing a season and predicting
+what comes next are different jobs.</p>
+<p><strong>Actual IMPACT</strong> describes what happened this season,
+after controlling for the things that most distort lineup results:
+shooting luck, the opponents on the floor, and small samples. Use it to
+judge a season.</p>
+<p><strong>Projected IMPACT</strong> is built to predict: my best
+estimate of how much a player will raise his team's net rating from here
+on, blending this season with his last three. Use it to ask who's likely
+to help most going forward.</p>
+<p>In my testing, Projected IMPACT captured about twice as much of the
+pattern in later lineup results as plain on/off did. Actual IMPACT was
+56% steadier than plain on/off: two halves of the same season agreed
+with each other much more. The old model, v1.2, did worse than plain
+on/off on every measure, which is why it's being replaced.</p>
+<figure class="fig box"><figcaption style="margin:0 0 6px;color:var(--ink);font-weight:600">How well early-season ratings predicted later lineup results (plain on/off = 100)</figcaption><svg viewBox="0 0 400 268" style="max-width:440px" role="img" aria-label="Bar chart: prediction, with plain on/off set to 100. IMPACT v1.2 76, Actual IMPACT 146, Projected IMPACT 205." font-family="Inter,system-ui,sans-serif"><text x="4" y="22" font-size="15" fill="var(--ink)">Plain on/off</text><rect x="4" y="30" width="150.0" height="26" rx="4" fill="var(--mut)" fill-opacity="0.45"/><text x="162.0" y="49" font-size="15" font-weight="600" fill="var(--ink)">100</text><text x="4" y="86" font-size="15" fill="var(--ink)">IMPACT v1.2 (old)</text><rect x="4" y="94" width="114.0" height="26" rx="4" fill="var(--mut)" fill-opacity="0.45"/><text x="126.0" y="113" font-size="15" font-weight="600" fill="var(--ink)">76</text><text x="4" y="150" font-size="15" fill="var(--ink)">Actual IMPACT</text><rect x="4" y="158" width="219.0" height="26" rx="4" fill="var(--pos)" fill-opacity="0.6"/><text x="231.0" y="177" font-size="15" font-weight="600" fill="var(--ink)">146</text><text x="4" y="214" font-size="15" fill="var(--ink)">Projected IMPACT</text><rect x="4" y="222" width="307.5" height="26" rx="4" fill="var(--pos)" fill-opacity="1"/><text x="319.5" y="241" font-size="15" font-weight="600" fill="var(--ink)">205</text><line x1="154.0" x2="154.0" y1="26" y2="262" stroke="var(--ink)" stroke-dasharray="3 3" stroke-opacity=".5"/></svg><figcaption>Four seasons locked away until the final test. Higher is better. Full results are on the <a href="../../models.html">Model versions page</a>.</figcaption></figure>
+<h2 id="criticism-by-criticism">Criticism by criticism</h2>
+<p>Zach Kram laid out the common complaints about lineup data in The
+Ringer's <a
+href="https://www.theringer.com/2023/04/13/nba/2023-nba-playoff-preview-how-to-use-and-not-use-lineup-data">"Five
+Reasons NBA Lineup Data Is Lying to You"</a>. I added two of my own,
+shooting luck and sample size. I treated each one as a hypothesis: build
+a fix, test whether it makes the number steadier or better at
+predicting, and keep it only if it does. Three fixes stayed. The other
+four are answers in their own right.</p>
+<p><strong>Shooting luck: kept.</strong> Three-pointers and opponent
+free throws swing on luck more than anything else in a game. I replace
+75% of each possession's result on those shots with what you'd expect:
+the shooter's own track record for his team's threes, and the opponent's
+season average for theirs, because a good shooting team shooting well is
+skill, not luck. On its own, this made the number 24% steadier and 16%
+better at predicting.</p>
+<p><strong>Who he played against: kept.</strong> Every possession is
+adjusted for the five players on the other side. Playing against benches
+stops looking like a skill. On its own, this was the biggest single
+gain: 48% steadier and 26% better at predicting.</p>
+<p><strong>Missed games and strength of schedule: dropped.</strong> A
+common complaint is that a player's "off" numbers include games he
+missed, against a different schedule. Counting only games he played made
+the number about 9% less steady and 7% worse at predicting. A game he
+missed is some of the cleanest evidence there is of how his team plays
+without him: a whole night of his minutes going to someone else.
+Adjusting for the opponent team's strength instead changed nothing once
+every possession was already adjusted for the five players on the other
+side.</p>
+<p><strong>Garbage time: dropped.</strong> Counting blowout minutes at
+half weight made the number 4% less steady and 5% worse at predicting.
+Dropping them entirely made it 41% worse at predicting. Those minutes
+say more about players than people think.</p>
+<p><strong>Tired legs: dropped.</strong> Correcting for fatigue made the
+number about 2% less steady and 3% worse at predicting. The effect
+actually runs backwards: lineups that stay on the floor longer play
+better, because coaches leave hot lineups in.</p>
+<p>That doesn't mean fatigue isn't real. My test applied one correction
+to everyone, and it was swamped by coaching decisions. Some players do
+fade the longer they stay on the floor, and some hold up. For that
+question, look at Shaan Gurnani's <a href="https://legsindex.com">Legs
+Index</a> (<a href="https://x.com/ShaanGNBA">@ShaanGNBA</a>). It
+rebuilds every possession since 1996-97, tracks how long each player has
+been on the floor, and estimates which players hold up and which fade
+over a stint, adjusting for teammates, opponents and score. It's great
+work, and it goes much further than I did here.</p>
+<blockquote class="twitter-tweet" data-dnt="true"><a href="https://twitter.com/ShaanGNBA/status/2129763483096957169">Shaan Gurnani (@ShaanGNBA) introducing the Legs Index</a></blockquote>
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+<p><strong>Teammates: dropped.</strong> Trying to split credit between
+teammates who share most of their minutes made the number 18% less
+steady and 18% worse at predicting. The data can't separate them, so the
+model invents a split. The new player card shows who his minutes came
+with instead (more on that below).</p>
+<p><strong>Sample size: kept.</strong> A few hundred possessions are
+mostly noise, so each rating is pulled toward average by how little he
+played. A regular barely moves. On top of the first two fixes, this
+still added 20% to prediction.</p>
+<p>Together, Actual IMPACT came out 77% steadier than plain on/off and
+68% better at predicting on the seasons I developed it on.</p>
+<h2 id="why-two-numbers">Why two numbers</h2>
+<p>The sample-size fix had a second version I tested: starting each
+player from his past seasons instead of from average. It was by far the
+biggest boost to prediction, but it changes what the number means. A
+Projected number for a five-year starter is mostly his history until
+late in the season. That's the right answer to "who will help most from
+here?", and the wrong answer to "how did he play this year?"</p>
+<p>So I split them. Actual IMPACT uses nothing from past seasons except
+shooting history. Projected IMPACT blends this season with the last
+three, weighted toward the most recent, and shifts toward this season as
+his possessions add up. The idea of pairing a descriptive number with a
+predictive one comes from Taylor Snarr's EPM, which has Season and
+Expected versions.</p>
+<figure class="box" style="padding:10px 12px"><svg viewBox="0 0 720 380" width="100%" role="img" aria-label="Line chart: Actual IMPACT's share from his own results and Projected IMPACT's share from this season, rising with possessions" font-family="Inter,system-ui,sans-serif"><line x1="64" x2="570" y1="322.0" y2="322.0" stroke="var(--line)"/><text x="56" y="326.0" text-anchor="end" font-size="12" fill="var(--mut)">0%</text><line x1="64" x2="570" y1="249.0" y2="249.0" stroke="var(--line)"/><text x="56" y="253.0" text-anchor="end" font-size="12" fill="var(--mut)">25%</text><line x1="64" x2="570" y1="176.0" y2="176.0" stroke="var(--line)"/><text x="56" y="180.0" text-anchor="end" font-size="12" fill="var(--mut)">50%</text><line x1="64" x2="570" y1="103.0" y2="103.0" stroke="var(--line)"/><text x="56" y="107.0" text-anchor="end" font-size="12" fill="var(--mut)">75%</text><line x1="64" x2="570" y1="30.0" y2="30.0" stroke="var(--line)"/><text x="56" y="34.0" text-anchor="end" font-size="12" fill="var(--mut)">100%</text><text x="64.0" y="342" text-anchor="middle" font-size="12" fill="var(--mut)">0</text><text x="148.3" y="342" text-anchor="middle" font-size="12" fill="var(--mut)">1,000</text><text x="232.7" y="342" text-anchor="middle" font-size="12" fill="var(--mut)">2,000</text><text x="317.0" y="342" text-anchor="middle" font-size="12" fill="var(--mut)">3,000</text><text x="401.3" y="342" text-anchor="middle" font-size="12" fill="var(--mut)">4,000</text><text x="485.7" y="342" text-anchor="middle" font-size="12" fill="var(--mut)">5,000</text><text x="570.0" y="342" text-anchor="middle" font-size="12" fill="var(--mut)">6,000</text><line x1="148.3" x2="148.3" y1="30" y2="322" stroke="var(--mut)" stroke-dasharray="3 4" opacity=".6"/><text x="152.3" y="42" font-size="11.5" fill="var(--mut)">~14 games</text><line x1="274.8" x2="274.8" y1="30" y2="322" stroke="var(--mut)" stroke-dasharray="3 4" opacity=".6"/><text x="278.8" y="42" font-size="11.5" fill="var(--mut)">midseason</text><line x1="485.7" x2="485.7" y1="30" y2="322" stroke="var(--mut)" stroke-dasharray="3 4" opacity=".6"/><text x="489.7" y="42" font-size="11.5" fill="var(--mut)">full season</text><path d="M64.0,322.0 L68.2,289.6 L72.4,263.6 L76.7,242.4 L80.9,224.7 L85.1,209.7 L89.3,196.9 L93.5,185.7 L97.7,176.0 L102.0,167.4 L106.2,159.8 L110.4,152.9 L114.6,146.8 L118.8,141.2 L123.0,136.2 L127.2,131.6 L131.5,127.3 L135.7,123.4 L139.9,119.8 L144.1,116.5 L148.3,113.4 L152.6,110.6 L156.8,107.9 L161.0,105.4 L165.2,103.0 L169.4,100.8 L173.6,98.7 L177.8,96.7 L182.1,94.9 L186.3,93.1 L190.5,91.5 L194.7,89.9 L198.9,88.4 L203.2,87.0 L207.4,85.6 L211.6,84.3 L215.8,83.1 L220.0,81.9 L224.2,80.8 L228.4,79.7 L232.7,78.7 L236.9,77.7 L241.1,76.7 L245.3,75.8 L249.5,74.9 L253.8,74.1 L258.0,73.3 L262.2,72.5 L266.4,71.7 L270.6,71.0 L274.8,70.3 L279.1,69.6 L283.3,68.9 L287.5,68.3 L291.7,67.7 L295.9,67.1 L300.1,66.5 L304.4,65.9 L308.6,65.4 L312.8,64.9 L317.0,64.4 L321.2,63.9 L325.4,63.4 L329.6,62.9 L333.9,62.4 L338.1,62.0 L342.3,61.6 L346.5,61.1 L350.7,60.7 L354.9,60.3 L359.2,59.9 L363.4,59.6 L367.6,59.2 L371.8,58.8 L376.0,58.5 L380.2,58.1 L384.5,57.8 L388.7,57.5 L392.9,57.2 L397.1,56.9 L401.3,56.5 L405.6,56.2 L409.8,56.0 L414.0,55.7 L418.2,55.4 L422.4,55.1 L426.6,54.9 L430.9,54.6 L435.1,54.3 L439.3,54.1 L443.5,53.8 L447.7,53.6 L451.9,53.4 L456.1,53.1 L460.4,52.9 L464.6,52.7 L468.8,52.5 L473.0,52.2 L477.2,52.0 L481.4,51.8 L485.7,51.6 L489.9,51.4 L494.1,51.2 L498.3,51.0 L502.5,50.9 L506.8,50.7 L511.0,50.5 L515.2,50.3 L519.4,50.1 L523.6,50.0 L527.8,49.8 L532.0,49.6 L536.3,49.5 L540.5,49.3 L544.7,49.1 L548.9,49.0 L553.1,48.8 L557.4,48.7 L561.6,48.5 L565.8,48.4 L570.0,48.2" fill="none" stroke="var(--pos)" stroke-width="2.5"/><path d="M64.0,322.0 L68.2,317.2 L72.4,312.6 L76.7,308.1 L80.9,303.8 L85.1,299.5 L89.3,295.5 L93.5,291.5 L97.7,287.6 L102.0,283.9 L106.2,280.3 L110.4,276.8 L114.6,273.3 L118.8,270.0 L123.0,266.8 L127.2,263.6 L131.5,260.5 L135.7,257.5 L139.9,254.6 L144.1,251.8 L148.3,249.0 L152.6,246.3 L156.8,243.7 L161.0,241.1 L165.2,238.6 L169.4,236.1 L173.6,233.7 L177.8,231.4 L182.1,229.1 L186.3,226.9 L190.5,224.7 L194.7,222.5 L198.9,220.4 L203.2,218.4 L207.4,216.4 L211.6,214.4 L215.8,212.5 L220.0,210.6 L224.2,208.8 L228.4,207.0 L232.7,205.2 L236.9,203.5 L241.1,201.8 L245.3,200.1 L249.5,198.5 L253.8,196.9 L258.0,195.3 L262.2,193.7 L266.4,192.2 L270.6,190.7 L274.8,189.3 L279.1,187.8 L283.3,186.4 L287.5,185.0 L291.7,183.7 L295.9,182.3 L300.1,181.0 L304.4,179.7 L308.6,178.5 L312.8,177.2 L317.0,176.0 L321.2,174.8 L325.4,173.6 L329.6,172.4 L333.9,171.3 L338.1,170.2 L342.3,169.0 L346.5,168.0 L350.7,166.9 L354.9,165.8 L359.2,164.8 L363.4,163.7 L367.6,162.7 L371.8,161.7 L376.0,160.7 L380.2,159.8 L384.5,158.8 L388.7,157.9 L392.9,157.0 L397.1,156.0 L401.3,155.1 L405.6,154.3 L409.8,153.4 L414.0,152.5 L418.2,151.7 L422.4,150.8 L426.6,150.0 L430.9,149.2 L435.1,148.4 L439.3,147.6 L443.5,146.8 L447.7,146.0 L451.9,145.3 L456.1,144.5 L460.4,143.8 L464.6,143.0 L468.8,142.3 L473.0,141.6 L477.2,140.9 L481.4,140.2 L485.7,139.5 L489.9,138.8 L494.1,138.1 L498.3,137.5 L502.5,136.8 L506.8,136.2 L511.0,135.5 L515.2,134.9 L519.4,134.3 L523.6,133.7 L527.8,133.1 L532.0,132.5 L536.3,131.9 L540.5,131.3 L544.7,130.7 L548.9,130.1 L553.1,129.5 L557.4,129.0 L561.6,128.4 L565.8,127.9 L570.0,127.3" fill="none" stroke="var(--neg)" stroke-width="2.5"/><circle cx="148.3" cy="113.4" r="4.5" fill="var(--pos)" stroke="var(--card)" stroke-width="2"/><text x="141.3" y="104.4" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">71%</text><circle cx="148.3" cy="249.0" r="4.5" fill="var(--neg)" stroke="var(--card)" stroke-width="2"/><text x="162.3" y="267.0" font-size="12" font-weight="600" fill="var(--ink)">25%</text><circle cx="274.8" cy="70.3" r="4.5" fill="var(--pos)" stroke="var(--card)" stroke-width="2"/><text x="267.8" y="61.3" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">86%</text><circle cx="274.8" cy="189.3" r="4.5" fill="var(--neg)" stroke="var(--card)" stroke-width="2"/><text x="288.8" y="207.3" font-size="12" font-weight="600" fill="var(--ink)">45%</text><circle cx="485.7" cy="51.6" r="4.5" fill="var(--pos)" stroke="var(--card)" stroke-width="2"/><text x="478.7" y="42.6" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">93%</text><circle cx="485.7" cy="139.5" r="4.5" fill="var(--neg)" stroke="var(--card)" stroke-width="2"/><text x="499.7" y="157.5" font-size="12" font-weight="600" fill="var(--ink)">63%</text><text x="578" y="52.2" font-size="13" font-weight="700" fill="var(--pos)">Actual IMPACT</text><text x="578" y="68.2" font-size="12" fill="var(--mut)">his own results</text><text x="578" y="131.3" font-size="13" font-weight="700" fill="var(--neg)">Projected IMPACT</text><text x="578" y="147.3" font-size="12" fill="var(--mut)">this season</text><text x="317.0" y="366" text-anchor="middle" font-size="12.5" fill="var(--ink)">His possessions so far this season</text><text x="16" y="176.0" transform="rotate(-90 16 176.0)" text-anchor="middle" font-size="12.5" fill="var(--ink)">Share of the number</text></svg><figcaption>How much of each number comes from this season, by possessions played so far. A full season for a starter is about 5,000.</figcaption></figure>
+<h2 id="one-puzzle-i-havent-solved">One puzzle I haven't solved</h2>
+<p>The opponent fix makes the number steadier but forecasts worse. It's
+the biggest gain for Actual IMPACT, yet using it inside Projected IMPACT
+made forecasts worse, so the predictive number leaves it out. My guess
+is that the test scores raw lineup results, which still include who each
+lineup faced. I haven't tested that yet, and I'll write it up when I
+have.</p>
+<h2 id="where-its-weak">Where it's weak</h2>
+<p>Before launch I reviewed the whole test the way a hostile reviewer
+would, ran the extra checks I could, and published the objections with
+my answers. The short version:</p>
+<ul>
+<li><strong>Much of the prediction gain comes from the sample-size
+pull.</strong> When I gave plain on/off the same pull, Actual IMPACT was
+still far steadier, but its prediction edge on the locked-away seasons
+shrank to within the margin of error. The shooting and opponent fixes
+mostly buy steadiness.</li>
+<li><strong>The locked-away seasons are all from 2004 to 2010.</strong>
+The 2020s were only tested during development. A forward check on
+2026-27 runs through this season, and I'll report it monthly.</li>
+<li><strong>The data has gaps.</strong> About 3 to 4% of possessions in
+the 2020s can't be read and are dropped, and 2019-20 is missing.</li>
+</ul>
+<p>Every objection and answer is in the <a
+href="../../test-plan.html#appendix-what-a-skeptic-would-say-added-dec-13-2026">test
+plan's appendix</a>. The plan, every change to it, and the scripts that
+produced every table are public.</p>
+<h2 id="what-changed-on-the-site">What changed on the site</h2>
+<ul>
+<li><strong>The leaderboard defaults to v3.0</strong>, with Actual
+IMPACT as NET-IMPACT and a new Projected column. A toggle switches to
+the v1.2 explorer, which keeps date ranges, settings sliders, seasons
+before 2000-01 and playoffs.</li>
+<li><strong>The current season appears once the first team reaches 20
+games.</strong> Before that, the sample-size pull would do most of the
+work.</li>
+<li><strong>A new player card</strong> shows where the number comes
+from. Take Shai Gilgeous-Alexander this season, as of December 13:
+Oklahoma City's offense is 11.3 points per 100 better with him on the
+floor, but its defense is 11.2 worse, so his plain on/off is 0.0.
+Adjusting for shooting luck and opponents lifts that to +2.4, the
+sample-size pull takes it to an Actual IMPACT of +1.9, and his last
+three seasons put his Projected IMPACT at +5.5. The card splits his
+on/off into one piece per teammate, so you can see which pairings drove
+it.</li>
+</ul>
+<figure class="chart"><a href="sga-card.png"><img src="sga-card.png" width="1400" height="1819" alt="Shai Gilgeous-Alexander's v3.0 player card: one piece per teammate, then adjusted on/off +2.41, the sample-size pull, Actual IMPACT +1.92, and Projected IMPACT +5.52 from this season and his last three."></a><figcaption>Shai Gilgeous-Alexander's card on the leaderboard, as of the date of this post. Tap to open it full size.</figcaption></figure>
+<ul>
+<li><strong>A Model versions page</strong> keeps every version,
+season-by-season results, a frozen top 25 for 2025-26 under each model,
+and season downloads.</li>
+</ul>
+<h2 id="whats-next">What's next</h2>
+<ul>
+<li>The 2026-27 forward check, monthly, with public numbers like RAPM,
+EPM and DARKO added to the comparison where I can use them.</li>
+<li>The test behind the opponent-fix puzzle above.</li>
+<li>A new playoff test, on playoff seasons v3.0 has never seen.</li>
+<li>Then Pair Splits: how players change each other's games.</li>
+</ul>
+<h2 id="thanks">Thanks</h2>
+<p>Darryl Blackport and <a href="https://www.pbpstats.com">pbpstats</a>,
+whose library turns play-by-play into possessions and whose corrected
+play-by-play files made the older seasons possible. Vladislav
+Shufinskiy, for the <a
+href="https://github.com/shufinskiy/nba_data">nba_data</a> archive I
+used for cross-checks and playoffs. Zach Kram, for the checklist. Taylor
+Snarr, for the two-number idea.</p>
+
+  <p><a href="../">&larr; All posts</a></p>
+  </article>
+
+  <p class="foot">IMPACT is built by Scott Perfecto. Follow along on X at <a href="https://x.com/beermonkey">@beermonkey</a>. Not affiliated with the NBA.</p>
+</div></section>
+</body>
+</html>
