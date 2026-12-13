@@ -136,7 +136,7 @@ def breakdown(T):
             ib = T.M[:, b] > 0; both = ia & ib; tw = ib & ~ia
             pb = onpos[both].sum()
             if pb <= 0: continue
-            share = 4 * pb / slots
+            share = pb / slots
             if T.op[tw].sum() > 0 and T.dp[tw].sum() > 0:
                 nb = (_r(T.pts[both].sum(), T.op[both].sum()) - _r(T.opp[both].sum(), T.dp[both].sum())) \
                    - (_r(T.pts[tw].sum(), T.op[tw].sum()) - _r(T.opp[tw].sum(), T.dp[tw].sum()))

@@ -105,6 +105,10 @@ tr.pr{cursor:pointer}
 .notes h2{font:600 17px "Space Grotesk",sans-serif;color:var(--ink);margin:0 0 4px}
 .notes p{margin:0}
 .tip{font-size:12px;color:var(--mut);margin:6px 2px 0}
+.mnote{font-size:13px;color:var(--mut);margin:8px 2px 0;line-height:1.45}.mnote b{color:var(--ink)}
+#t.v12 .pj{display:none}.pj .sh{font-size:11px;color:var(--mut);margin-left:4px}
+.card .tot td{border-top:1px solid var(--line);font-weight:600}
+.adv .off3{opacity:.45}
 [hidden]{display:none!important}
 .ms{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500;position:relative}
 .msb{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 30px 0 10px;text-align:left;cursor:pointer;min-width:130px;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
@@ -171,6 +175,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     <div class="ms modew"><span class="mslab" id="modelab">View</span><div class="seg" id="mode" role="group" aria-labelledby="modelab"><button type="button" data-m="season" aria-pressed="true">Season</button><button type="button" data-m="career" aria-pressed="false">Career</button></div></div>
     <label id="seasonl">Season<select id="season"></select></label>
     <label>Type<select id="stype"><option value="rs">Regular</option><option value="po">Playoffs</option></select></label>
+    <div class="ms" id="modelw"><span class="mslab" id="mdlab">Model</span><div class="seg" id="model" role="group" aria-labelledby="mdlab"><button type="button" data-v="v3" aria-pressed="true">v3.0</button><button type="button" data-v="v12" aria-pressed="false" title="The previous model, with date ranges and settings sliders"><span class="lg">v1.2 explorer</span><span class="sm">v1.2</span></button></div></div>
     <div class="ms" id="teamms"><span class="mslab" id="teamlab">Team</span><button class="msb" id="teamb" type="button" aria-haspopup="true" aria-expanded="false" aria-labelledby="teamlab teamb">All teams</button>
       <div class="msp" id="teamp" hidden><div class="msa"><button type="button" data-a="all">All teams</button><button type="button" data-a="none">Clear</button></div><div class="msl" id="teaml" role="group" aria-label="Teams"></div></div></div>
     <label class="grow">Search<input id="q" type="search" placeholder="Player" autocomplete="off"></label>
@@ -197,7 +202,8 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     <p class="tip" id="rangenote">Padding adds team-average possessions to every sample (0 = pure, unshrunk). Blend pulls each pairing toward the player's overall on/off (0 = purely pairwise). Luck sliders blend actual 3P% with the league average (0 = actual, 100 = league average). Date ranges use game-by-game data; Exclude Low Leverage is for full seasons only.</p>
   </div>
 
-  <p class="noisenote">⚠️ Small samples are very noisy! Read more on the <a href="about.html#noise">methodology page</a>, or use the padding slider in <a href="#" id="opennoise">Settings</a> to smooth out some of the noise.</p>
+  <p class="noisenote" id="noisev3" hidden>⚠️ Small samples are still noisy. v3.0 pulls small samples toward average, and the card shows how much. Read more on the <a href="about.html#noise">methodology page</a>.</p>
+  <p class="noisenote" id="noisev12">⚠️ Small samples are very noisy! Read more on the <a href="about.html#noise">methodology page</a>, or use the padding slider in <a href="#" id="opennoise">Settings</a> to smooth out some of the noise.</p>
   <div class="tabs"><div class="seg" role="tablist" id="tabs">
     <button role="tab" data-t="board" aria-selected="true"><span class="lg">Leaderboard</span><span class="sm">Board</span></button><button role="tab" data-t="matrix" aria-selected="false">Pairs</button><button role="tab" data-t="scatter" aria-selected="false">Scatter</button><button role="tab" data-t="prog" aria-selected="false"><span class="lg">Progression</span><span class="sm">Progress</span></button>
   </div>
@@ -206,6 +212,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   <div class="acts" aria-label="Snapshot"><button class="btn" data-x="copyimg" data-s="view" type="button" title="Copy as image">Copy</button><button class="btn" data-x="copy" data-s="view" type="button" title="Copy data for a spreadsheet"><span class="lg">Copy data</span><span class="sm">Data</span></button><button class="btn dl" data-x="csv" data-s="view" type="button" hidden>CSV</button><button class="btn dl" data-x="png" data-s="view" type="button" hidden>Image</button></div></div>
   <p class="msg" id="xmsg" role="status"></p>
   <div class="meta"><span id="count">Loading data…</span><span id="asof"></span></div>
+  <p class="mnote" id="mnote" hidden></p>
 
   <div id="v-board">
     <div class="scroll">
@@ -213,10 +220,10 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
         <thead><tr>
           <th class="l" data-k="player">Player</th><th class="l" data-k="team">Team</th><th class="l opt" data-k="pos">Pos</th>
           <th class="opt" data-k="gp">GP</th><th data-k="min">Min</th>
-          <th class="grp opt" data-k="o">O-IMPACT</th><th class="opt" data-k="d">D-IMPACT</th><th class="grp-m" data-k="net"><span class="lg">NET-IMPACT</span><span class="sm">IMPACT</span></th>
+          <th class="grp opt" data-k="o">O-IMPACT</th><th class="opt" data-k="d">D-IMPACT</th><th class="grp-m" data-k="net"><span class="lg">NET-IMPACT</span><span class="sm">IMPACT</span></th><th class="pj" data-k="proj" title="Projected IMPACT: best estimate of his true effect, blending this season with his last three"><span class="lg">Projected</span><span class="sm">Proj.</span></th>
           <th class="grp opt" data-k="on_o">On ORtg</th><th class="opt" data-k="on_d">On DRtg</th><th data-k="on_net">On Net</th><th class="opt" data-k="onoff_net">On/Off Net</th>
         </tr></thead>
-        <tbody id="tb"><tr><td colspan="12" class="empty">Loading…</td></tr></tbody>
+        <tbody id="tb"><tr><td colspan="13" class="empty">Loading…</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -263,7 +270,10 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
 <script>
 {
   const $ = id => document.getElementById(id);
-  const st = { view: "100", sort: "net", dir: -1, tab: "board", data: null, games: null, rows: [], open: null };
+  const st = { view: "100", sort: "net", dir: -1, tab: "board", data: null, games: null, rows: [], open: null, model: "v3", v3: null };
+  // IMPACT v3.0: precomputed per season (regular seasons from 2000-01); v1.2 is computed here in the browser
+  const v3On = () => st.model === "v3" && !st.career && !!st.v3 && !!st.v3.meta.published;
+  const V12_ONLY = ["from", "to", "clr", "lev", "pad", "bl", "ol", "dl", "reset"];
   const fmt = (v, d = 1, sign = true) => v == null || !isFinite(v) ? "–" : (sign && v > 0 ? "+" : "") + v.toFixed(d);
   const fmtp = (v, d = 1) => v == null || !isFinite(v) ? "–" : v < 0 ? `(${Math.abs(v).toFixed(d)})` : v.toFixed(d);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -277,11 +287,11 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   const chip = t => { const c = t === "CHA" && seasonY() >= 2004 && seasonY() <= 2013 ? BOBCATS : TEAMC[t]; return c ? `<i class="tc" style="--a:${c[0]};--b:${c[1]}" aria-hidden="true"></i>` : ""; };
   const tm = t => `${chip(t)}${esc(t)}`;
   const cls = (v, good) => v == null ? "" : (good ? v > 0 : v < 0) ? "p" : "n";
-  const key = k => ({ o: { "100": "o100", pg: "o_pg", tot: "o_tot" }, d: { "100": "d100", pg: "d_pg", tot: "d_tot" }, net: { "100": "net100", pg: "net_pg", tot: "net_tot" } }[k]?.[st.view] || k);
+  const key = k => ({ o: { "100": "o100", pg: "o_pg", tot: "o_tot" }, d: { "100": "d100", pg: "d_pg", tot: "d_tot" }, net: { "100": "net100", pg: "net_pg", tot: "net_tot" }, proj: { "100": "proj100", pg: "proj_pg", tot: "proj_tot" } }[k]?.[st.view] || k);
   const bar = (n, mx) => { const w = Math.min(50, Math.abs(n) / mx * 50); return `<i aria-hidden="true"><b style="${n >= 0 ? `left:50%;width:${w}%;background:var(--pos)` : `right:50%;width:${w}%;background:var(--neg)`}"></b></i>`; };
   const levOK = () => !rangeOn() && !!st.data && st.data.teams.some(t => t.nolow && t.nolow.length);
-  const opts = () => ({ lev: $("lev").checked && levOK() ? "nolow" : "all", offLuck: +$("ol").value / 100, defLuck: +$("dl").value / 100, lg3: st.data.lg3, pad: +$("pad").value, priorK: +$("bl").value * 20, floor: 2 });
-  const rangeOn = () => !!(st.games && ($("from").value || $("to").value) && ($("from").value !== st.games.first || $("to").value !== st.games.last));
+  const opts = () => v3On() ? { lev: "all", offLuck: 0, defLuck: 0, lg3: st.data.lg3, pad: 0, priorK: 0, floor: 2 } : ({ lev: $("lev").checked && levOK() ? "nolow" : "all", offLuck: +$("ol").value / 100, defLuck: +$("dl").value / 100, lg3: st.data.lg3, pad: +$("pad").value, priorK: +$("bl").value * 20, floor: 2 });
+  const rangeOn = () => !v3On() && !!(st.games && ($("from").value || $("to").value) && ($("from").value !== st.games.first || $("to").value !== st.games.last));
   const inRange = gi => { const d = st.games.games[gi][1]; return (!$("from").value || d >= $("from").value) && (!$("to").value || d <= $("to").value); };
 
   // Build team objects (same shape as season files) from game rows within the date range
@@ -307,11 +317,68 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     $("lev").disabled = !levOK();
     $("lev").parentElement.title = rangeOn() ? "Not available with a date range" : levOK() ? "" : "Leverage data starts in 2012-13";
     st.rows = teams.flatMap(t => IMPACT.computeTeam(t, o));
+    modelUI();
+    if (v3On()) applyV3(st.rows, teams);
     // league-average ratings for the scatter's center lines (same luck settings)
     let P = 0, OP = 0, OPP = 0, DP = 0;
     for (const t of teams) for (const l of t[o.lev] || t.all) { P += l[3] + 3 * o.offLuck * (l[6] * o.lg3 - l[5]); OPP += l[4] + 3 * o.defLuck * (l[8] * o.lg3 - l[7]); OP += l[1]; DP += l[2]; }
     st.lgO = OP ? 100 * P / OP : 0; st.lgD = DP ? 100 * OPP / DP : 0;
     render();
+  }
+  function applyV3(rows, teams) {
+    const idOf = {}; teams.forEach(t => { idOf[t.abbr] = String(t.id); });
+    for (const x of rows) {
+      const T = st.v3.teams[idOf[x.team]] || [], v = T.find(r => r.id === x.id);
+      x.v3 = v || null;
+      if (!v) { ["o100", "d100", "net100", "o_pg", "d_pg", "net_pg", "o_tot", "d_tot", "net_tot", "proj100", "proj_pg", "proj_tot"].forEach(k => x[k] = null); continue; }
+      const gp = x.gp || 1, tot = (O, D) => [O * x.op / 100, D * x.dp / 100];
+      x.o100 = v.act[0]; x.d100 = v.act[1]; x.net100 = v.act[0] - v.act[1];
+      const [tO, tD] = tot(v.act[0], v.act[1]); x.o_tot = tO; x.d_tot = tD; x.net_tot = tO - tD; x.o_pg = tO / gp; x.d_pg = tD / gp; x.net_pg = (tO - tD) / gp;
+      x.proj100 = v.proj[0] - v.proj[1]; const [pO, pD] = tot(v.proj[0], v.proj[1]); x.proj_tot = pO - pD; x.proj_pg = (pO - pD) / gp;
+    }
+  }
+  function modelUI() {
+    const avail = !!st.v3 && st.v3.meta.published, isPO = $("stype").value === "po";
+    $("t").classList.toggle("v12", !v3On()); $("noisev3").hidden = !v3On(); $("noisev12").hidden = v3On();
+    V12_ONLY.forEach(id => { const el = $(id); el.disabled = v3On() || (["from", "to", "clr"].includes(id) && !st.games); el.closest("label,button").classList.toggle("off3", v3On()); el.title = v3On() ? "Part of the v1.2 explorer (switch Model to v1.2)" : ""; });
+    $("rangenote").textContent = v3On() ? "Date ranges, Exclude Low Leverage and the model sliders belong to the v1.2 explorer. v3.0 rates each full season (season to date for the current one)." : "Padding adds team-average possessions to every sample (0 = pure, unshrunk). Blend pulls each pairing toward the player's overall on/off (0 = purely pairwise). Luck sliders blend actual 3P% with the league average (0 = actual, 100 = league average). Date ranges use game-by-game data; Exclude Low Leverage is for full seasons only.";
+    const n = $("mnote");
+    let msg = "";
+    if (st.model === "v3" && !st.career) {
+      if (v3On()) msg = `<b>IMPACT v3.0.</b> NET-IMPACT is <b>Actual IMPACT</b>: on/off with shooting luck and opposing lineups adjusted, pulled toward average for small samples. <b>Projected</b> is the best estimate of his true effect, blending this season with his last three. <a href="about.html">How it works</a>`;
+      else if (isPO) msg = `<b>Showing v1.2.</b> v3.0 covers regular seasons only for now; playoffs keep the v1.2 model.`;
+      else if (parseInt($("season").value) < 2000) msg = `<b>Showing v1.2.</b> v3.0 needs possession-level data, which starts in 2000-01.`;
+      else if (st.v3 && !avail) msg = `<b>Showing v1.2.</b> v3.0 numbers for this season appear once the first team reaches ${st.v3.meta.min_games || 20} games.`;
+      else msg = `<b>Showing v1.2.</b> v3.0 isn't available for this season yet.`;
+    } else if (st.model === "v12" && !st.career) msg = `<b>v1.2 explorer.</b> The previous IMPACT model, kept for its date ranges and settings. The default view is v3.0.`;
+    n.innerHTML = msg; n.hidden = !msg;
+  }
+  function card3(x) {
+    const v = x.v3; if (!v) return "";
+    const names = {}; Object.values(st.data.teams).forEach(t => { if (t.abbr === x.team) Object.entries(t.players).forEach(([id, p]) => names[id] = p[0]); });
+    const ps = Object.entries(v.pieces).filter(([, q]) => q[2] >= 1).sort((a, b) => b[1][0] - a[1][0]);
+    const m = Math.max(1, ...ps.map(([, q]) => Math.abs(q[0] ? q[1] / q[0] : 0)));
+    const can = !!st.games;
+    const rows = ps.map(([tid, q]) => {
+      const pair = q[3] ? q[1] / q[0] : null;
+      return `<tr class="${can ? "pr" : ""}" ${can ? `tabindex="0" data-p="${esc(x.id)}" data-t="${esc(tid)}" data-team="${esc(x.team)}"` : ""}><td class="l">${esc(names[tid] || tid)}${can ? " ›" : ""}</td><td>${q[2].toLocaleString()}</td><td class="opt">${q[3].toLocaleString()}</td>
+      <td>${pair == null ? `<span class="rk" title="He never played without ${esc(x.player)}">n/a</span>` : `<span class="bar"><span class="${cls(pair, 1)}"><b>${fmt(pair)}</b></span>${bar(pair, m)}</span>`}</td>
+      <td>${(q[0] * 100).toFixed(0)}%</td><td class="${cls(q[1], 1)}">${fmt(q[1], 2)}</td></tr>`;
+    }).join("");
+    const adj = v.adj[0] - v.adj[1], act = v.act[0] - v.act[1], pull = act - adj, pj = v.proj[0] - v.proj[1];
+    const pjTxt = v.pshare == null ? `No earlier seasons on record, so Projected equals his Actual IMPACT.` : `${Math.round(v.pshare * 100)}% from this season, ${100 - Math.round(v.pshare * 100)}% from his last three seasons.`;
+    return `<tr class="cardrow"><td colspan="13" class="card"><div class="cardin">
+      <h3>${esc(x.player)} · where his IMPACT comes from</h3>
+      <p class="cs">His adjusted on/off splits exactly into one piece per teammate plus a lineup-mix piece. Pair = net rating with both on the floor minus the teammate's net rating without him (per 100). Share = that teammate\'s part of his on-court teammate time (four teammates at once, so shares add up to 100%). Piece = share × pair.${can ? " Tap a teammate for the game-by-game log." : ""}</p>
+      <div class="scroll"><table><thead><tr><th class="l">Teammate</th><th>Poss<span class="lg"> together</span></th><th class="opt">Teammate without him</th><th>Pair</th><th>Share</th><th>Piece</th></tr></thead>
+      <tbody>${rows}</tbody><tfoot>
+      <tr><td class="l" colspan="5">Lineup mix (who else was on the floor)</td><td class="${cls(v.mix, 1)}">${fmt(v.mix, 2)}</td></tr>
+      <tr class="tot"><td class="l" colspan="5">Adjusted on/off (shooting luck and opposing lineups adjusted)</td><td class="${cls(adj, 1)}">${fmt(adj, 2)}</td></tr>
+      <tr><td class="l" colspan="5">Sample-size pull toward average (${Math.round(v.own * 100)}% his own results)</td><td>${fmt(pull, 2)}</td></tr>
+      <tr class="tot"><td class="l" colspan="5">Actual IMPACT (NET, per 100)</td><td class="${cls(act, 1)}">${fmt(act, 2)}</td></tr>
+      <tr><td class="l" colspan="5">Projected IMPACT: ${pjTxt}</td><td class="${cls(pj, 1)}">${fmt(pj, 2)}</td></tr>
+      </tfoot></table></div>
+    </div></td></tr>`;
   }
   function filtered() {
     const q = $("q").value.trim().toLowerCase(), sel = st.teams, ps = $("pos").value, mm = +$("minmin").value || 0;
@@ -334,15 +401,15 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   function renderBoard(r) {
     const dig = st.view === "tot" ? 0 : 1;
     r = sorted(r);
-    const nk = key("net"), mx = Math.max(1, ...r.map(x => Math.abs(x[nk])));
+    const nk = key("net"), mx = Math.max(1, ...r.map(x => Math.abs(x[nk] || 0)));
     document.querySelectorAll("#t th").forEach(th => th.dataset.k === st.sort ? th.setAttribute("aria-sort", st.dir < 0 ? "descending" : "ascending") : th.removeAttribute("aria-sort"));
     $("tb").innerHTML = r.length ? r.map((x, ri) => {
       const n = x[nk], uid = x.id + "|" + x.team, open = st.open === uid;
       return `<tr class="row${open ? " open" : ""}" data-u="${esc(uid)}" tabindex="0" aria-expanded="${open}"><td class="l name"><span class="rk">${ri + 1}</span>${esc(x.player)}</td><td class="l">${tm(x.team)}</td><td class="l opt">${esc(x.pos)}</td><td class="opt">${x.gp}</td><td>${x.min}</td>
       <td class="grp opt ${cls(x[key("o")], 1)}">${fmt(x[key("o")], dig)}</td><td class="opt ${cls(x[key("d")], 0)}">${fmt(x[key("d")], dig)}</td>
-      <td class="grp-m"><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n, dig)}</b></span>${bar(n, mx)}</span></td>
-      <td class="grp opt">${fmt(x.on_o, 1, false)}</td><td class="opt">${fmt(x.on_d, 1, false)}</td><td class="${cls(x.on_net, 1)}">${fmt(x.on_net)}</td><td class="opt ${cls(x.onoff_net, 1)}">${fmt(x.onoff_net)}</td></tr>${open ? card(x) : ""}`;
-    }).join("") : `<tr><td colspan="12" class="empty">No players match these filters.</td></tr>`;
+      <td class="grp-m"><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n, dig)}</b></span>${bar(n, mx)}</span></td><td class="pj ${cls(x[key("proj")], 1)}">${fmt(x[key("proj")], dig)}</td>
+      <td class="grp opt">${fmt(x.on_o, 1, false)}</td><td class="opt">${fmt(x.on_d, 1, false)}</td><td class="${cls(x.on_net, 1)}">${fmt(x.on_net)}</td><td class="opt ${cls(x.onoff_net, 1)}">${fmt(x.onoff_net)}</td></tr>${open ? (v3On() ? card3(x) : card(x)) : ""}`;
+    }).join("") : `<tr><td colspan="13" class="empty">No players match these filters.</td></tr>`;
   }
   function card(x) {
     const ps = [...x.pairs].sort((a, b) => (b.shO + b.shD) - (a.shO + a.shD));
@@ -355,7 +422,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       <td><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n)}</b></span>${bar(n, m)}</span></td>
       <td>${((q.shO + q.shD) * 50).toFixed(0)}%</td><td class="${cls(q.contrib, 1)}">${fmt(q.contrib, 2)}</td></tr>`;
     }).join("");
-    return `<tr class="cardrow"><td colspan="12" class="card"><div class="cardin">
+    return `<tr class="cardrow"><td colspan="13" class="card"><div class="cardin">
       <h3>${esc(x.player)} · teammate breakdown</h3>
       <p class="cs">Each row compares lineups with ${esc(x.player)} and this teammate against the teammate's lineups without him (per 100 possessions). Weight = share of the score, from possessions together × the teammate's dependence. Contribution = weight × pair score; contributions add up to NET-IMPACT per 100.${can ? " Tap a teammate for the game-by-game log." : ""}</p>
       <div class="scroll"><table><thead><tr><th class="l">Teammate</th><th>Poss<span class="lg"> together</span></th><th class="opt">Dep O</th><th class="opt">Dep D</th><th class="opt">Pair O</th><th class="opt">Pair D</th><th>Pair Net</th><th>Weight</th><th>Contrib<span class="lg">ution</span></th></tr></thead>
@@ -376,9 +443,10 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const ids = ps.map(x => x.id), short = n => n.split(" ").slice(-1)[0];
     const cell = (x, tid) => {
       if (x.id === tid) return `<td class="self"></td>`;
-      const q = x.pairs.find(p => p.id === tid);
-      if (!q) return `<td></td>`;
-      const n = q.pO - q.pD, a = Math.min(1, Math.abs(n) / 15), col = n >= 0 ? `rgba(29,155,196,${a})` : `rgba(255,46,126,${a})`;
+      let q = x.pairs.find(p => p.id === tid), n;
+      if (v3On()) { const z = x.v3 && x.v3.pieces[tid]; if (!z || !z[3]) return `<td></td>`; n = z[1] / z[0]; q = { name: (q || {}).name || tid, poss: z[2] }; }
+      else { if (!q) return `<td></td>`; n = q.pO - q.pD; }
+      const a = Math.min(1, Math.abs(n) / 15), col = n >= 0 ? `rgba(29,155,196,${a})` : `rgba(255,46,126,${a})`;
       return `<td style="background:${col}"><button data-p="${esc(x.id)}" data-t="${esc(tid)}" data-team="${esc(tm)}" title="${esc(x.player)} changes ${esc(q.name)}'s Net Rating by ${fmt(n)} per 100 (${q.poss} poss together)">${fmt(n, 0)}</button></td>`;
     };
     return `<table class="mx"><thead><tr><th class="rh corner" rowspan="2">This player ↓</th><th class="ax" colspan="${ps.length}">…changes the Net Rating of this teammate →</th></tr><tr>${ps.map(x => `<th class="v">${esc(short(x.player))}</th>`).join("")}</tr></thead>
@@ -521,7 +589,8 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   const settingsLine = () => {
     const d = st.data, rng = rangeOn() ? `${$("from").value || st.games.first} to ${$("to").value || st.games.last}` : "full season";
     const lev = $("lev").checked && levOK() ? " · excl. low leverage" : "";
-    return `${d.season} ${d.type.toLowerCase()} · ${rng} · padding ${$("pad").value} · luck O${$("ol").value}/D${$("dl").value} · blend ${$("bl").value}${lev}`;
+    if (v3On()) return `${d.season} ${d.type.toLowerCase()} · IMPACT v3.0 (Actual; Projected alongside)`;
+    return `${d.season} ${d.type.toLowerCase()} · ${rng} · IMPACT v1.2 · padding ${$("pad").value} · luck O${$("ol").value}/D${$("dl").value} · blend ${$("bl").value}${lev}`;
   };
   const cellDec = (o, i, v) => o.dec && o.dec[i] != null && typeof v === "number" && isFinite(v) ? v.toFixed(o.dec[i]) : cellTxt(v);
   const cellTxt = (v, d = 1) => v == null || (typeof v === "number" && !isFinite(v)) ? "" : typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(d)) : String(v);
@@ -531,7 +600,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   }
   function snapshot(scope) {
     if (scope === "log") return st.log;
-    const typ = $("stype").value === "po" ? "playoffs" : "regular season", model = `padding ${$("pad").value} · luck O${$("ol").value}/D${$("dl").value} · blend ${$("bl").value}`;
+    const typ = $("stype").value === "po" ? "playoffs" : "regular season", model = v3On() ? "IMPACT v3.0" : `padding ${$("pad").value} · luck O${$("ol").value}/D${$("dl").value} · blend ${$("bl").value}`;
     if (st.tab === "prog") {
       const S = progSeries(); if (!S.length) return null;
       return { svg: "pv", title: `Career IMPACT progression: ${{ net: "NET", o: "Offense", d: "Defense" }[st.pmet]} (per 100)`, sub: `${S.map(r => r.x.player).join(", ")} · ${typ} · ${model} · min ${$("pmin").value} min per season`,
@@ -552,12 +621,12 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       const tm = [...st.teams][0];
       const ps = st.rows.filter(x => x.team === tm && x.min >= mm).sort((a, b) => b.min - a.min);
       return { title: `${tm}: how each player changes his teammates' Net Rating`, sub: settingsLine(), note: "Read across: the player on the left changes the Net Rating of the teammate at the top by this much (per 100).", headers: ["Player ↓  /  teammate →", ...ps.map(x => x.player.split(" ").slice(-1)[0])], align: "l" + "r".repeat(ps.length), color: [0, ...ps.map(() => 1)],
-        rows: ps.map(x => [x.player, ...ps.map(t => { if (t.id === x.id) return null; const q = x.pairs.find(p => p.id === t.id); return q ? q.pO - q.pD : null; })]) };
+        rows: ps.map(x => [x.player, ...ps.map(t => { if (t.id === x.id) return null; if (v3On()) { const z = x.v3 && x.v3.pieces[t.id]; return z && z[3] ? z[1] / z[0] : null; } const q = x.pairs.find(p => p.id === t.id); return q ? q.pO - q.pD : null; })]) };
     }
     const r = sorted(filtered());
     return { title: `IMPACT leaderboard (${unit})`, sub: settingsLine(), scatter: st.tab === "scatter", max: 15,
-      headers: ["Player", "Team", "Pos", "GP", "Min", "O-IMPACT", "D-IMPACT", "NET-IMPACT", "On ORtg", "On DRtg", "On Net", "On/Off Net"], align: "lllrrrrrrrrr", color: [0, 0, 0, 0, 0, 1, -1, 1, 0, 0, 1, 1], teamCol: 1, dec: [, , , , , ...Array(3).fill(st.view === "tot" ? 0 : 1), 1, 1, 1, 1],
-      rows: r.map(x => [x.player, x.team, x.pos, x.gp, x.min, x[key("o")], x[key("d")], x[key("net")], x.on_o, x.on_d, x.on_net, x.onoff_net]) };
+      headers: ["Player", "Team", "Pos", "GP", "Min", "O-IMPACT", "D-IMPACT", "NET-IMPACT", ...(v3On() ? ["Projected"] : []), "On ORtg", "On DRtg", "On Net", "On/Off Net"], align: v3On() ? "lllrrrrrrrrrr" : "lllrrrrrrrrr", color: [0, 0, 0, 0, 0, 1, -1, 1, ...(v3On() ? [1] : []), 0, 0, 1, 1], teamCol: 1, dec: [, , , , , ...Array(v3On() ? 4 : 3).fill(st.view === "tot" ? 0 : 1), 1, 1, 1, 1],
+      rows: r.map(x => [x.player, x.team, x.pos, x.gp, x.min, x[key("o")], x[key("d")], x[key("net")], ...(v3On() ? [x[key("proj")]] : []), x.on_o, x.on_d, x.on_net, x.onoff_net]) };
   }
   const today = () => new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
   const stamp = () => `${CREDIT} · Data: pbpstats.com · ${today()}`;
@@ -988,11 +1057,12 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     if (st.mode === "career") { st.crows = null; buildTeams(careerTeams()); setCareerUI(true); return careerRecompute(); }
     if (st.career) setCareerUI(false);
     if (st.tab === "prog") { st.crows = null; careerRecompute(); }
-    if (!manifest.files.includes(f)) { st.data = null; st.games = null; st.rows = []; $("count").textContent = ""; $("asof").textContent = ""; $("tb").innerHTML = `<tr><td colspan="12" class="empty">No ${$("stype").value === "po" ? "playoff" : "regular-season"} data for ${esc($("season").value)} yet.</td></tr>`; return; }
+    if (!manifest.files.includes(f)) { st.data = null; st.games = null; st.rows = []; $("count").textContent = ""; $("asof").textContent = ""; $("tb").innerHTML = `<tr><td colspan="13" class="empty">No ${$("stype").value === "po" ? "playoff" : "regular-season"} data for ${esc($("season").value)} yet.</td></tr>`; return; }
     $("count").textContent = "Loading…";
     const hasGames = (manifest.games || []).includes(f);
-    Promise.all([getJSON(`data/${f}.json`), hasGames ? getJSON(`data/${f}_games.json`) : Promise.resolve(null)]).then(([d, g]) => {
-      st.data = d; st.games = g;
+    const want3 = $("stype").value === "rs" && parseInt($("season").value) >= 2000;
+    Promise.all([getJSON(`data/${f}.json`), hasGames ? getJSON(`data/${f}_games.json`) : Promise.resolve(null), want3 ? getJSON(`data/v3/${$("season").value}.json`).catch(() => null) : Promise.resolve(null)]).then(([d, g, v]) => {
+      st.data = d; st.games = g; st.v3 = v;
       d.teams.forEach(t => { t.abbr = histAbbr(t.abbr, parseInt(d.season)); });
       d.teams.forEach(t => Object.values(t.players).length && Object.entries(t.players).forEach(([id, p]) => { p[3] = posMap[id] || p[3] || ""; }));
       if (g) { g.first = g.games[0][1]; g.last = g.games[g.games.length - 1][1]; }
@@ -1007,8 +1077,12 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       if (+$("minmin").value === prevDef) $("minmin").value = st.minDef;
       $("asof").textContent = `${d.season} ${d.type.toLowerCase()} · ${manifest.asof[f] || ""}${g ? "" : " · date ranges and game logs not yet available for this season"}`;
       recompute();
-    }).catch(() => { $("tb").innerHTML = `<tr><td colspan="12" class="empty">Couldn't load the data file.</td></tr>`; });
+    }).catch(() => { $("tb").innerHTML = `<tr><td colspan="13" class="empty">Couldn't load the data file.</td></tr>`; });
   }
+  $("model").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.dataset.v === st.model) return;
+    st.model = b.dataset.v; $("model").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); track("model-" + st.model);
+    if (st.model === "v3" && st.games) { $("from").value = st.games.first; $("to").value = st.games.last; }
+    st.open = null; recompute(); });
   st.mode = "season"; st.minDef = 150;
   $("mode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.dataset.m === st.mode) return;
     st.mode = b.dataset.m; $("mode").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); track("mode-" + st.mode); load(); });
@@ -1017,7 +1091,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     manifest = m; posMap = p;
     $("season").innerHTML = m.seasons.map(s => `<option>${esc(s)}</option>`).join("");
     load();
-  }).catch(() => { $("tb").innerHTML = `<tr><td colspan="12" class="empty">Couldn't load the data index.</td></tr>`; });
+  }).catch(() => { $("tb").innerHTML = `<tr><td colspan="13" class="empty">Couldn't load the data index.</td></tr>`; });
 }
 </script>
 </body>

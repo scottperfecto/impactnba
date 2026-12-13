@@ -52,6 +52,7 @@ if __name__ == "__main__":
     games = [g[0] for g in json.load(open(gf))["games"]]
     pf = f"{a.dir}/v3/pp/pp_{season}.json.gz"; os.makedirs(os.path.dirname(pf), exist_ok=True)
     cur = json.load(gzip.open(pf, "rt")) if os.path.exists(pf) else {"season": season, "rows": [], "fails": {}}
+    cur["fails"] = {k: v for k, v in cur.get("fails", {}).items() if k in set(games)}   # only games actually played
     have = {r[0] for r in cur["rows"]}
     todo = [g for g in games if g not in have][: a.limit]
     print(season, "games listed", len(games), "built", len(have), "to build", len(todo), flush=True)
