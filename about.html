@@ -65,6 +65,8 @@ html{scroll-padding-top:72px}
 .vtabs{display:flex;gap:6px;margin:6px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .vtabs button{font:600 15px Inter,system-ui,sans-serif;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px 9px;cursor:pointer}
 .vtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--neg)}
+.vtabs a{font:600 15px Inter,system-ui,sans-serif;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;padding:10px 12px 9px}
+.vtabs a:hover{color:var(--ink)}
 .vtabs small{font-weight:500;color:var(--mut);margin-left:6px}
 .vpanel[hidden]{display:none}
 .vtbl td,.vtbl th{white-space:nowrap}.vtbl td:first-child{white-space:normal}
@@ -81,6 +83,7 @@ html{scroll-padding-top:72px}
     <button role="tab" id="tab-v30" aria-controls="v30" aria-selected="true">v3.0<small>live now</small></button>
     <button role="tab" id="tab-v12" aria-controls="v12" aria-selected="false" tabindex="-1">v1.2<small>previous model</small></button>
     <button role="tab" id="tab-v20" aria-controls="v20" aria-selected="false" tabindex="-1">v2.0<small>tested, not shipped</small></button>
+    <a href="models.html">Model versions<small>history and downloads &rarr;</small></a>
   </div>
   <div class="vpanel" id="v30" role="tabpanel" aria-labelledby="tab-v30">
   <div class="box hook"><p style="margin:0"><strong>v3.0 is the current model.</strong> I rebuilt IMPACT from plain on/off, tested one fix for each common criticism of lineup data, and kept only what earned its place. Every rule was written down before I looked at results, and four seasons were locked away for one final test. The plan, every change to it and every result are public. The earlier models are under the <a href="#v12" onclick="document.getElementById('tab-v12').click();return false;">v1.2</a> and <a href="#v20" onclick="document.getElementById('tab-v20').click();return false;">v2.0</a> tabs.</p></div>
