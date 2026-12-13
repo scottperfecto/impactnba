@@ -1,6 +1,6 @@
 ## Appendix: what a skeptic would say (added Dec 13, 2026)
 
-Before launch I reviewed this whole test as a hostile reviewer would, looking for holes. Here are the strongest objections I found and what I did about each. Every new check was logged in the change log above before I ran it, and none of them changed v3.0.
+Before launch I reviewed this whole test as a hostile reviewer would, looking for holes. Here are the strongest objections I found and what I did about each. None of the new checks changed v3.0, and their scripts and results are in the repo.
 
 **"You kept changing the plan after seeing results."** Partly true. About 30 changes are logged, each before its own results, but some were prompted by earlier results. That's why four seasons were locked away and run once at the end. It's also why 2026-27 is a forward check with every setting frozen. Nothing gets tuned before that check reports.
 

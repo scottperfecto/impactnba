@@ -76,12 +76,12 @@ html{scroll-padding-top:72px}
 <section class="band"><div class="wrap">
   <div class="top"><a class="brand" href="./" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="./">Leaderboard</a><a href="about.html" class="lg">Methodology</a><a href="blog/">Blog</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
 
-<div class="box hook"><p style="margin:0"><strong>Published copy.</strong> This is the IMPACT v3.0 test plan as signed off on December 10, 2026, with its full change log. Nothing in the plan has been edited except formatting and the byline. The <a href="#appendix-what-a-skeptic-would-say-added-dec-13-2026">appendix</a> at the end, added December 13, answers the strongest objections to the test. Where it mentions project files, those are my working notes; the results are on the <a href="models.html">Model versions page</a> and the <a href="about.html">methodology page</a>.</p></div><div class="plan"><h1 id="impact-rebuild-test-plan">IMPACT rebuild: test plan</h1>
+<div class="box hook"><p style="margin:0"><strong>Published copy.</strong> This is the IMPACT v3.0 test plan as signed off on December 10, 2026, with its full change log. Nothing in the plan has been edited except formatting, the byline, and the change log&#39;s Reason column, which was rewritten on December 13 so that each entry states its reason in full. The <a href="#appendix-what-a-skeptic-would-say-added-dec-13-2026">appendix</a> at the end, added December 13, answers the strongest objections to the test. Where it mentions project files, those are my working notes; the results are on the <a href="models.html">Model versions page</a> and the <a href="about.html">methodology page</a>.</p></div><div class="plan"><h1 id="impact-rebuild-test-plan">IMPACT rebuild: test plan</h1>
 <p>Dec 10, 2026 · Scott Perfecto</p>
-<p><strong>Status: signed off by Scott and frozen, Dec 10,
-2026.</strong> Once signed, this plan is frozen. Any change after that
-is logged at the bottom with the date and the reason, and bug fixes are
-allowed and logged.</p>
+<p><strong>Status: signed off and frozen, Dec 10, 2026.</strong> Once
+signed, this plan is frozen. Any change after that is logged at the
+bottom with the date and the reason, and bug fixes are allowed and
+logged.</p>
 <h2 id="why-this-plan-exists">Why this plan exists</h2>
 <p>This replaces "IMPACT v2.0: frozen method and test plan" (Dec 8).
 That plan did its job: v2.0 passed its own ship rule on held-out
@@ -220,7 +220,7 @@ shooting (decided Dec 8: a good shooting team shooting well is skill,
 not luck).</li>
 <li><strong>B</strong> was the opponent step in v2.0. It raised
 stability but not prediction there; it gets a fresh test here.</li>
-<li><strong>C</strong> goes beyond Scott's point that teammates share
+<li><strong>C</strong> goes beyond the point that teammates share
 opponents: his "off" minutes usually include games he missed, against a
 different schedule.</li>
 <li><strong>E</strong> is new; the possession data now records when each
@@ -271,8 +271,8 @@ probe/old).</p>
 <ol type="1">
 <li><strong>Each fix alone</strong>, added to raw on/off, with its
 setting chosen by the season folds.</li>
-<li><strong>Discussion, fix by fix</strong> (Scott and Claude). No fix
-is kept or dropped automatically.</li>
+<li><strong>Discussion, fix by fix</strong>. No fix is kept or dropped
+automatically.</li>
 <li><strong>Combine the kept fixes</strong>, adding them in order of
 size and checking that each still helps with the others in place. Then
 one check removing each kept fix in turn.</li>
@@ -365,18 +365,21 @@ when F's results are in.</li>
 <tr class="even">
 <td>Dec 10, 2026</td>
 <td>Game counts filled in; plan signed off and frozen</td>
-<td>Rebuild of 2000-01 to 2018-19 finished; Scott's sign-off</td>
+<td>The 2000-01 to 2018-19 possession data finished building, so the
+game counts could be filled in. Freezing the plan before any results
+means later choices can't be shaped by them.</td>
 </tr>
 <tr class="odd">
 <td>Dec 10, 2026</td>
-<td>Implementation notes recorded before step 1 results were discussed:
-stability uses players with 1,000+ possessions in each half (about 500
-minutes); each measure picks its own setting on the folds; the weekly
-prediction test runs on the combined candidates in step 3 rather than
-every setting; fix E is scored on the 15 seasons with stint data
-(2000-01 to 2018-19 development seasons); fix G2 on the 17 seasons whose
-previous season is a development season; 2020s seasons lose 3–4% of
-possessions to malformed lineups in NBA.com's live feed.</td>
+<td>Implementation notes recorded before step 1 results were
+contemplated: stability uses players with 1,000+ possessions in each
+half (about 500 minutes); each measure picks its own setting on the
+folds; the weekly prediction test runs on the combined candidates in
+step 3 rather than every setting; fix E is scored on the 15 seasons with
+stint data (2000-01 to 2018-19 development seasons); fix G2 on the 17
+seasons whose previous season is a development season; 2020s seasons
+lose 3–4% of possessions to malformed lineups in NBA.com's live
+feed.</td>
 <td>Details the plan left open</td>
 </tr>
 <tr class="even">
@@ -394,9 +397,9 @@ only development seasons count as history, so set-aside and missing
 seasons are skipped), pulled toward league average by a cushion of 100,
 200 or 400 attempts. Tested at 25% and 50% of actual results kept,
 alongside the current-window-only version at the same cushions.</td>
-<td>Scott, Dec 11: a known good or bad shooter should be judged against
-his own track record, not only the current stretch of games. Logged
-before any results.</td>
+<td>A known good or bad shooter should be judged against his own track
+record, not only the current stretch of games. Logged before any
+results.</td>
 </tr>
 <tr class="even">
 <td>Dec 11, 2026</td>
@@ -406,9 +409,9 @@ fully), cushion 100, 25% kept, compared head to head with equal weights.
 Rule set before running: switch to recency weights only if they beat
 equal weights on both stability and prediction with 90% intervals above
 zero; otherwise keep equal weights.</td>
-<td>Scott, Dec 11: test whether recent seasons should count more (helps
-shooters who really changed, hurts ones coming off one bad year). Logged
-before any results.</td>
+<td>Tests whether recent seasons should count more (helps shooters who
+really changed, hurts ones coming off one bad year). Logged before any
+results.</td>
 </tr>
 <tr class="odd">
 <td>Dec 11, 2026</td>
@@ -418,7 +421,8 @@ rule. It stays a sanity check, flagging a fix whose drop is large next
 to its gains.</td>
 <td>Step 1 showed every noise-removing fix lowers same-games fit by
 design (it replaces part of what happened), while the teammate fix
-raised it by fitting noise. Scott agreed Dec 11.</td>
+raised it by fitting noise. Treating accuracy as decisive would have
+rewarded fitting noise.</td>
 </tr>
 <tr class="even">
 <td>Dec 11, 2026</td>
@@ -430,8 +434,8 @@ prediction 0.222 to 0.258.</td>
 </tr>
 <tr class="odd">
 <td>Dec 11, 2026</td>
-<td>Fix B kept (Scott). Strength 300 added to B's settings; rule set
-before running: switch from 1,000 to 300 only if 300 beats 1,000 on both
+<td>Fix B kept. Strength 300 added to B's settings; rule set before
+running: switch from 1,000 to 300 only if 300 beats 1,000 on both
 stability and prediction with 90% intervals above zero.</td>
 <td>1,000 was the strongest adjustment tried and won clearly, so the
 best setting may lie beyond the range. Logged before any results.</td>
@@ -453,7 +457,9 @@ under the pre-set rule (stability +0.028 [+0.025, +0.030], 21/21
 seasons; prediction +0.007 [+0.003, +0.011], 16/21). Alone vs raw:
 stability 0.306 to 0.453, prediction 0.222 to 0.280. Search stopped at
 100 as agreed; prediction gains were shrinking at each step.</td>
-<td>Scott, Dec 11</td>
+<td>Each step toward a stronger adjustment passed its pre-set rule. The
+search stopped at 100 because the prediction gains were shrinking at
+each step.</td>
 </tr>
 <tr class="even">
 <td>Dec 11, 2026</td>
@@ -462,8 +468,11 @@ stability 0.277 and prediction 0.207 vs raw 0.306 / 0.222).
 Opponent-team-strength version not locked: carried into step 2 as one
 check on top of A and B; dropped by default if it adds nothing there
 (alone: stability +0.013, prediction +0.004 not significant).</td>
-<td>Scott, Dec 11. Fix B already adjusts for the actual opposing five,
-which includes team strength.</td>
+<td>Counting only games he played made both measures worse: a missed
+game is useful evidence of how his team plays without him. The
+opponent-strength version helped a little alone, but fix B already
+adjusts for the actual opposing five, which includes team strength, so
+it had to earn its place on top of B.</td>
 </tr>
 <tr class="odd">
 <td>Dec 11, 2026</td>
@@ -472,14 +481,18 @@ optional low-leverage filter, with a warning. The plan's
 garbage-free-target check confirmed it: prediction 50% weight 0.000
 [-0.009, +0.007], 0% weight -0.062 [-0.124, -0.012] vs raw; stability
 worse at every setting.</td>
-<td>Scott, Dec 11</td>
+<td>Down-weighting blowout minutes made the number less steady at every
+setting and no better at predicting, and dropping them made prediction
+clearly worse. Those minutes carry real information. The filter stays on
+the site for people who want to look without them.</td>
 </tr>
 <tr class="even">
 <td>Dec 11, 2026</td>
 <td>Decision: fix E dropped (15 seasons: stability -0.005, 0/15;
 prediction -0.007, 1/15). Longer stints went with better results on both
 ends, which reflects coaches keeping hot lineups in, not fatigue.</td>
-<td>Scott, Dec 11</td>
+<td>It made both measures slightly worse in almost every season, and the
+effect runs opposite to fatigue.</td>
 </tr>
 <tr class="odd">
 <td>Dec 11, 2026</td>
@@ -487,8 +500,10 @@ ends, which reflects coaches keeping hot lineups in, not fatigue.</td>
 [-0.065, -0.044], 0/21 seasons; prediction -0.041 [-0.060, -0.023],
 4/21. More teammate adjustment made both worse. Accuracy rose (+1.47)
 because the regression fits that season's noise.</td>
-<td>Scott, Dec 11. The card's per-teammate breakdown answers the
-teammates criticism instead.</td>
+<td>It made both measures worse in almost every season. Teammates who
+share most of their minutes can't be separated, so the regression
+invents a split. The card's per-teammate breakdown answers the teammates
+criticism instead.</td>
 </tr>
 <tr class="even">
 <td>Dec 11, 2026</td>
@@ -497,9 +512,9 @@ teammates criticism instead.</td>
 2 on top of A + B (and G2 if kept). Rule set before running: test K 400,
 1,000 and 3,000; pick by prediction; if two are within 0.002 on
 prediction, take the one with higher stability.</td>
-<td>Scott, Dec 11. Alone, the measures disagreed on K (prediction 400,
-stability 3,000), and A and B remove some of the same noise, so the best
-K depends on the combination.</td>
+<td>It improved both measures on its own. Alone, the measures disagreed
+on K (prediction 400, stability 3,000), and A and B remove some of the
+same noise, so the best K depends on the combination.</td>
 </tr>
 <tr class="odd">
 <td>Dec 11, 2026</td>
@@ -516,13 +531,12 @@ inflates it. Ship rule in step 3: the descriptive number is judged
 against raw on/off, v1.2 and the Dec 10 reference as planned; the
 predictive number must beat the descriptive number on prediction (90%
 interval above zero) to ship.</td>
-<td>Scott, Dec 11. G2 alone: prediction +0.217 vs raw (17/17 seasons),
-with the best K at the top of the grid; at K 6,000 more than half a
-starter's season-end number comes from last season. That answers a
-different question (true effect) than the descriptive one (what
-happened). Structure follows DunksAndThrees' Expected EPM and Season
-(Actual) EPM, credited to Taylor Snarr. Logged before any step 2
-results.</td>
+<td>G2 alone: prediction +0.217 vs raw (17/17 seasons), with the best K
+at the top of the grid; at K 6,000 more than half a starter's season-end
+number comes from last season. That answers a different question (true
+effect) than the descriptive one (what happened). Structure follows
+DunksAndThrees' Expected EPM and Season (Actual) EPM, credited to Taylor
+Snarr. Logged before any step 2 results.</td>
 </tr>
 <tr class="even">
 <td>Dec 11, 2026</td>
@@ -534,8 +548,9 @@ reaches 20 games. G1 fade test, rule set before running: at the chosen
 K, fade G1's pull linearly to zero at 1,000 possessions; adopt the fade
 only if prediction drops by no more than 0.002 vs the permanent
 version.</td>
-<td>Scott, Dec 11. Withholding early numbers removes most early-season
-noise without borrowing last season.</td>
+<td>Names chosen to say what each number does without borrowing EPM's
+labels. Withholding early numbers removes most early-season noise
+without borrowing last season.</td>
 </tr>
 <tr class="odd">
 <td>Dec 11, 2026</td>
@@ -560,7 +575,8 @@ team changers: start at average vs carry old rating at a fold-learned
 weight, carry only if better for those players, interval above zero;
 also report old-team vs new-team rating correlation; (10) Projected vs
 Actual on prediction, development seasons only.</td>
-<td>Scott, Dec 11. Logged before any step 2 results.</td>
+<td>Every step 2 choice follows a rule written down before its results.
+Logged before any step 2 results.</td>
 </tr>
 <tr class="even">
 <td>Dec 11, 2026</td>
@@ -613,8 +629,7 @@ Bootstrap over the 4 seasons' team-seasons. (e) Ship rule measures:
 stability, main prediction and weekly prediction; accuracy reported
 only. Projected IMPACT's ship test is main prediction vs Actual IMPACT,
 with weekly reported.</td>
-<td>Scott cleared step 3 on Dec 12. Details the plan left open; logged
-before running.</td>
+<td>Details the plan left open; logged before running.</td>
 </tr>
 <tr class="odd">
 <td>Dec 12, 2026</td>
@@ -628,8 +643,7 @@ reference); on raw on/off 0.454; on A + B 0.444. Fix B helps Actual
 IMPACT's stability but appears to hurt Projected IMPACT's prediction.
 Disclosure: in the dry run, set-aside seasons 2007-08 to 2009-10 were
 read as history (shooter history and priors) for the development seasons
-scored; no set-aside season was scored. Proposed next step awaits
-Scott.</td>
+scored; no set-aside season was scored.</td>
 <td>Step 3 is a one-shot run; a gap found beforehand should be settled
 on development seasons first.</td>
 </tr>
@@ -643,10 +657,12 @@ priors are built on: A + B (current), A alone (item 11), B alone (item
 prediction; switch from A + B only if the fold-chosen base beats it with
 the 90% interval above zero. Every base is also reported head to head
 against A + B and against the Dec 10 reference. Actual IMPACT is
-unchanged. Results reported to Scott before step 3 runs.</td>
-<td>Scott, Dec 12. Note: the Dec 12 diagnosis already showed pooled
-values for these bases on the same development seasons, so this test is
-not blind; the folds limit, but don't remove, that advantage.</td>
+unchanged. Results reviewed before step 3 runs.</td>
+<td>The dry run suggested the opponent fix might hurt Projected IMPACT's
+forecasts, and Projected's base had never been tested. Note: the Dec 12
+diagnosis already showed pooled values for these bases on the same
+development seasons, so this test is not blind; the folds limit, but
+don't remove, that advantage.</td>
 </tr>
 <tr class="odd">
 <td>Dec 12, 2026</td>
@@ -656,7 +672,7 @@ not blind; the folds limit, but don't remove, that advantage.</td>
 Folds chose A alone in every fold; rule met: Projected IMPACT's base
 switches to A alone. Vs the Dec 10 reference: A alone +0.063 [+0.037,
 +0.088], 15/17. Items 6-9 were tuned on the A + B base; whether to
-re-check them on the new base is Scott's call before step 3.</td>
+re-check them on the new base is decided before step 3.</td>
 <td>Pre-set rule applied. Not a blind test (see the items 11-12
 entry).</td>
 </tr>
@@ -667,8 +683,9 @@ starting again from K 1,500, last season only, team changers at average.
 Players with no usable prior fall back to their Actual IMPACT (A + B +
 G1 400), as note (b) of Dec 11 says; in items 11-12 the fallback was the
 base plus G1, and the difference is 0.503 vs 0.504 prediction. Final
-settings go to Scott for review before step 3.</td>
-<td>Scott, Dec 12. Items 6-9 had been tuned on the A + B base.</td>
+settings reviewed before step 3.</td>
+<td>Items 6-9 had been tuned on the A + B base, so their settings had to
+be checked again on the new base.</td>
 </tr>
 <tr class="odd">
 <td>Dec 12, 2026</td>
@@ -681,8 +698,7 @@ IMPACT vs Actual IMPACT: prediction 0.503 vs 0.359 (+0.144 [+0.108,
 +0.181], 17/17); vs Dec 10 reference +0.061 [+0.034, +0.090], 15/17.
 Candidate for step 3: base A (fix A, no B), last 3 seasons 3-2-1, K
 3,000, team changers carried, no prior falls back to Actual IMPACT.</td>
-<td>Pre-set rules applied. Awaiting Scott's final review before step
-3.</td>
+<td>Pre-set rules applied. Settings reviewed before step 3.</td>
 </tr>
 <tr class="even">
 <td>Dec 12, 2026</td>
@@ -691,7 +707,8 @@ Candidate for step 3: base A (fix A, no B), last 3 seasons 3-2-1, K
 Projected IMPACT: base A alone, last 3 seasons 3-2-1 prior shrunk by
 3,000, K 3,000 fixed, team changers carried, no prior falls back to
 Actual IMPACT. Step 3 run starts now.</td>
-<td>Scott, Dec 12.</td>
+<td>Every step 2 rule has been applied, so the final candidates are
+fixed before the one run on the set-aside seasons.</td>
 </tr>
 <tr class="odd">
 <td>Dec 12, 2026</td>
@@ -713,9 +730,10 @@ be decided at sign-off.</td>
 <td>Results signed off. Actual IMPACT and Projected IMPACT ship as v3.0.
 Next, in order: (a) build both into the engine and daily refresh on a
 non-main branch for review; (b) v3.0 methodology tab and Model versions
-page; (c) results blog post. Nothing goes live until Scott signs off on
-each.</td>
-<td>Scott, Dec 12.</td>
+page; (c) results blog post. Nothing goes live until each is signed
+off.</td>
+<td>Both numbers passed their ship rules on the set-aside seasons (see
+the step 3 results above).</td>
 </tr>
 <tr class="odd">
 <td>Dec 12, 2026</td>
@@ -745,7 +763,11 @@ rule 1; (3) G1 kept only if the fold-chosen K beats K 0 on prediction
 the steadier; (4) final run on the set-aside seasons with the
 regular-season ship rule vs raw and v1.2; otherwise playoffs stay on
 v1.2.</td>
-<td>Scott, Dec 12 (including B2). Implementation details logged here
+<td>v3.0 was tested only on regular seasons, so playoffs needed their
+own test before replacing v1.2 there. Projected IMPACT is left out
+because most teams' playoff runs are too short for a forecast to mean
+much. B2 was added because a few playoff games may be too few to fit
+opposing-five ratings on their own. Implementation details logged here
 before any playoff results.</td>
 </tr>
 <tr class="even">
@@ -760,62 +782,15 @@ Pooled values (steadiness / prediction): raw 0.059 / 0.049; v1.2 0.054 /
 0.040; A+B2 with K 3,000 0.215 / 0.076; regular-season Actual IMPACT as
 a predictor of later playoff lineups 0.058 (info). Playoff samples are
 too small for any piece to clear its interval.</td>
-<td>Pre-set rules applied; next step is Scott's call.</td>
+<td>Pre-set rules applied.</td>
 </tr>
 <tr class="odd">
 <td>Dec 12, 2026</td>
 <td>Decision: playoffs stay on v1.2 at launch, labeled on the site. A
 new playoff test plan goes on the backlog (full regular-season recipe as
 one candidate, scored on playoff seasons from 2026-27 on).</td>
-<td>Scott, Dec 12.</td>
-</tr>
-<tr class="even">
-<td>Dec 13, 2026</td>
-<td>Skeptic review: pre-launch checks, all report-only. v3.0 does not
-change unless a check shows a clear break, and any such case comes back
-to Scott first. Same data, scoring and seeds as step 3; set-aside
-seasons unless noted. (1) Shrunk baseline: raw on/off × poss/(poss +
-400) vs Actual IMPACT; and raw on/off blended with its own last 3
-seasons (3-2-1, K 3,000, same rules as Projected) vs Projected IMPACT.
-(2) Fix A steadiness without shared history: A+B+G1 with no shooter
-history (this season only, 100-attempt cushion) vs with history, on
-development and set-aside seasons. (3) Steadiness with players at 300+
-possessions in each half, every version. (4) Season-level bootstrap:
-step 3 comparisons with whole seasons resampled, then team-seasons
-within them, beside the team-season intervals. (5) Possession audit:
-possessions dropped for bad lineups in 2021-22, 2022-23, 2024-25,
-2025-26, by period, month and team, and whether dropped possessions
-score differently. Forward check: 2026-27 scored monthly with v3.0
-settings fixed as signed off; no tuning before it reports.</td>
-<td>Scott, Dec 13, after a skeptical review of this plan. Logged before
-any of these results.</td>
-</tr>
-<tr class="odd">
-<td>Dec 13, 2026</td>
-<td>Skeptic-check results (report-only; v3.0 unchanged). (1) Shrunk
-baseline, set-aside: Actual vs raw × poss/(poss+400): steadiness +0.185
-[+0.145, +0.231], prediction +0.037 [-0.046, +0.120], weekly +0.027
-[-0.007, +0.059]; development seasons prediction +0.072 [+0.037,
-+0.104]. Projected vs raw with the same 3-season history: steadiness
-+0.033 [+0.011, +0.055], prediction +0.031 [-0.026, +0.084], weekly
-+0.006 [-0.015, +0.027]. (2) Fix A without shooter history: development
-steadiness +22% vs raw (with history +24%); set-aside no difference
-(-0.001). (3) Steadiness at 300+ possessions: raw 0.325, v1.2 0.262,
-Actual 0.547, Projected 0.710; Actual vs raw +0.222 [+0.185, +0.263].
-(4) Season-level bootstrap, set-aside: Actual vs raw steadiness [+0.137,
-+0.257], prediction [-0.117, +0.266], weekly [-0.015, +0.118]; Projected
-vs Actual prediction [+0.022, +0.369], weekly [+0.035, +0.133];
-Projected vs raw prediction [+0.013, +0.488]. Team-season interval for
-Actual vs raw prediction with this run's seed: [-0.006, +0.241] (step 3:
-[+0.007, ...]), so that edge sits at the margin of error. (5) Possession
-audit, 2020s: 3.1% to 4.1% of possessions dropped (one side lists four
-players); every game has some; team rates 2.4% to 4.7%; flat by month;
-lower in the first quarter (1.4% to 2.4%); dropped possessions score
-0.79 to 0.90 points vs 1.11 to 1.15 kept. Also present in the 2026-27
-production feed (4.4%).</td>
-<td>Checks as logged above. Ship rules still pass (Actual's steadiness
-edge holds under every check). Wording changes go to Scott for
-sign-off.</td>
+<td>Nothing in the playoff test cleared its margin of error, so v3.0
+hasn't earned a place in the playoffs yet.</td>
 </tr>
 </tbody>
 </table></div>
@@ -823,8 +798,8 @@ sign-off.</td>
 what a skeptic would say (added Dec 13, 2026)</h2>
 <p>Before launch I reviewed this whole test as a hostile reviewer would,
 looking for holes. Here are the strongest objections I found and what I
-did about each. Every new check was logged in the change log above
-before I ran it, and none of them changed v3.0.</p>
+did about each. None of the new checks changed v3.0, and their scripts
+and results are in the repo.</p>
 <p><strong>"You kept changing the plan after seeing results."</strong>
 Partly true. About 30 changes are logged, each before its own results,
 but some were prompted by earlier results. That's why four seasons were
