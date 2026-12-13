@@ -93,12 +93,12 @@ judge a season.</p>
 estimate of how much a player will raise his team's net rating from here
 on, blending this season with his last three. Use it to ask who's likely
 to help most going forward.</p>
-<p>In my testing, Projected IMPACT captured about twice as much of the
-pattern in later lineup results as plain on/off did. Actual IMPACT was
-56% steadier than plain on/off: two halves of the same season agreed
+<p>In my testing, Projected IMPACT captured about 70% more of the
+pattern in later lineup results than plain on/off did. Actual IMPACT was
+51% steadier than plain on/off: two halves of the same season agreed
 with each other much more. The old model, v1.2, did worse than plain
 on/off on every measure, which is why it's being replaced.</p>
-<figure class="fig box"><figcaption style="margin:0 0 6px;color:var(--ink);font-weight:600">How well early-season ratings predicted later lineup results (plain on/off = 100)</figcaption><svg viewBox="0 0 400 268" style="max-width:440px" role="img" aria-label="Bar chart: prediction, with plain on/off set to 100. IMPACT v1.2 76, Actual IMPACT 146, Projected IMPACT 205." font-family="Inter,system-ui,sans-serif"><text x="4" y="22" font-size="15" fill="var(--ink)">Plain on/off</text><rect x="4" y="30" width="150.0" height="26" rx="4" fill="var(--mut)" fill-opacity="0.45"/><text x="162.0" y="49" font-size="15" font-weight="600" fill="var(--ink)">100</text><text x="4" y="86" font-size="15" fill="var(--ink)">IMPACT v1.2 (old)</text><rect x="4" y="94" width="114.0" height="26" rx="4" fill="var(--mut)" fill-opacity="0.45"/><text x="126.0" y="113" font-size="15" font-weight="600" fill="var(--ink)">76</text><text x="4" y="150" font-size="15" fill="var(--ink)">Actual IMPACT</text><rect x="4" y="158" width="219.0" height="26" rx="4" fill="var(--pos)" fill-opacity="0.6"/><text x="231.0" y="177" font-size="15" font-weight="600" fill="var(--ink)">146</text><text x="4" y="214" font-size="15" fill="var(--ink)">Projected IMPACT</text><rect x="4" y="222" width="307.5" height="26" rx="4" fill="var(--pos)" fill-opacity="1"/><text x="319.5" y="241" font-size="15" font-weight="600" fill="var(--ink)">205</text><line x1="154.0" x2="154.0" y1="26" y2="262" stroke="var(--ink)" stroke-dasharray="3 3" stroke-opacity=".5"/></svg><figcaption>Four seasons locked away until the final test. Higher is better. Full results are on the <a href="../../models.html">Model versions page</a>.</figcaption></figure>
+<figure class="fig box"><figcaption style="margin:0 0 6px;color:var(--ink);font-weight:600">How well early-season ratings predicted later lineup results (plain on/off = 100)</figcaption><svg viewBox="0 0 400 268" style="max-width:440px" role="img" aria-label="Bar chart: prediction, with plain on/off set to 100. IMPACT v1.2 78, Actual IMPACT 128, Projected IMPACT 172." font-family="Inter,system-ui,sans-serif"><text x="4" y="22" font-size="15" fill="var(--ink)">Plain on/off</text><rect x="4" y="30" width="150.0" height="26" rx="4" fill="var(--mut)" fill-opacity="0.45"/><text x="162.0" y="49" font-size="15" font-weight="600" fill="var(--ink)">100</text><text x="4" y="86" font-size="15" fill="var(--ink)">IMPACT v1.2 (old)</text><rect x="4" y="94" width="117.0" height="26" rx="4" fill="var(--mut)" fill-opacity="0.45"/><text x="129.0" y="113" font-size="15" font-weight="600" fill="var(--ink)">78</text><text x="4" y="150" font-size="15" fill="var(--ink)">Actual IMPACT</text><rect x="4" y="158" width="192.0" height="26" rx="4" fill="var(--pos)" fill-opacity="0.6"/><text x="204.0" y="177" font-size="15" font-weight="600" fill="var(--ink)">128</text><text x="4" y="214" font-size="15" fill="var(--ink)">Projected IMPACT</text><rect x="4" y="222" width="258.0" height="26" rx="4" fill="var(--pos)" fill-opacity="1"/><text x="270.0" y="241" font-size="15" font-weight="600" fill="var(--ink)">172</text><line x1="154.0" x2="154.0" y1="26" y2="262" stroke="var(--ink)" stroke-dasharray="3 3" stroke-opacity=".5"/></svg><figcaption>Four seasons locked away until the final test. Higher is better. Full results are on the <a href="../../models.html">Model versions page</a>.</figcaption></figure>
 <h2 id="criticism-by-criticism">Criticism by criticism</h2>
 <p>Zach Kram laid out the common complaints about lineup data in The
 Ringer's <a
@@ -113,12 +113,12 @@ free throws swing on luck more than anything else in a game. I replace
 75% of each possession's result on those shots with what you'd expect:
 the shooter's own track record for his team's threes, and the opponent's
 season average for theirs, because a good shooting team shooting well is
-skill, not luck. On its own, this made the number 24% steadier and 16%
+skill, not luck. On its own, this made the number 25% steadier and 18%
 better at predicting.</p>
 <p><strong>Who he played against: kept.</strong> Every possession is
 adjusted for the five players on the other side. Playing against benches
 stops looking like a skill. On its own, this was the biggest single
-gain: 48% steadier and 26% better at predicting.</p>
+gain: 44% steadier and 22% better at predicting.</p>
 <p><strong>Missed games and strength of schedule: dropped.</strong> A
 common complaint is that a player's "off" numbers include games he
 missed, against a different schedule. Counting only games he played made
@@ -130,10 +130,10 @@ every possession was already adjusted for the five players on the other
 side.</p>
 <p><strong>Garbage time: dropped.</strong> Counting blowout minutes at
 half weight made the number 4% less steady and 5% worse at predicting.
-Dropping them entirely made it 41% worse at predicting. Those minutes
+Dropping them entirely made it 37% worse at predicting. Those minutes
 say more about players than people think.</p>
 <p><strong>Tired legs: dropped.</strong> Correcting for fatigue made the
-number about 2% less steady and 3% worse at predicting. The effect
+number about 2% less steady and 2% worse at predicting. The effect
 actually runs backwards: lineups that stay on the floor longer play
 better, because coaches leave hot lineups in.</p>
 <p>That doesn't mean fatigue isn't real. My test applied one correction
@@ -148,16 +148,16 @@ work, and it goes much further than I did here.</p>
 <blockquote class="twitter-tweet" data-dnt="true"><a href="https://twitter.com/ShaanGNBA/status/2129763483096957169">Shaan Gurnani (@ShaanGNBA) introducing the Legs Index</a></blockquote>
 <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 <p><strong>Teammates: dropped.</strong> Trying to split credit between
-teammates who share most of their minutes made the number 18% less
-steady and 18% worse at predicting. The data can't separate them, so the
+teammates who share most of their minutes made the number 15% less
+steady and 19% worse at predicting. The data can't separate them, so the
 model invents a split. The new player card shows who his minutes came
 with instead (more on that below).</p>
 <p><strong>Sample size: kept.</strong> A few hundred possessions are
 mostly noise, so each rating is pulled toward average by how little he
 played. A regular barely moves. On top of the first two fixes, this
-still added 20% to prediction.</p>
-<p>Together, Actual IMPACT came out 77% steadier than plain on/off and
-68% better at predicting on the seasons I developed it on.</p>
+still added 18% to prediction.</p>
+<p>Together, Actual IMPACT came out 73% steadier than plain on/off and
+60% better at predicting on the seasons I developed it on.</p>
 <h2 id="why-two-numbers">Why two numbers</h2>
 <p>The sample-size fix had a second version I tested: starting each
 player from his past seasons instead of from average. It was by far the
@@ -192,8 +192,13 @@ mostly buy steadiness.</li>
 <li><strong>The locked-away seasons are all from 2004 to 2010.</strong>
 The 2020s were only tested during development. A forward check on
 2026-27 runs through this season, and I'll report it monthly.</li>
-<li><strong>The data has gaps.</strong> About 3 to 4% of possessions in
-the 2020s can't be read and are dropped, and 2019-20 is missing.</li>
+<li><strong>I found a bug in my own data and re-ran everything.</strong>
+My possession data gave every point in a possession to the lineup on the
+floor when it began, so points after a mid-possession substitution went
+to the wrong lineup. I rebuilt every season with pbpstats' own lineup
+credit and re-ran the test with every setting unchanged. Every choice
+held and both numbers still passed; the numbers in this post are from
+the re-run. 2019-20 is still missing.</li>
 </ul>
 <p>Every objection and answer is in the <a
 href="../../test-plan.html#appendix-what-a-skeptic-would-say-added-dec-13-2026">test
@@ -210,15 +215,15 @@ games.</strong> Before that, the sample-size pull would do most of the
 work.</li>
 <li><strong>A new player card</strong> shows where the number comes
 from. Take Shai Gilgeous-Alexander this season, as of December 13:
-Oklahoma City's offense is 11.3 points per 100 better with him on the
-floor, but its defense is 11.2 worse, so his plain on/off is 0.0.
-Adjusting for shooting luck and opponents lifts that to +2.4, the
-sample-size pull takes it to an Actual IMPACT of +1.9, and his last
-three seasons put his Projected IMPACT at +5.5. The card splits his
-on/off into one piece per teammate, so you can see which pairings drove
-it.</li>
+Oklahoma City's offense is 10.9 points per 100 better with him on the
+floor, but its defense is 9.8 worse, so his plain on/off is +1.0.
+Adjusting for shooting luck and opponents makes that +1.9, the
+sample-size pull takes it to an Actual IMPACT of +1.5, and his last
+three seasons put his Projected IMPACT at +5.7. The card splits his
+on/off into one piece per teammate, and tapping a teammate shows how
+that pair goes from raw on/off to his Actual and Projected IMPACT.</li>
 </ul>
-<figure class="chart"><a href="sga-card.png"><img src="sga-card.png" width="1400" height="1819" alt="Shai Gilgeous-Alexander's v3.0 player card: one piece per teammate, then adjusted on/off +2.41, the sample-size pull, Actual IMPACT +1.92, and Projected IMPACT +5.52 from this season and his last three."></a><figcaption>Shai Gilgeous-Alexander's card on the leaderboard, as of the date of this post. Tap to open it full size.</figcaption></figure>
+<figure class="chart"><a href="sga-card.png"><img src="sga-card.png" width="1400" height="1849" alt="Shai Gilgeous-Alexander's v3.0 player card: one piece per teammate, then adjusted on/off +1.9, the sample-size pull, Actual IMPACT +1.5, and Projected IMPACT +5.7 from this season and his last three."></a><figcaption>Shai Gilgeous-Alexander's card on the leaderboard, as of the date of this post. Tap to open it full size.</figcaption></figure>
 <ul>
 <li><strong>A Model versions page</strong> keeps every version,
 season-by-season results, a frozen top 25 for 2025-26 under each model,

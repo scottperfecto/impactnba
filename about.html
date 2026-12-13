@@ -121,21 +121,21 @@ html{scroll-padding-top:72px}
   <p>v3.0 answers two different questions, so it gives two numbers.</p>
   <ul>
     <li><strong>Actual IMPACT</strong> (NET-IMPACT on the leaderboard) describes what happened this season, after controlling for the things that most distort lineup results: shooting luck, the opponents on the floor, and small samples. Use it to judge a season. It isn't built to predict. It does forecast better than plain on/off, with about half of that edge coming from the sample-size pull.</li>
-    <li><strong>Projected IMPACT</strong> is built to predict: my best estimate of how much a player will raise his team's net rating from here on, blending this season with his last three. Use it to ask who's likely to help most going forward. It's an estimate, not a guarantee. On seasons it never saw during development, it captured about twice as much of the pattern in later lineup results as plain on/off did.</li>
+    <li><strong>Projected IMPACT</strong> is built to predict: my best estimate of how much a player will raise his team's net rating from here on, blending this season with his last three. Use it to ask who's likely to help most going forward. It's an estimate, not a guarantee. On seasons it never saw during development, it captured about 70% more of the pattern in later lineup results than plain on/off did.</li>
   </ul>
   <p>Both use only lineup data and play-by-play. Neither uses a box-score stat. The idea of pairing a descriptive number with a predictive one comes from Taylor Snarr's <a href="https://dunksandthrees.com/about/epm">EPM</a>, which has a Season (Actual) and an Expected version.</p>
 
   <h2 id="v3-actual">How Actual IMPACT is built</h2>
   <p>It starts from <strong>on/off</strong>: his team's offensive and defensive rating per 100 possessions with him on the floor, minus the same with him off. Then two fixes and one pull:</p>
   <ol>
-    <li><strong>Shooting luck.</strong> Three-pointers and opponent free throws swing on luck more than anything else in a game. I replace 75% of each possession's result on those shots with what you'd expect. For his team's threes, that's the shooter's expected 3P%: his last three seasons (weighted 3-2-1 toward the most recent) plus this season, with a cushion of 100 attempts at league average. For the other team's threes and free throws, it's that opponent's season average, because a good shooting team shooting well is skill, not luck. On its own, this made the number 24% steadier and 16% better at predicting.</li>
-    <li><strong>Who he played against.</strong> Every possession is adjusted for the five players on the other side, using ridge-regression offensive and defensive ratings (strength 100) fit on the same games. Playing against benches stops looking like a skill. On its own, the biggest single gain: 48% steadier and 26% better at predicting.</li>
-    <li><strong>Sample size.</strong> The result is pulled toward average by how little he played: rating × possessions ÷ (possessions + 400). A regular barely moves. A player with 300 possessions keeps a bit less than half of his number. On its own, 7% steadier and 36% better at predicting. On top of the first two fixes, it still added 20% to prediction.</li>
+    <li><strong>Shooting luck.</strong> Three-pointers and opponent free throws swing on luck more than anything else in a game. I replace 75% of each possession's result on those shots with what you'd expect. For his team's threes, that's the shooter's expected 3P%: his last three seasons (weighted 3-2-1 toward the most recent) plus this season, with a cushion of 100 attempts at league average. For the other team's threes and free throws, it's that opponent's season average, because a good shooting team shooting well is skill, not luck. On its own, this made the number 25% steadier and 18% better at predicting.</li>
+    <li><strong>Who he played against.</strong> Every possession is adjusted for the five players on the other side, using ridge-regression offensive and defensive ratings (strength 100) fit on the same games. Playing against benches stops looking like a skill. On its own, the biggest single gain: 44% steadier and 22% better at predicting.</li>
+    <li><strong>Sample size.</strong> The result is pulled toward average by how little he played: rating × possessions ÷ (possessions + 400). A regular barely moves. A player with 300 possessions keeps a bit less than half of his number. On its own, 2% steadier and 31% better at predicting. On top of the first two fixes, it still added 18% to prediction.</li>
   </ol>
 <pre>Adjusted on/off = on/off computed on possessions with fixes 1 and 2
 
 Actual IMPACT   = Adjusted on/off × poss ÷ (poss + 400)      (O, D and NET alike)</pre>
-  <p>Together, Actual IMPACT is 77% steadier than plain on/off and 68% better at predicting. (The fixes overlap, so their separate gains don't add up.)</p>
+  <p>Together, Actual IMPACT is 73% steadier than plain on/off and 60% better at predicting. (The fixes overlap, so their separate gains don't add up.)</p>
   <p style="font-size:13px;color:var(--mut)">Percentages compare with plain on/off over the 21 development seasons. Steadiness is how well two halves of a season agree; prediction is how well early-season ratings forecast later lineups.</p>
   <p>Signs follow the usual convention: positive is good on offense, negative is good on defense, positive is good for NET.</p>
 
@@ -144,6 +144,7 @@ Actual IMPACT   = Adjusted on/off × poss ÷ (poss + 400)      (O, D and NET ali
 <pre>piece(teammate) = share × [ rating with both on − teammate's rating without him ]
 Adjusted on/off = sum of pieces + lineup mix</pre>
   <p><strong>Share</strong> is that teammate's part of his on-court time (four teammates at a time, so shares add up to 100%). The <strong>lineup mix</strong> is whatever is left: who else tended to be on the floor in each case. The card then shows the sample-size pull and lands on Actual IMPACT, followed by how Projected IMPACT is built for him.</p>
+  <p>Tap any teammate to follow that one pair from raw on/off, through the shooting-luck and opposing-lineup fixes, to its piece of his Actual IMPACT and of this season's part of his Projected IMPACT. Pairs with fewer than 50 possessions together, or of the teammate without him, are greyed: too few to read on their own, though they still count so the pieces add up. The breakdown shows where his on/off came from, not why: a big piece means his minutes with that teammate went well, not that the teammate made him better.</p>
 
   <h2 id="v3-proj">How Projected IMPACT is built</h2>
 <pre>Projected IMPACT = w × this season + (1 − w) × last three seasons
@@ -154,7 +155,7 @@ w                = poss ÷ (poss + 3,000)</pre>
     <li>Players who changed teams carry their history at full weight. It travels less well (season-to-season correlation 0.37 for movers vs 0.59 for players who stayed), but it still beat starting them at average.</li>
     <li>Players with no earlier seasons, like rookies, get their Actual IMPACT.</li>
   </ul>
-  <p>Adding his history makes Projected IMPACT 40% better at predicting than Actual IMPACT.</p>
+  <p>Adding his history makes Projected IMPACT 41% better at predicting than Actual IMPACT.</p>
 
   <h2 id="v3-fade">How much of the number is him, and when</h2>
   <p>Both numbers lean less on assumptions as a player's possessions add up. Actual IMPACT starts out pulled toward average and lets go as his sample grows. Projected IMPACT starts out mostly history and shifts to this season.</p>
@@ -174,9 +175,9 @@ w                = poss ÷ (poss + 3,000)</pre>
   <p>Of the seven fixes, three stayed: shooting luck, who he played against, and sample size (whose other version, starting from past seasons, became Projected IMPACT). The other four are answers in their own right:</p>
   <ul>
     <li><strong>Missed games and strength of schedule.</strong> A common complaint is that a player's "off" numbers include games he missed, against a different schedule, so they aren't a fair comparison. I tested counting his off minutes only from games he played. The number got about 9% less steady and 7% worse at predicting. The off side is half of on/off, and a game he missed is some of the cleanest evidence there is of how his team plays without him: a whole night of his minutes going to someone else. Cutting those games threw away real information. Adjusting for the opponent team's strength instead was a 4% gain in steadiness on its own, and changed nothing once every possession was already adjusted for the five players on the other side.</li>
-    <li><strong>Garbage time.</strong> Counting blowout minutes at half weight made the number 4% less steady and 5% worse at predicting. Dropping them entirely made it 41% worse at predicting. Those minutes say more about players than people think. The leaderboard keeps an optional low-leverage filter in the v1.2 explorer for exploring.</li>
-    <li><strong>Tired legs.</strong> Correcting for fatigue made the number about 2% less steady and 3% worse at predicting. A logical hypothesis, but it matters much less than you'd think, and the effect actually runs backwards: lineups that stay on the floor longer play better, because coaches leave hot lineups in.</li>
-    <li><strong>Separating teammates by regression.</strong> Trying to split credit between teammates who share most of their minutes made the number 18% less steady and 18% worse at predicting, and worse in almost every season. The data can't separate them, so the model invents a split. The card's teammate breakdown shows who his minutes came with instead.</li>
+    <li><strong>Garbage time.</strong> Counting blowout minutes at half weight made the number 4% less steady and 5% worse at predicting. Dropping them entirely made it 37% worse at predicting. Those minutes say more about players than people think. The leaderboard keeps an optional low-leverage filter in the v1.2 explorer for exploring.</li>
+    <li><strong>Tired legs.</strong> Correcting for fatigue made the number about 2% less steady and 2% worse at predicting. A logical hypothesis, but it matters much less than you'd think, and the effect actually runs backwards: lineups that stay on the floor longer play better, because coaches leave hot lineups in.</li>
+    <li><strong>Separating teammates by regression.</strong> Trying to split credit between teammates who share most of their minutes made the number 15% less steady and 19% worse at predicting, and worse in almost every season. The data can't separate them, so the model invents a split. The card's teammate breakdown shows who his minutes came with instead.</li>
   </ul>
 
   <h2 id="v3-test">How it was tested</h2>
@@ -189,18 +190,19 @@ w                = poss ÷ (poss + 3,000)</pre>
   </ul>
 
   <h2 id="v3-results">Results on the locked-away seasons</h2>
-  <p>One run, on 2004-05, 2007-08, 2008-09 and 2009-10. Prediction is shown with plain on/off set to 100; higher is better.</p>
+  <p>Run on 2004-05, 2007-08, 2008-09 and 2009-10, with every setting fixed in advance. Prediction is shown with plain on/off set to 100; higher is better. These are the results after the data fix described below the table.</p>
   <div style="overflow-x:auto"><table class="vtbl">
     <tr><th>Rating</th><th>Prediction</th><th>Weekly</th><th>Steadiness</th></tr>
-    <tr><td>Plain on/off</td><td>100</td><td>100</td><td>0.34</td></tr>
-    <tr><td>IMPACT v1.2</td><td>76</td><td>88</td><td>0.29</td></tr>
-    <tr><td>Dec 10 reference (on/off with a luck fix and last season as a starting point)</td><td>172</td><td>168</td><td>0.63*</td></tr>
-    <tr><td><strong>Actual IMPACT</strong></td><td><strong>146</strong></td><td><strong>130</strong></td><td><strong>0.53</strong></td></tr>
-    <tr><td><strong>Projected IMPACT</strong></td><td><strong>205</strong></td><td><strong>178</strong></td><td><strong>0.69*</strong></td></tr>
+    <tr><td>Plain on/off</td><td>100</td><td>100</td><td>0.35</td></tr>
+    <tr><td>IMPACT v1.2</td><td>78</td><td>89</td><td>0.30</td></tr>
+    <tr><td>Dec 10 reference (on/off with a luck fix and last season as a starting point)</td><td>147</td><td>162</td><td>0.64*</td></tr>
+    <tr><td><strong>Actual IMPACT</strong></td><td><strong>128</strong></td><td><strong>124</strong></td><td><strong>0.52</strong></td></tr>
+    <tr><td><strong>Projected IMPACT</strong></td><td><strong>172</strong></td><td><strong>172</strong></td><td><strong>0.70*</strong></td></tr>
   </table></div>
   <p>* Higher partly because both halves share the same history, so it isn't a fair steadiness comparison.</p>
-  <p><strong>What this means.</strong> Projected IMPACT, the predictive number, captured about twice as much of the pattern in later lineup results as plain on/off did, and 40% more than Actual IMPACT. Actual IMPACT, the descriptive number, is 56% steadier than plain on/off: two halves of the same season agree with each other much more. Prediction isn't its job. It still beat plain on/off by 46% on average, but that edge is right at the margin of error. v1.2 did worse than plain on/off on all three measures, which is why it was replaced.</p>
-  <p>Both new numbers passed their ship rules: Actual IMPACT beat plain on/off and v1.2 on every measure (its steadiness edge is far outside the margin of error; its prediction edge over plain on/off is right at the edge of it), and Projected IMPACT beat Actual IMPACT on prediction. The Dec 10 reference beats Actual IMPACT because it uses last season and Actual IMPACT deliberately doesn't; its fair comparison is Projected IMPACT, which beat it too. Every season's numbers, the frozen top-25 snapshots and season downloads are on the <a href="models.html">Model versions page</a>, and the full <a href="test-plan.html">test plan</a> is published with every logged change. Its <a href="test-plan.html#appendix-what-a-skeptic-would-say-added-dec-13-2026">appendix</a> takes on the strongest objections to this test, with the extra checks I ran to answer them.</p>
+  <p><strong>What this means.</strong> Projected IMPACT, the predictive number, captured about 70% more of the pattern in later lineup results than plain on/off did, and 34% more than Actual IMPACT. Actual IMPACT, the descriptive number, is 51% steadier than plain on/off: two halves of the same season agree with each other much more. Prediction isn't its job. It still beat plain on/off by 28% on average, but that edge is inside the margin of error. v1.2 did worse than plain on/off on all three measures, which is why it was replaced.</p>
+  <p>Both new numbers passed their ship rules: Actual IMPACT beat plain on/off and v1.2 on every measure (its steadiness and week-by-week edges are outside the margin of error; its prediction edge over plain on/off is inside it), and Projected IMPACT beat Actual IMPACT on prediction. The Dec 10 reference beats Actual IMPACT because it uses last season and Actual IMPACT deliberately doesn't; its fair comparison is Projected IMPACT, which beat it too. Every season's numbers, the frozen top-25 snapshots and season downloads are on the <a href="models.html">Model versions page</a>, and the full <a href="test-plan.html">test plan</a> is published with every logged change. Its <a href="test-plan.html#appendix-what-a-skeptic-would-say-added-dec-13-2026">appendix</a> takes on the strongest objections to this test, with the extra checks I ran to answer them.</p>
+  <p><strong>A data fix.</strong> On December 13 I found that my possession data gave every point in a possession to the five players on the floor when it began. Points scored after a substitution in the middle of a possession, usually between free throws, went to the wrong lineup: about 6% of all points. In the 2020s it also dropped 3 to 4% of possessions. I rebuilt every season using pbpstats' own lineup credit, which matches pbpstats.com exactly, and re-ran the whole test with every setting unchanged. Every choice held and both numbers still passed. The table above is the re-run; the first run and the fix are logged in the test plan.</p>
   <p>I also compared both with a box-score rating (a BPM-style estimate) on the ten seasons where I have the box data. The box score was much steadier. Projected IMPACT predicted lineups clearly better, even after I gave the box score the same three-season history. Actual IMPACT and the box score were about even.</p>
 
   <h2 id="v3-limits">Coverage and limits</h2>
@@ -209,8 +211,8 @@ w                = poss ÷ (poss + 3,000)</pre>
     <li><strong>Playoffs show v1.2.</strong> I tested v3.0 on playoffs and nothing cleared the margin of error; a few playoff games are mostly noise. A new playoff test is planned. (A side finding: a player's regular season predicts his later playoff lineups better than his early playoff games do.)</li>
     <li><strong>The current season appears once the first team reaches 20 games.</strong> Before that, the sample-size pull would do most of the work.</li>
     <li><strong>All four locked-away seasons are from 2004 to 2010.</strong> The 2020s seasons were tested during development, and a forward check on 2026-27 runs through the season.</li>
-    <li><strong>NBA.com's feed for the 2020s</strong> loses 3 to 4% of possessions to lineups that can't be read, and a few games need repairs (events out of order, or a period's starting five missing). Repairs are automatic and recorded game by game.</li>
-    <li><strong>Lineup results are noisy.</strong> Even the best rating picks the better of two lineups only about 57% of the time over the rest of a season. Lineup results are that noisy, which is why I compare ratings against each other instead of claiming how often they're right.</li>
+    <li><strong>A few games are missing.</strong> 13 of about 30,000 regular-season games can't be rebuilt from the play-by-play; every game that is rebuilt matches its final score. 2019-20 is missing entirely. Some 2020s games need repairs (events out of order, or a period's starting five missing); repairs are automatic and recorded game by game.</li>
+    <li><strong>Lineup results are noisy.</strong> Every rating I tested picks the better of two lineups only about 54% to 58% of the time over the rest of a season. Lineup results are that noisy, which is why I compare ratings against each other instead of claiming how often they're right.</li>
   </ul>
 
   <h2 id="v3-data">Data and credits</h2>

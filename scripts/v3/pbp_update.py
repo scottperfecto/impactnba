@@ -7,6 +7,7 @@ game not yet in <dir>/v3/pp/pp_<season>.json.gz, and rewrites that file. Games t
 on the next run. Row format: see v3.py.
 """
 import sys, os, json, gzip, glob, time, re, argparse, collections
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 def patch_pbpstats():
     from pbpstats.resources.enhanced_pbp import FieldGoal, FreeThrow
@@ -24,27 +25,19 @@ def patch_pbpstats():
             ev = ev.previous_event
         raise ValueError(f"rebound {self.event_num}: no earlier missed shot")
     LiveRebound.missed_shot = property(_missed_shot)
+    # some violations carry no subType; pbpstats' possession stats read it
+    LiveEnhancedPbpItem.stripped_sub_type = property(lambda self: str(getattr(self, "sub_type", "") or "").replace("-", "").replace(" ", ""))
 
 def secs(t):
     if isinstance(t, (int, float)): return float(t)
     m = re.match(r"PT(\d+)M([\d.]+)S", str(t)); return int(m.group(1)) * 60 + float(m.group(2)) if m else -1
 
 def game_rows(client, gid):
-    """possession rows for one game; possessions without an offense team or full lineups are skipped"""
-    from pbpstats.resources.enhanced_pbp import FieldGoal, FreeThrow
-    game = client.Game(gid); running = collections.defaultdict(int); out = []
-    for p in game.possessions.items:
-        ev = p.events; off = p.offense_team_id; lu = ev[0].lineup_ids
-        if off not in lu or len(lu) != 2: continue
-        defn = [t for t in lu if t != off][0]
-        margin = running[off] - running[defn]; po = pd = 0; shots = []
-        for e in ev:
-            new = {t: max(running[t], e.score.get(t, 0)) for t in (off, defn)}
-            po += new[off] - running[off]; pd += new[defn] - running[defn]; running.update(new)
-            if isinstance(e, FieldGoal) and e.shot_value == 3: shots.append([e.player1_id, e.team_id, 3, int(e.is_made)])
-            elif isinstance(e, FreeThrow): shots.append([e.player1_id, e.team_id, 1, int(e.is_made)])
-        out.append([gid, ev[0].period, secs(p.start_time), off, defn, lu[off], lu[defn], margin, po, pd, shots])
-    return out
+    """possession rows for one game, with pbpstats' lineup attribution (see pp_rows.py)"""
+    import pp_rows
+    game = client.Game(gid)
+    rows, skipped = pp_rows.game_rows(game, gid, lambda p: secs(p.start_time))
+    return rows
 
 # ---------- repairs for NBA.com feed problems (applied only to games that fail to parse) ----------
 FEED = "https://nba-prod-us-east-1-mediaops-stats.s3.amazonaws.com/NBA/liveData/{kind}/{kind}_{gid}.json"

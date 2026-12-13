@@ -9,8 +9,8 @@
    "team": "SAS",
    "min": 1866,
    "v12": 15.48,
-   "actual": 14.05,
-   "projected": 11.55
+   "actual": 13.82,
+   "projected": 11.17
   },
   {
    "rank": 2,
@@ -18,8 +18,8 @@
    "team": "LAC",
    "min": 2085,
    "v12": 14.17,
-   "actual": 12.07,
-   "projected": 10.07
+   "actual": 12.2,
+   "projected": 10.35
   },
   {
    "rank": 3,
@@ -27,8 +27,8 @@
    "team": "MIL",
    "min": 1039,
    "v12": 13.27,
-   "actual": 10.86,
-   "projected": 9.7
+   "actual": 11.73,
+   "projected": 9.38
   },
   {
    "rank": 4,
@@ -36,8 +36,8 @@
    "team": "GSW",
    "min": 1182,
    "v12": 12.99,
-   "actual": 6.52,
-   "projected": 5.21
+   "actual": 6.93,
+   "projected": 5.33
   },
   {
    "rank": 5,
@@ -45,8 +45,8 @@
    "team": "CHI",
    "min": 1095,
    "v12": 12.83,
-   "actual": 7.65,
-   "projected": 4.47
+   "actual": 7.24,
+   "projected": 4.37
   },
   {
    "rank": 6,
@@ -54,8 +54,8 @@
    "team": "DEN",
    "min": 2265,
    "v12": 12.52,
-   "actual": 15.95,
-   "projected": 14.04
+   "actual": 17.69,
+   "projected": 15.69
   },
   {
    "rank": 7,
@@ -63,8 +63,8 @@
    "team": "CHA",
    "min": 1899,
    "v12": 12.36,
-   "actual": 7.89,
-   "projected": 6.55
+   "actual": 6.92,
+   "projected": 6.18
   },
   {
    "rank": 8,
@@ -72,8 +72,8 @@
    "team": "ATL",
    "min": 1182,
    "v12": 11.74,
-   "actual": 4.95,
-   "projected": 4.2
+   "actual": 5.85,
+   "projected": 4.18
   },
   {
    "rank": 9,
@@ -81,8 +81,8 @@
    "team": "OKC",
    "min": 2259,
    "v12": 10.37,
-   "actual": 16.26,
-   "projected": 10.85
+   "actual": 15.43,
+   "projected": 10.61
   },
   {
    "rank": 10,
@@ -90,8 +90,8 @@
    "team": "UTA",
    "min": 1443,
    "v12": 10.24,
-   "actual": 13.41,
-   "projected": 7.65
+   "actual": 12.62,
+   "projected": 7.44
   },
   {
    "rank": 11,
@@ -99,8 +99,8 @@
    "team": "SAC",
    "min": 1882,
    "v12": 10.07,
-   "actual": 3.35,
-   "projected": 3.35
+   "actual": 2.95,
+   "projected": 2.95
   },
   {
    "rank": 12,
@@ -108,8 +108,8 @@
    "team": "WAS",
    "min": 1032,
    "v12": 9.8,
-   "actual": 1.29,
-   "projected": 1.29
+   "actual": 2.08,
+   "projected": 2.08
   },
   {
    "rank": 13,
@@ -117,8 +117,8 @@
    "team": "BOS",
    "min": 1084,
    "v12": 9.63,
-   "actual": 0.57,
-   "projected": 0.57
+   "actual": 0.78,
+   "projected": 0.78
   },
   {
    "rank": 14,
@@ -126,8 +126,8 @@
    "team": "MIA",
    "min": 2365,
    "v12": 9.48,
-   "actual": 8.45,
-   "projected": 3.68
+   "actual": 9.9,
+   "projected": 5.26
   },
   {
    "rank": 15,
@@ -135,8 +135,8 @@
    "team": "DEN",
    "min": 1005,
    "v12": 9.43,
-   "actual": 7.17,
-   "projected": 8.57
+   "actual": 8.09,
+   "projected": 8.93
   },
   {
    "rank": 16,
@@ -144,8 +144,8 @@
    "team": "ATL",
    "min": 2520,
    "v12": 9.28,
-   "actual": 8.46,
-   "projected": 3.38
+   "actual": 7.56,
+   "projected": 2.93
   },
   {
    "rank": 17,
@@ -153,8 +153,8 @@
    "team": "BOS",
    "min": 1926,
    "v12": 8.94,
-   "actual": 8.37,
-   "projected": 4.92
+   "actual": 10.22,
+   "projected": 6.55
   },
   {
    "rank": 18,
@@ -162,8 +162,8 @@
    "team": "POR",
    "min": 1560,
    "v12": 8.71,
-   "actual": 11.56,
-   "projected": 6.45
+   "actual": 10.9,
+   "projected": 6.37
   },
   {
    "rank": 19,
@@ -171,8 +171,8 @@
    "team": "BKN",
    "min": 1689,
    "v12": 8.44,
-   "actual": 11.21,
-   "projected": 5.69
+   "actual": 11.65,
+   "projected": 6.55
   },
   {
    "rank": 20,
@@ -180,8 +180,8 @@
    "team": "BKN",
    "min": 1160,
    "v12": 8.37,
-   "actual": 1.26,
-   "projected": 4.23
+   "actual": 2.2,
+   "projected": 4.63
   },
   {
    "rank": 21,
@@ -189,8 +189,8 @@
    "team": "BOS",
    "min": 2625,
    "v12": 8.34,
-   "actual": 9.64,
-   "projected": 5.09
+   "actual": 11.69,
+   "projected": 6.58
   },
   {
    "rank": 22,
@@ -198,8 +198,8 @@
    "team": "OKC",
    "min": 1020,
    "v12": 8.18,
-   "actual": 7.53,
-   "projected": 5.15
+   "actual": 7.61,
+   "projected": 5.36
   },
   {
    "rank": 23,
@@ -207,8 +207,8 @@
    "team": "DAL",
    "min": 1171,
    "v12": 7.88,
-   "actual": -1.71,
-   "projected": -1.71
+   "actual": 1.32,
+   "projected": 1.32
   },
   {
    "rank": 24,
@@ -216,8 +216,8 @@
    "team": "LAL",
    "min": 1769,
    "v12": 7.8,
-   "actual": 9.12,
-   "projected": 4.28
+   "actual": 9.21,
+   "projected": 4.39
   },
   {
    "rank": 25,
@@ -225,28 +225,28 @@
    "team": "PHX",
    "min": 1808,
    "v12": 7.65,
-   "actual": 7.33,
-   "projected": 5.68
+   "actual": 6.54,
+   "projected": 4.55
   }
  ],
  "actual": [
   {
    "rank": 1,
-   "player": "Shai Gilgeous-Alexander",
-   "team": "OKC",
-   "min": 2259,
-   "v12": 10.37,
-   "actual": 16.26,
-   "projected": 10.85
-  },
-  {
-   "rank": 2,
    "player": "Nikola Jokić",
    "team": "DEN",
    "min": 2265,
    "v12": 12.52,
-   "actual": 15.95,
-   "projected": 14.04
+   "actual": 17.69,
+   "projected": 15.69
+  },
+  {
+   "rank": 2,
+   "player": "Shai Gilgeous-Alexander",
+   "team": "OKC",
+   "min": 2259,
+   "v12": 10.37,
+   "actual": 15.43,
+   "projected": 10.61
   },
   {
    "rank": 3,
@@ -254,8 +254,8 @@
    "team": "SAS",
    "min": 1866,
    "v12": 15.48,
-   "actual": 14.05,
-   "projected": 11.55
+   "actual": 13.82,
+   "projected": 11.17
   },
   {
    "rank": 4,
@@ -263,116 +263,116 @@
    "team": "UTA",
    "min": 1443,
    "v12": 10.24,
-   "actual": 13.41,
-   "projected": 7.65
+   "actual": 12.62,
+   "projected": 7.44
   },
   {
    "rank": 5,
-   "player": "Kawhi Leonard",
-   "team": "LAC",
-   "min": 2085,
-   "v12": 14.17,
-   "actual": 12.07,
-   "projected": 10.07
-  },
-  {
-   "rank": 6,
-   "player": "Jrue Holiday",
-   "team": "POR",
-   "min": 1560,
-   "v12": 8.71,
-   "actual": 11.56,
-   "projected": 6.45
-  },
-  {
-   "rank": 7,
-   "player": "Michael Porter Jr.",
-   "team": "BKN",
-   "min": 1689,
-   "v12": 8.44,
-   "actual": 11.21,
-   "projected": 5.69
-  },
-  {
-   "rank": 8,
    "player": "Christian Braun",
    "team": "DEN",
    "min": 1399,
    "v12": 3.89,
-   "actual": 10.91,
-   "projected": 6.45
+   "actual": 12.28,
+   "projected": 7.21
   },
   {
-   "rank": 9,
+   "rank": 6,
+   "player": "Kawhi Leonard",
+   "team": "LAC",
+   "min": 2085,
+   "v12": 14.17,
+   "actual": 12.2,
+   "projected": 10.35
+  },
+  {
+   "rank": 7,
    "player": "Giannis Antetokounmpo",
    "team": "MIL",
    "min": 1039,
    "v12": 13.27,
-   "actual": 10.86,
-   "projected": 9.7
+   "actual": 11.73,
+   "projected": 9.38
   },
   {
-   "rank": 10,
-   "player": "Luka Dončić",
-   "team": "LAL",
-   "min": 2289,
-   "v12": 2.74,
-   "actual": 10.64,
-   "projected": 6.56
-  },
-  {
-   "rank": 11,
-   "player": "Chet Holmgren",
-   "team": "OKC",
-   "min": 1997,
-   "v12": 7.04,
-   "actual": 10.59,
-   "projected": 7.03
-  },
-  {
-   "rank": 12,
-   "player": "Cameron Johnson",
-   "team": "DEN",
-   "min": 1647,
-   "v12": 4.86,
-   "actual": 9.71,
-   "projected": 6.07
-  },
-  {
-   "rank": 13,
+   "rank": 8,
    "player": "Derrick White",
    "team": "BOS",
    "min": 2625,
    "v12": 8.34,
-   "actual": 9.64,
-   "projected": 5.09
+   "actual": 11.69,
+   "projected": 6.58
+  },
+  {
+   "rank": 9,
+   "player": "Michael Porter Jr.",
+   "team": "BKN",
+   "min": 1689,
+   "v12": 8.44,
+   "actual": 11.65,
+   "projected": 6.55
+  },
+  {
+   "rank": 10,
+   "player": "Cameron Johnson",
+   "team": "DEN",
+   "min": 1647,
+   "v12": 4.86,
+   "actual": 10.93,
+   "projected": 6.55
+  },
+  {
+   "rank": 11,
+   "player": "Jrue Holiday",
+   "team": "POR",
+   "min": 1560,
+   "v12": 8.71,
+   "actual": 10.9,
+   "projected": 6.37
+  },
+  {
+   "rank": 12,
+   "player": "Luka Dončić",
+   "team": "LAL",
+   "min": 2289,
+   "v12": 2.74,
+   "actual": 10.81,
+   "projected": 6.73
+  },
+  {
+   "rank": 13,
+   "player": "Chet Holmgren",
+   "team": "OKC",
+   "min": 1997,
+   "v12": 7.04,
+   "actual": 10.22,
+   "projected": 6.3
   },
   {
    "rank": 14,
+   "player": "Neemias Queta",
+   "team": "BOS",
+   "min": 1926,
+   "v12": 8.94,
+   "actual": 10.22,
+   "projected": 6.55
+  },
+  {
+   "rank": 15,
+   "player": "Bam Adebayo",
+   "team": "MIA",
+   "min": 2365,
+   "v12": 9.48,
+   "actual": 9.9,
+   "projected": 5.26
+  },
+  {
+   "rank": 16,
    "player": "Cedric Coward",
    "team": "MEM",
    "min": 1598,
    "v12": 5.98,
-   "actual": 9.55,
-   "projected": 9.55
-  },
-  {
-   "rank": 15,
-   "player": "Julian Champagnie",
-   "team": "SAS",
-   "min": 2266,
-   "v12": 7.63,
-   "actual": 9.51,
-   "projected": 5.17
-  },
-  {
-   "rank": 16,
-   "player": "Marcus Smart",
-   "team": "LAL",
-   "min": 1769,
-   "v12": 7.8,
-   "actual": 9.12,
-   "projected": 4.28
+   "actual": 9.66,
+   "projected": 9.66
   },
   {
    "rank": 17,
@@ -380,80 +380,80 @@
    "team": "DET",
    "min": 2172,
    "v12": 4.8,
-   "actual": 8.82,
-   "projected": 4.65
+   "actual": 9.49,
+   "projected": 5.23
   },
   {
    "rank": 18,
-   "player": "Austin Reaves",
-   "team": "LAL",
-   "min": 1762,
-   "v12": 4.76,
-   "actual": 8.46,
-   "projected": 4.97
+   "player": "Scottie Barnes",
+   "team": "TOR",
+   "min": 2681,
+   "v12": 4.54,
+   "actual": 9.23,
+   "projected": 5.4
   },
   {
    "rank": 19,
-   "player": "Dyson Daniels",
-   "team": "ATL",
-   "min": 2520,
-   "v12": 9.28,
-   "actual": 8.46,
-   "projected": 3.38
+   "player": "Marcus Smart",
+   "team": "LAL",
+   "min": 1769,
+   "v12": 7.8,
+   "actual": 9.21,
+   "projected": 4.39
   },
   {
    "rank": 20,
-   "player": "Bam Adebayo",
-   "team": "MIA",
-   "min": 2365,
-   "v12": 9.48,
-   "actual": 8.45,
-   "projected": 3.68
+   "player": "Julian Champagnie",
+   "team": "SAS",
+   "min": 2266,
+   "v12": 7.63,
+   "actual": 9.12,
+   "projected": 4.89
   },
   {
    "rank": 21,
-   "player": "Nickeil Alexander-Walker",
-   "team": "ATL",
-   "min": 2603,
-   "v12": 3.88,
-   "actual": 8.4,
-   "projected": 3.58
-  },
-  {
-   "rank": 22,
-   "player": "Neemias Queta",
-   "team": "BOS",
-   "min": 1926,
-   "v12": 8.94,
-   "actual": 8.37,
-   "projected": 4.92
-  },
-  {
-   "rank": 23,
    "player": "Jalen Duren",
    "team": "DET",
    "min": 1976,
    "v12": 4.63,
-   "actual": 8.17,
-   "projected": 4.09
+   "actual": 9.04,
+   "projected": 4.58
+  },
+  {
+   "rank": 22,
+   "player": "Austin Reaves",
+   "team": "LAL",
+   "min": 1762,
+   "v12": 4.76,
+   "actual": 8.91,
+   "projected": 5.44
+  },
+  {
+   "rank": 23,
+   "player": "Ausar Thompson",
+   "team": "DET",
+   "min": 1896,
+   "v12": 3.39,
+   "actual": 8.8,
+   "projected": 4.95
   },
   {
    "rank": 24,
-   "player": "Devin Booker",
-   "team": "PHX",
-   "min": 2146,
-   "v12": 7.5,
-   "actual": 7.9,
-   "projected": 4.1
+   "player": "Desmond Bane",
+   "team": "ORL",
+   "min": 2756,
+   "v12": 4.06,
+   "actual": 8.53,
+   "projected": 2.83
   },
   {
    "rank": 25,
-   "player": "Moussa Diabaté",
-   "team": "CHA",
-   "min": 1899,
-   "v12": 12.36,
-   "actual": 7.89,
-   "projected": 6.55
+   "player": "Pascal Siakam",
+   "team": "IND",
+   "min": 2057,
+   "v12": 3.17,
+   "actual": 8.35,
+   "projected": 4.64
   }
  ],
  "projected": [
@@ -463,8 +463,8 @@
    "team": "DEN",
    "min": 2265,
    "v12": 12.52,
-   "actual": 15.95,
-   "projected": 14.04
+   "actual": 17.69,
+   "projected": 15.69
   },
   {
    "rank": 2,
@@ -472,8 +472,8 @@
    "team": "SAS",
    "min": 1866,
    "v12": 15.48,
-   "actual": 14.05,
-   "projected": 11.55
+   "actual": 13.82,
+   "projected": 11.17
   },
   {
    "rank": 3,
@@ -481,8 +481,8 @@
    "team": "OKC",
    "min": 2259,
    "v12": 10.37,
-   "actual": 16.26,
-   "projected": 10.85
+   "actual": 15.43,
+   "projected": 10.61
   },
   {
    "rank": 4,
@@ -490,26 +490,26 @@
    "team": "LAC",
    "min": 2085,
    "v12": 14.17,
-   "actual": 12.07,
-   "projected": 10.07
+   "actual": 12.2,
+   "projected": 10.35
   },
   {
    "rank": 5,
-   "player": "Giannis Antetokounmpo",
-   "team": "MIL",
-   "min": 1039,
-   "v12": 13.27,
-   "actual": 10.86,
-   "projected": 9.7
-  },
-  {
-   "rank": 6,
    "player": "Cedric Coward",
    "team": "MEM",
    "min": 1598,
    "v12": 5.98,
-   "actual": 9.55,
-   "projected": 9.55
+   "actual": 9.66,
+   "projected": 9.66
+  },
+  {
+   "rank": 6,
+   "player": "Giannis Antetokounmpo",
+   "team": "MIL",
+   "min": 1039,
+   "v12": 13.27,
+   "actual": 11.73,
+   "projected": 9.38
   },
   {
    "rank": 7,
@@ -517,8 +517,8 @@
    "team": "DEN",
    "min": 1005,
    "v12": 9.43,
-   "actual": 7.17,
-   "projected": 8.57
+   "actual": 8.09,
+   "projected": 8.93
   },
   {
    "rank": 8,
@@ -526,8 +526,8 @@
    "team": "ORL",
    "min": 1019,
    "v12": 3.17,
-   "actual": 5.71,
-   "projected": 7.82
+   "actual": 5.68,
+   "projected": 8.13
   },
   {
    "rank": 9,
@@ -535,26 +535,26 @@
    "team": "UTA",
    "min": 1443,
    "v12": 10.24,
-   "actual": 13.41,
-   "projected": 7.65
+   "actual": 12.62,
+   "projected": 7.44
   },
   {
    "rank": 10,
-   "player": "Egor Dëmin",
-   "team": "BKN",
-   "min": 1308,
-   "v12": 4.44,
-   "actual": 7.21,
+   "player": "Christian Braun",
+   "team": "DEN",
+   "min": 1399,
+   "v12": 3.89,
+   "actual": 12.28,
    "projected": 7.21
   },
   {
    "rank": 11,
-   "player": "Chet Holmgren",
-   "team": "OKC",
-   "min": 1997,
-   "v12": 7.04,
-   "actual": 10.59,
-   "projected": 7.03
+   "player": "Egor Dëmin",
+   "team": "BKN",
+   "min": 1308,
+   "v12": 4.44,
+   "actual": 6.8,
+   "projected": 6.8
   },
   {
    "rank": 12,
@@ -562,125 +562,125 @@
    "team": "LAL",
    "min": 2289,
    "v12": 2.74,
-   "actual": 10.64,
-   "projected": 6.56
+   "actual": 10.81,
+   "projected": 6.73
   },
   {
    "rank": 13,
-   "player": "Moussa Diabaté",
-   "team": "CHA",
-   "min": 1899,
-   "v12": 12.36,
-   "actual": 7.89,
-   "projected": 6.55
+   "player": "Derrick White",
+   "team": "BOS",
+   "min": 2625,
+   "v12": 8.34,
+   "actual": 11.69,
+   "projected": 6.58
   },
   {
    "rank": 14,
-   "player": "Jrue Holiday",
-   "team": "POR",
-   "min": 1560,
-   "v12": 8.71,
-   "actual": 11.56,
-   "projected": 6.45
+   "player": "Neemias Queta",
+   "team": "BOS",
+   "min": 1926,
+   "v12": 8.94,
+   "actual": 10.22,
+   "projected": 6.55
   },
   {
    "rank": 15,
-   "player": "Christian Braun",
-   "team": "DEN",
-   "min": 1399,
-   "v12": 3.89,
-   "actual": 10.91,
-   "projected": 6.45
-  },
-  {
-   "rank": 16,
    "player": "Cameron Johnson",
    "team": "DEN",
    "min": 1647,
    "v12": 4.86,
-   "actual": 9.71,
-   "projected": 6.07
+   "actual": 10.93,
+   "projected": 6.55
   },
   {
-   "rank": 17,
+   "rank": 16,
    "player": "Michael Porter Jr.",
    "team": "BKN",
    "min": 1689,
    "v12": 8.44,
-   "actual": 11.21,
-   "projected": 5.69
+   "actual": 11.65,
+   "projected": 6.55
+  },
+  {
+   "rank": 17,
+   "player": "Jrue Holiday",
+   "team": "POR",
+   "min": 1560,
+   "v12": 8.71,
+   "actual": 10.9,
+   "projected": 6.37
   },
   {
    "rank": 18,
-   "player": "Oso Ighodaro",
-   "team": "PHX",
-   "min": 1808,
-   "v12": 7.65,
-   "actual": 7.33,
-   "projected": 5.68
+   "player": "Kentavious Caldwell-Pope",
+   "team": "MEM",
+   "min": 1088,
+   "v12": -0.04,
+   "actual": 4.15,
+   "projected": 6.36
   },
   {
    "rank": 19,
-   "player": "Paul George",
-   "team": "PHI",
-   "min": 1135,
-   "v12": 3.03,
-   "actual": 4.06,
-   "projected": 5.64
+   "player": "Chet Holmgren",
+   "team": "OKC",
+   "min": 1997,
+   "v12": 7.04,
+   "actual": 10.22,
+   "projected": 6.3
   },
   {
    "rank": 20,
-   "player": "Donovan Mitchell",
-   "team": "CLE",
-   "min": 2342,
-   "v12": 5.56,
-   "actual": 7.61,
-   "projected": 5.54
+   "player": "Moussa Diabaté",
+   "team": "CHA",
+   "min": 1899,
+   "v12": 12.36,
+   "actual": 6.92,
+   "projected": 6.18
   },
   {
    "rank": 21,
-   "player": "Isaiah Hartenstein",
-   "team": "OKC",
-   "min": 1137,
-   "v12": 3.63,
-   "actual": 6.48,
-   "projected": 5.41
+   "player": "Kon Knueppel",
+   "team": "CHA",
+   "min": 2551,
+   "v12": 2.88,
+   "actual": 5.74,
+   "projected": 5.74
   },
   {
    "rank": 22,
-   "player": "VJ Edgecombe",
-   "team": "PHI",
-   "min": 2623,
-   "v12": 1.36,
-   "actual": 5.38,
-   "projected": 5.38
-  },
-  {
-   "rank": 23,
-   "player": "Joel Embiid",
-   "team": "PHI",
-   "min": 1201,
-   "v12": 6.58,
-   "actual": 6.36,
-   "projected": 5.37
-  },
-  {
-   "rank": 24,
    "player": "Donovan Clingan",
    "team": "POR",
    "min": 2094,
    "v12": -1.88,
-   "actual": 7.67,
-   "projected": 5.25
+   "actual": 8.23,
+   "projected": 5.55
+  },
+  {
+   "rank": 23,
+   "player": "Paul George",
+   "team": "PHI",
+   "min": 1135,
+   "v12": 3.03,
+   "actual": 4.17,
+   "projected": 5.5
+  },
+  {
+   "rank": 24,
+   "player": "Austin Reaves",
+   "team": "LAL",
+   "min": 1762,
+   "v12": 4.76,
+   "actual": 8.91,
+   "projected": 5.44
   },
   {
    "rank": 25,
-   "player": "Jimmy Butler III",
-   "team": "GSW",
-   "min": 1182,
-   "v12": 12.99,
-   "actual": 6.52,
-   "projected": 5.21
+   "player": "Scottie Barnes",
+   "team": "TOR",
+   "min": 2681,
+   "v12": 4.54,
+   "actual": 9.23,
+   "projected": 5.4
   }
  ]
 }

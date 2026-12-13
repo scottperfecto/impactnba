@@ -33,6 +33,7 @@ def arrays(rows):
     n = len(keep)
     d = {"gid": np.array([int(r[0]) for r in keep], np.int64), "off": np.array([int(r[3]) for r in keep], np.int64),
          "dfn": np.array([int(r[4]) for r in keep], np.int64), "pts": np.array([r[8] for r in keep], float),
+         "w": np.array([r[13] if len(r) > 13 else 1.0 for r in keep], float),   # possession share (pbpstats attribution)
          "off5": np.array([sorted(int(x) for x in L(r[5])) for r in keep], np.int64).reshape(n, 5),
          "def5": np.array([sorted(int(x) for x in L(r[6])) for r in keep], np.int64).reshape(n, 5)}
     sh = [(k, int(p or 0), int(t or 0), kind, made) for k, r in enumerate(keep) for p, t, kind, made in r[10]]
@@ -60,8 +61,9 @@ def history_3p(summaries):
 
 
 def adjusted_points(d, hist3, use_b):
-    """per-possession points as the offense sees them and as the defense sees them"""
-    pts = d["pts"]; n = len(pts); pO, pD = pts.copy(), pts.copy()
+    """per row: points as the offense sees them and as the defense sees them (a row is one lineup pair's part of a
+    possession; per-possession adjustments are scaled by its possession share w)"""
+    pts = d["pts"]; pw = d["w"]; n = len(pts); pO, pD = pts.copy(), pts.copy()
     r, pid, tid, kind, made = d["sh_row"], d["sh_pid"], d["sh_tid"], d["sh_kind"], d["sh_made"]
     t3 = kind == 3; ft = kind == 1
     lg3 = made[t3].mean(); lgf = made[ft].mean()
@@ -84,10 +86,10 @@ def adjusted_points(d, hist3, use_b):
         io, idd = inv[:off5.size].reshape(-1, 5), inv[off5.size:].reshape(-1, 5)
         rr = np.repeat(np.arange(n), 5)
         X = sp.csr_matrix((np.r_[np.ones(5 * n), -np.ones(5 * n)], (np.r_[rr, rr], np.r_[io.ravel(), m + idd.ravel()])), shape=(n, 2 * m))
-        y = 100 * pts; mu = y.mean()
-        b = np.linalg.solve((X.T @ X).toarray() + B_RIDGE * np.eye(2 * m), X.T @ (y - mu))
-        SO = b[:m][io].sum(1); SD = b[m:][idd].sum(1); SO -= SO.mean(); SD -= SD.mean()
-        pO += SD / 100; pD -= SO / 100                         # offense credited for a good defense faced, and vice versa
+        y = 100 * pts / np.maximum(pw, 1e-9); y[pw <= 0] = 0.0; mu = (pw * y).sum() / pw.sum(); XtW = X.T.multiply(pw).tocsr()
+        b = np.linalg.solve((XtW @ X).toarray() + B_RIDGE * np.eye(2 * m), XtW @ (y - mu))
+        SO = b[:m][io].sum(1); SD = b[m:][idd].sum(1); SO -= (pw * SO).sum() / pw.sum(); SD -= (pw * SD).sum() / pw.sum()
+        pO += pw * SD / 100; pD -= pw * SO / 100               # offense credited for a good defense faced, and vice versa
     return pO, pD
 
 
@@ -104,10 +106,10 @@ class Team:
 
 
 def teams(d, pO, pD):
-    acc = collections.defaultdict(dict)
+    acc = collections.defaultdict(dict); pw = d["w"]
     for k, (o5, d5) in enumerate(zip(map(tuple, d["off5"]), map(tuple, d["def5"]))):
-        a = acc[d["off"][k]].setdefault((o5, d["gid"][k]), [0.0, 0.0, 0.0, 0.0]); a[0] += 1; a[2] += pO[k]
-        b = acc[d["dfn"][k]].setdefault((d5, d["gid"][k]), [0.0, 0.0, 0.0, 0.0]); b[1] += 1; b[3] += pD[k]
+        a = acc[d["off"][k]].setdefault((o5, d["gid"][k]), [0.0, 0.0, 0.0, 0.0]); a[0] += pw[k]; a[2] += pO[k]
+        b = acc[d["dfn"][k]].setdefault((d5, d["gid"][k]), [0.0, 0.0, 0.0, 0.0]); b[1] += pw[k]; b[3] += pD[k]
     return {int(t): Team(list(A), np.array(list(A.values()))) for t, A in acc.items()}
 
 
@@ -127,7 +129,8 @@ def breakdown(T):
     Offense: piece(T) = shareO(T) x (team ORtg with both on - team ORtg with T on and him off), where shareO(T) is
     T's part of his offensive teammate slots (4 per possession, so shares add up to 1); the same for defense.
     mix = on/off - sum of pieces. Returns {pid: (pieces, mix)} with
-    pieces {tid: [shareO, shareD, pieceO, pieceD, poss together, poss T without him]} and mix [O, D]."""
+    pieces {tid: [shareO, shareD, pieceO, pieceD, poss together, poss T without him]} and mix [O, D].
+    season() appends [raw pieceO, raw pieceD, shooting-fix-only pieceO, pieceD] for the card's reconciliation."""
     O, D = onoff(T); out = {}
     n = len(T.ids); onpos = (T.op + T.dp)
     for a in range(n):
@@ -169,7 +172,7 @@ def season(rows, prior_summaries):
         assert Tr.ids == Ta.ids == Tb.ids
         rO, rD = onoff(Tr); aO, aD = onoff(Ta); bO, bD = onoff(Tb); poss = Tb.poss
         g = poss / (poss + G1_K); actO, actD = bO * g, bD * g
-        bd = breakdown(Tb); rows_t = []
+        bd = breakdown(Tb); bdr = breakdown(Tr); bda = breakdown(Ta); rows_t = []
         for k, pid in enumerate(Tb.ids):
             if pid in prior:
                 w = poss[k] / (poss[k] + P_K)
@@ -177,6 +180,9 @@ def season(rows, prior_summaries):
             else:
                 pO, pD, share = actO[k], actD[k], None
             pieces, mix = bd[pid]
+            for tid, q in pieces.items():     # same teammate's piece before any fix and with the shooting fix only
+                r_, a_ = bdr[pid][0].get(tid), bda[pid][0].get(tid)
+                q += [r_[2] if r_ else 0.0, r_[3] if r_ else 0.0, a_[2] if a_ else 0.0, a_[3] if a_ else 0.0]
             rows_t.append({"id": str(int(pid)), "poss": round(float(poss[k])),
                            "raw": [round(float(rO[k]), 2), round(float(rD[k]), 2)],
                            "adj": [round(float(bO[k]), 2), round(float(bD[k]), 2)],
