@@ -1,0 +1,29 @@
+== pooled values (dev seasons)
+  raw   K0     stab 0.077  pred 0.060  acc 10.218
+  v12   K0     stab 0.087  pred 0.071  acc 12.240
+  A     K0     stab 0.097  pred 0.044  acc 8.035
+  A     K400   stab 0.095  pred 0.097  acc 6.569
+  A     K1000  stab 0.100  pred 0.101  acc 6.069
+  A     K3000  stab 0.107  pred 0.103  acc 5.586
+  A+B1  K0     stab 0.162  pred 0.029  acc 5.541
+  A+B1  K400   stab 0.175  pred 0.070  acc 4.416
+  A+B1  K1000  stab 0.187  pred 0.075  acc 4.054
+  A+B1  K3000  stab 0.201  pred 0.078  acc 3.703
+  A+B2  K0     stab 0.192  pred 0.020  acc 5.597
+  A+B2  K400   stab 0.206  pred 0.082  acc 4.634
+  A+B2  K1000  stab 0.219  pred 0.088  acc 4.235
+  A+B2  K3000  stab 0.234  pred 0.092  acc 3.854
+  regular-season Actual IMPACT as predictor (info): pred 0.066
+== rule 1: A vs raw
+  stab 0.097 vs 0.077  diff +0.019 [-0.026, +0.064]  helped 11/21
+  pred 0.044 vs 0.060  diff -0.016 [-0.057, +0.019]  helped 9/21
+  A kept: False
+== rule 2: B on top of raw
+  skipped (A not kept); B would be tested on raw
+== rule 3: G1 on raw
+  folds chose: [('raw', 400), ('raw', 400), ('raw', 400), ('raw', 3000), ('raw', 400)]
+  pred 0.089 vs 0.060  diff +0.029 [-0.041, +0.101]  helped 10/21
+  (info) stab 0.119 vs 0.077  diff +0.041 [-0.002, +0.086]  helped 15/21
+  G1 K: 0
+== playoff candidate: raw K 0
+PODEVDONE

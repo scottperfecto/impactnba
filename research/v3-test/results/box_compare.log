@@ -1,0 +1,30 @@
+2012-13 done
+2013-14 done
+2014-15 done
+2015-16 done
+2016-17 done
+2017-18 done
+2018-19 done
+2020-21 done
+2021-22 done
+2022-23 done
+== stab (first half vs second half)
+  raw       0.336
+  actual    0.552
+  projected 0.714
+  box       0.815
+  projected vs box: 0.714 vs 0.815  diff -0.101 [-0.135, -0.068]  helped 0/10
+  actual vs box: 0.552 vs 0.815  diff -0.263 [-0.302, -0.225]  helped 0/10
+  raw vs box: 0.336 vs 0.815  diff -0.479 [-0.534, -0.427]  helped 0/10
+   2010s: raw 0.371  actual 0.595  projected 0.752  box 0.814
+   2020s: raw 0.238  actual 0.401  projected 0.592  box 0.819
+== pred (first 84 days -> rest of season)
+  raw       0.242
+  actual    0.380
+  projected 0.518
+  box       0.338
+  projected vs box: 0.518 vs 0.338  diff +0.180 [+0.100, +0.263]  helped 9/10
+  actual vs box: 0.380 vs 0.338  diff +0.042 [-0.027, +0.116]  helped 6/10
+  raw vs box: 0.242 vs 0.338  diff -0.097 [-0.165, -0.029]  helped 2/10
+   2010s: raw 0.293  actual 0.426  projected 0.582  box 0.347
+   2020s: raw 0.095  actual 0.286  projected 0.383  box 0.284

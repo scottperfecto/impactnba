@@ -11,7 +11,7 @@ import sys, os, json, gzip, glob, pickle, datetime as dt
 import numpy as np
 
 S = "/tmp/claude-0/s/677346600498/scratchpad"
-OUT = f"{S}/rebuild/data"
+OUT = f"{S}/rebuild3/h/data"
 ZIP = f"{S}/pbpzip/response_data/game_details"
 
 def garbage(period, secs, margin):
@@ -31,13 +31,13 @@ def old_dates(season):
 
 def source(season):
     y = int(season[:4])
-    if y <= 2018: return f"{S}/olddata/pp2/pp_{season}.json.gz", old_dates(season), True
+    if y <= 2018: return f"{S}/rebuild3/pp/pp_{season}.json.gz", old_dates(season), True
     if y in (2020, 2021, 2022):
         G = {g["GameId"]: g["Date"] for g in json.load(gzip.open(f"{S}/holdout/ha_{season}.json.gz", "rt"))["games"]}
-        return f"{S}/holdout/pp_{season}.json.gz", G, False
+        return f"{S}/rebuild3/pp_live/pp_{season}.json.gz", G, False
     if y in (2023, 2024, 2025):
         G = {g["GameId"]: g["Date"] for g in json.load(open(f"{S}/study/games_{season}.json"))["results"]}
-        return f"{S}/study/pp/pp_{season}.json.gz", G, False
+        return f"{S}/rebuild3/pp_live/pp_{season}.json.gz", G, False
     raise ValueError(season)
 
 def build(season):
@@ -49,7 +49,7 @@ def build(season):
     dropped = sum(1 for r in rows if r[0] in G) - len(keep)
     n = len(keep)
     out = {k: np.zeros(n, t) for k, t in [("gid", np.int64), ("day", np.int16), ("period", np.int8), ("clock", np.float32),
-                                          ("off", np.int64), ("dfn", np.int64), ("margin", np.int16), ("pts", np.int16), ("garbage", bool)]}
+                                          ("off", np.int64), ("dfn", np.int64), ("margin", np.int16), ("pts", np.float32), ("w", np.float32), ("garbage", bool)]}
     out["off5"] = np.zeros((n, 5), np.int64); out["def5"] = np.zeros((n, 5), np.int64)
     out["stint"] = np.full((n, 10), np.nan, np.float32)
     sh = [[], [], [], [], []]
@@ -59,7 +59,7 @@ def build(season):
         o5 = sorted(int(x) for x in (r[5] if isinstance(r[5], list) else r[5].split("-")))
         d5 = sorted(int(x) for x in (r[6] if isinstance(r[6], list) else r[6].split("-")))
         out["gid"][k] = int(r[0]); out["day"][k] = (dt.date.fromisoformat(G[r[0]]) - st).days; out["period"][k] = p
-        out["clock"][k] = clock; out["off"][k] = r[3]; out["dfn"][k] = r[4]; out["margin"][k] = r[7]; out["pts"][k] = r[8]
+        out["clock"][k] = clock; out["off"][k] = r[3]; out["dfn"][k] = r[4]; out["margin"][k] = r[7]; out["pts"][k] = r[8]; out["w"][k] = r[13]
         out["garbage"][k] = garbage(p, clock, r[7]); out["off5"][k] = o5; out["def5"][k] = d5
         if old and len(r) > 12:
             ent = r[12]; t0 = r[2]

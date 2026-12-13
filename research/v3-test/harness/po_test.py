@@ -3,17 +3,17 @@ Every window is per team: that team's playoff games (both teams' possessions). R
 shooting averages (A) for a team use only its window, plus that season's regular season where the plan says so."""
 import sys, os, json, gzip, pickle, collections, numpy as np, scipy.sparse as sp
 sys.path.insert(0, "/home/claude/impactnba/scripts/v3"); sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/study")
-sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild")
+sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h")
 import v3
 from study import Half, impact as impact_v1
 from report import lin_groups, stab_groups, skill_from, corr_from
 
 S = "/tmp/claude-0/s/677346600498/scratchpad"; REPO = "/home/claude/impactnba"
-CACHE = f"{S}/rebuild/cache_po"; os.makedirs(CACHE, exist_ok=True)
+CACHE = f"{S}/rebuild3/h/cache_po"; os.makedirs(CACHE, exist_ok=True)
 def prev(s, k): y = int(s[:4]) - k; return f"{y}-{str(y + 1)[2:]}"
 
 def po_rows(s):
-    f = f"{S}/olddata/po/pp_{s}.json.gz" if int(s[:4]) <= 2018 else f"{REPO}/data/v3/pp_po/pp_{s}.json.gz"
+    f = f"{S}/rebuild3/po/pp_{s}.json.gz" if int(s[:4]) <= 2018 else f"{S}/rebuild3/pp_po_live/pp_{s}.json.gz"
     return json.load(gzip.open(f, "rt"))["rows"]
 
 def summary(s):
@@ -24,7 +24,7 @@ class Season:
     def __init__(self, s):
         self.s = s
         self.d = v3.arrays(po_rows(s))
-        self.reg = v3.arrays(json.load(gzip.open(f"{S}/v3pp/pp_{s}.json.gz", "rt"))["rows"])
+        self.reg = v3.arrays(json.load(gzip.open(f"{S}/rebuild3/pp/pp_{s}.json.gz" if int(s[:4]) <= 2018 else f"{S}/rebuild3/pp_live/pp_{s}.json.gz", "rt"))["rows"])
         H = collections.defaultdict(lambda: [0.0, 0.0])                # shooter history: this regular season 3, then 2, 1
         for wt, ss in ((3, s), (2, prev(s, 1)), (1, prev(s, 2))):
             for pid, v in summary(ss).items(): H[int(pid)][0] += wt * v[4]; H[int(pid)][1] += wt * v[5]
@@ -35,9 +35,9 @@ class Season:
         for t, m in zip(r["sh_tid"][ft], r["sh_made"][ft]): self.regTF[t][0] += m; self.regTF[t][1] += 1
         ids = np.unique(np.concatenate([r["off5"].ravel(), r["def5"].ravel(), self.d["off5"].ravel(), self.d["def5"].ravel()]))
         self.ix = {int(p): k for k, p in enumerate(ids)}; self.m = len(ids)
-        Xr = self.X(r["off5"], r["def5"]); yr = 100 * r["pts"]
-        self.reg_XtX = (Xr.T @ Xr).toarray(); self.reg_Xty = Xr.T @ yr; self.reg_X1 = np.asarray(Xr.sum(0)).ravel()
-        self.reg_sy, self.reg_n = yr.sum(), len(yr)
+        Xr = self.X(r["off5"], r["def5"]); wr = r["w"]; yr = 100 * r["pts"] * (wr > 0)     # weighted by possession share (Dec 13 fix)
+        self.reg_XtX = (Xr.T.multiply(wr) @ Xr).toarray(); self.reg_Xty = Xr.T @ yr; self.reg_X1 = Xr.T @ wr
+        self.reg_sy, self.reg_n = yr.sum(), wr.sum()
         G = collections.defaultdict(set)
         for g, o, df in zip(self.d["gid"], self.d["off"], self.d["dfn"]): G[int(o)].add(int(g)); G[int(df)].add(int(g))
         self.games = {t: sorted(v) for t, v in G.items()}
@@ -49,7 +49,7 @@ class Season:
 
     def sub(self, mask):
         d = self.d; keep = mask[d["sh_row"]]; newix = np.cumsum(mask) - 1
-        out = {k: d[k][mask] for k in ("gid", "off", "dfn", "pts", "off5", "def5")}
+        out = {k: d[k][mask] for k in ("gid", "off", "dfn", "pts", "w", "off5", "def5")}
         out.update(sh_row=newix[d["sh_row"][keep]], sh_pid=d["sh_pid"][keep], sh_tid=d["sh_tid"][keep], sh_kind=d["sh_kind"][keep], sh_made=d["sh_made"][keep])
         return out
 
@@ -72,14 +72,14 @@ class Season:
             np.add.at(eo, r[t3], 3 * p3[t3] - 3 * made[t3]); np.add.at(ed, r[t3], 3 * tt3[t3] - 3 * made[t3]); np.add.at(ed, r[ft], ttf[ft] - made[ft])
             pO += (1 - v3.A_KEEP) * eo; pD += (1 - v3.A_KEEP) * ed
         if B:
-            Xw = self.X(w["off5"], w["def5"]); yw = 100 * pts
-            XtX = (Xw.T @ Xw).toarray(); Xty = Xw.T @ yw; X1 = np.asarray(Xw.sum(0)).ravel(); sy, nn = yw.sum(), len(yw)
+            Xw = self.X(w["off5"], w["def5"]); pw = w["w"]; yw = 100 * pts * (pw > 0)
+            XtX = (Xw.T.multiply(pw) @ Xw).toarray(); Xty = Xw.T @ yw; X1 = Xw.T @ pw; sy, nn = yw.sum(), pw.sum()
             if B == "B2": XtX = XtX + self.reg_XtX; Xty = Xty + self.reg_Xty; X1 = X1 + self.reg_X1; sy += self.reg_sy; nn += self.reg_n
             mu = sy / nn
             b = np.linalg.solve(XtX + v3.B_RIDGE * np.eye(2 * self.m), Xty - mu * X1)
             io = np.vectorize(self.ix.get)(w["off5"]); idd = np.vectorize(self.ix.get)(w["def5"])
-            SO = b[:self.m][io].sum(1); SD = b[self.m:][idd].sum(1); SO -= SO.mean(); SD -= SD.mean()
-            pO += SD / 100; pD -= SO / 100
+            SO = b[:self.m][io].sum(1); SD = b[self.m:][idd].sum(1); SO -= (pw * SO).sum() / pw.sum(); SD -= (pw * SD).sum() / pw.sum()
+            pO += pw * SD / 100; pD -= pw * SO / 100
         return pO, pD
 
     def rate(self, t, games, cfg):
@@ -87,9 +87,9 @@ class Season:
         mask = np.isin(self.d["gid"], list(games)); w = self.sub(mask)
         if cfg == "v12":
             acc = collections.defaultdict(lambda: [0.0] * 5)
-            for o, df, o5, d5, p in zip(w["off"], w["dfn"], map(tuple, w["off5"]), map(tuple, w["def5"]), w["pts"]):
-                if o == t: x = acc[tuple(map(str, o5))]; x[0] += 1; x[2] += p
-                elif df == t: x = acc[tuple(map(str, d5))]; x[1] += 1; x[3] += p
+            for o, df, o5, d5, p, q in zip(w["off"], w["dfn"], map(tuple, w["off5"]), map(tuple, w["def5"]), w["pts"], w["w"]):
+                if o == t: x = acc[tuple(map(str, o5))]; x[0] += q; x[2] += p
+                elif df == t: x = acc[tuple(map(str, d5))]; x[1] += q; x[3] += p
             h = Half(dict(acc)); v = np.nan_to_num(impact_v1(h, "base", 0)); T = v3.teams(w, w["pts"], w["pts"])[t]
             pm = dict(zip(T.ids, T.poss)); return {int(i): (float(x), float(pm.get(int(i), 0))) for i, x in zip(h.ids, v)}
         A = cfg.startswith("A"); B = cfg.split("+")[1] if "+" in cfg else None
@@ -104,8 +104,8 @@ class Season:
     def lineup_target(self, t, games):
         mask = np.isin(self.d["gid"], list(games)); d = self.d; agg = collections.defaultdict(lambda: np.zeros(4))
         for k in np.where(mask)[0]:
-            if d["off"][k] == t: agg[tuple(d["off5"][k])] += (1, 0, d["pts"][k], 0)
-            elif d["dfn"][k] == t: agg[tuple(d["def5"][k])] += (0, 1, 0, d["pts"][k])
+            if d["off"][k] == t: agg[tuple(d["off5"][k])] += (d["w"][k], 0, d["pts"][k], 0)
+            elif d["dfn"][k] == t: agg[tuple(d["def5"][k])] += (0, d["w"][k], 0, d["pts"][k])
         Ls = [L for L, v in agg.items() if v[0] > 0 and v[1] > 0]
         if len(Ls) < 2: return None
         v = np.array([agg[L] for L in Ls]); y = 100 * (v[:, 2] / v[:, 0] - v[:, 3] / v[:, 1]); wt = (v[:, 0] + v[:, 1]) / 2

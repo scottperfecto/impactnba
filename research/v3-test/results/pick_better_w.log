@@ -1,0 +1,18 @@
+== set-aside seasons, lineups with 100+ possessions after day 84
+  raw        55.0%  [52.1, 57.9]  pairs 1,606
+  v12        54.0%  [51.0, 57.0]  pairs 1,606
+  dec10      58.5%  [55.9, 60.8]  pairs 1,606
+  actual     54.2%  [51.5, 56.8]  pairs 1,606
+  projected  55.8%  [52.8, 58.7]  pairs 1,606
+== set-aside seasons, lineups with 250+ possessions after day 84
+  raw        42.9%  [34.6, 51.6]  pairs 91
+  v12        45.1%  [35.0, 54.3]  pairs 91
+  dec10      49.5%  [39.5, 58.8]  pairs 91
+  actual     49.5%  [40.2, 58.2]  pairs 91
+  projected  49.5%  [38.7, 60.0]  pairs 91
+== set-aside, every pair of lineups with 30+ possessions after day 84, each pair weighted by the smaller lineup's possessions
+  raw        53.7%  [52.6, 54.8]
+  v12        53.7%  [52.5, 54.9]
+  dec10      54.3%  [53.2, 55.3]
+  actual     52.9%  [51.8, 54.0]
+  projected  54.1%  [53.0, 55.2]

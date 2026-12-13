@@ -1,6 +1,6 @@
 """(5) possession audit: rows dropped for bad lineups in the 2020s seasons. Report-only."""
 import sys, gzip, json, collections, datetime as dt, numpy as np
-sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild")
+sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h")
 from data import source
 L = lambda x: x if isinstance(x, list) else x.split("-")
 out = {}
@@ -27,4 +27,4 @@ for s in ("2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26"):
          "pts_per_poss_dropped": ppb, "pts_per_poss_kept": ppg}
     out[s] = o
     print(s, json.dumps(o, default=float))
-json.dump(out, open("/tmp/claude-0/s/677346600498/scratchpad/rebuild/skeptic_audit.json", "w"), indent=1, default=float)
+json.dump(out, open("/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h/skeptic_audit.json", "w"), indent=1, default=float)

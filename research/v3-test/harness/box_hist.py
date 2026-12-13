@@ -1,6 +1,6 @@
 """Exploratory (Dec 12): box rating given the same history and blend as Projected IMPACT. Logged, not a gate."""
 import sys, pickle, collections, numpy as np
-sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild"); sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/study")
+sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h"); sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/study")
 exec(open("box_compare.py").read().split("G = {m")[0])
 BOXS = set(SEAS)
 def box_full(p):

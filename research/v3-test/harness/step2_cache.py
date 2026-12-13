@@ -2,7 +2,7 @@
 G1, fades and priors are cheap post-transforms on these, so they are applied at report time (step2.py).
 Set-aside seasons are never loaded."""
 import os, sys, pickle, time, collections, numpy as np
-R = "/tmp/claude-0/s/677346600498/scratchpad/rebuild"
+R = "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h"
 sys.path.insert(0, R)
 import engine as E
 from season import load

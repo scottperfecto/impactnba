@@ -2,7 +2,7 @@
 (1) shrunk baseline  (2) Fix A steadiness without shared shooter history  (3) steadiness at 300+  (4) season-level bootstrap
 (5) possession audit is in skeptic_audit.py"""
 import os, sys, json, pickle, collections, numpy as np
-R = "/tmp/claude-0/s/677346600498/scratchpad/rebuild"
+R = "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h"
 sys.path.insert(0, R); sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/study")
 import engine as E
 from season import load

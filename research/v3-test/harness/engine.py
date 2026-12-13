@@ -23,8 +23,10 @@ def shots_in(d, mask):
     return newix[d["sh_row"][keep]], d["sh_pid"][keep], d["sh_tid"][keep], d["sh_kind"][keep], d["sh_made"][keep]
 
 def adjusted_points(d, mask, cfg):
-    """per-possession (weight, points as the offense sees them, points as the defense sees them)"""
-    pts = d["pts"][mask].astype(float); n = len(pts)
+    """per row (garbage weight, possession weight, points as the offense sees them, points as the defense sees them).
+    Dec 13 bug fix: rows are lineup pairs within a possession carrying pbpstats' possession share (pw) and the points
+    scored while they were on; per-possession adjustments are scaled by pw."""
+    pts = d["pts"][mask].astype(float); n = len(pts); pw = d["w"][mask].astype(float)
     w = np.where(d["garbage"][mask], cfg.get("D", 1.0), 1.0)
     pO, pD = pts.copy(), pts.copy()
     a = cfg.get("A", 1.0)
@@ -48,31 +50,32 @@ def adjusted_points(d, mask, cfg):
         pO += (1 - a) * eo; pD += (1 - a) * ed
     if cfg.get("C") == "sched":
         off, dfn = d["off"][mask], d["dfn"][mask]
-        lg = (w * pts).sum() / w.sum()
+        lg = (w * pts).sum() / (w * pw).sum()
         tO = collections.defaultdict(lambda: [0.0, 0.0]); tD = collections.defaultdict(lambda: [0.0, 0.0])
-        for o, df, p, ww in zip(off, dfn, pts, w): tO[o][0] += ww * p; tO[o][1] += ww; tD[df][0] += ww * p; tD[df][1] += ww
+        for o, df, p, ww, q in zip(off, dfn, pts, w, pw): tO[o][0] += ww * p; tO[o][1] += ww * q; tD[df][0] += ww * p; tD[df][1] += ww * q
         Oppp = np.array([tO[o][0] / tO[o][1] for o in off]); Dppp = np.array([tD[x][0] / tD[x][1] for x in dfn])
-        pO += lg - Dppp       # offense credited for facing a good defense
-        pD -= Oppp - lg       # defense forgiven for facing a good offense
+        pO += pw * (lg - Dppp)       # offense credited for facing a good defense
+        pD -= pw * (Oppp - lg)       # defense forgiven for facing a good offense
     if cfg.get("E") is not None:
         st = d["stint"][mask]; ok = ~np.isnan(st[:, 0])
         with np.errstate(all="ignore"):
             bo = np.clip(np.nan_to_num(np.nanmean(st[:, :5], 1) // 120).astype(int), 0, 5)
             bd = np.clip(np.nan_to_num(np.nanmean(st[:, 5:], 1) // 120).astype(int), 0, 5)
         eff = np.where(ok, cfg["E"]["a"][bo] + cfg["E"]["b"][bd], 0.0)
-        pO -= eff; pD -= eff
+        pO -= pw * eff; pD -= pw * eff
     if cfg.get("B"):
         off5, def5 = d["off5"][mask], d["def5"][mask]
         ids, inv = np.unique(np.concatenate([off5.ravel(), def5.ravel()]), return_inverse=True); m = len(ids)
         io, idd = inv[:off5.size].reshape(-1, 5), inv[off5.size:].reshape(-1, 5)
         rows = np.repeat(np.arange(n), 5)
         X = sp.csr_matrix((np.r_[np.ones(5 * n), -np.ones(5 * n)], (np.r_[rows, rows], np.r_[io.ravel(), m + idd.ravel()])), shape=(n, 2 * m))
-        y = 100 * pts; mu = (w * y).sum() / w.sum(); XtW = X.T.multiply(w).tocsr()
+        fw = w * pw; y = 100 * pts / np.maximum(pw, 1e-9); y[pw <= 0] = 0.0
+        mu = (fw * y).sum() / fw.sum(); XtW = X.T.multiply(fw).tocsr()
         b = np.linalg.solve((XtW @ X).toarray() + cfg["B"] * np.eye(2 * m), XtW @ (y - mu))
         SO = b[:m][io].sum(1); SD = b[m:][idd].sum(1)
-        SO -= (w * SO).sum() / w.sum(); SD -= (w * SD).sum() / w.sum()
-        pO += SD / 100; pD -= SO / 100
-    return w, pO, pD
+        SO -= (fw * SO).sum() / fw.sum(); SD -= (fw * SD).sum() / fw.sum()
+        pO += pw * SD / 100; pD -= pw * SO / 100
+    return w, pw, pO, pD
 
 class Team:
     """one team's lineup rows (lineup x game) in a window"""
@@ -86,14 +89,14 @@ class Team:
         self.poss = self.M.T @ (self.op + self.dp) / 2
 
 def teams(d, mask, cfg, raw=False):
-    if raw: w = np.ones(mask.sum()); pO = pD = d["pts"][mask].astype(float)
-    else: w, pO, pD = adjusted_points(d, mask, cfg)
+    if raw: w = np.ones(mask.sum()); pw = d["w"][mask].astype(float); pO = pD = d["pts"][mask].astype(float)
+    else: w, pw, pO, pD = adjusted_points(d, mask, cfg)
     acc = collections.defaultdict(dict)
     off, dfn, gid = d["off"][mask], d["dfn"][mask], d["gid"][mask]
     for k, (o5, d5) in enumerate(zip(map(tuple, d["off5"][mask]), map(tuple, d["def5"][mask]))):
         if w[k] == 0: continue
-        a = acc[off[k]].setdefault((o5, gid[k]), [0.0, 0.0, 0.0, 0.0]); a[0] += w[k]; a[2] += w[k] * pO[k]
-        b = acc[dfn[k]].setdefault((d5, gid[k]), [0.0, 0.0, 0.0, 0.0]); b[1] += w[k]; b[3] += w[k] * pD[k]
+        a = acc[off[k]].setdefault((o5, gid[k]), [0.0, 0.0, 0.0, 0.0]); a[0] += w[k] * pw[k]; a[2] += w[k] * pO[k]
+        b = acc[dfn[k]].setdefault((d5, gid[k]), [0.0, 0.0, 0.0, 0.0]); b[1] += w[k] * pw[k]; b[3] += w[k] * pD[k]
     out = {}
     for t, A in acc.items():
         keys = list(A); v = np.array([A[k] for k in keys])

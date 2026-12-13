@@ -1,6 +1,6 @@
 """Step 3: one final run on the set-aside seasons (signed-off plan + change log through Dec 12, 2026)."""
 import os, sys, json, pickle, collections, numpy as np
-R = "/tmp/claude-0/s/677346600498/scratchpad/rebuild"
+R = "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h"
 sys.path.insert(0, R); sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/study")
 import engine as E
 from season import load

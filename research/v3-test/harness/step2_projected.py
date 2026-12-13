@@ -1,6 +1,6 @@
 """Step 2 items 6-10 (Projected IMPACT), built on the final Actual IMPACT from step2_actual.json. Prediction only."""
 import sys, json
-sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild")
+sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h")
 from step2 import *
 
 act = json.load(open(f"{R}/step2_actual.json")); FA = act["final"]

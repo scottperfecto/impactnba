@@ -1,6 +1,6 @@
 """Step 2 items 1-4 (Actual IMPACT)."""
 import sys, json
-sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild")
+sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h")
 from step2 import *
 
 S = DEV; out = {}
@@ -51,4 +51,4 @@ if K:
 print("== final vs raw on/off")
 for m in ("pred", "stab"):
     r = head2head(final, A("raw", 0), S, m); out[f"final_vs_raw_{m}"] = r; print(f"  {m}:", fmt(r))
-json.dump(out, open("/tmp/claude-0/s/677346600498/scratchpad/rebuild/step2_actual.json", "w"), indent=1, default=str)
+json.dump(out, open("/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h/step2_actual.json", "w"), indent=1, default=str)

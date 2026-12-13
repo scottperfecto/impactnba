@@ -1,6 +1,6 @@
 """Step 2 item 5: weekly prediction test. Ratings from every game before week n, scored on week n's lineups (weeks 4+), pooled."""
 import sys, json
-sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild")
+sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h")
 from step2 import *
 
 act = json.load(open(f"{R}/step2_actual.json")); FA = act["final"]

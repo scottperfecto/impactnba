@@ -2,7 +2,7 @@
 seasons that have half-season box data (2012-13..2018-19, 2020-21..2022-23). Box data exists only by half
 (first 84 days / rest), so steadiness here is first half vs second half for every method."""
 import sys, pickle, numpy as np
-sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild"); sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/study")
+sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h"); sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/study")
 from step2 import *
 from step2_cache import cfg_for
 from season import load

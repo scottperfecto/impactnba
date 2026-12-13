@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import engine as E
 from season import load, measures
 
-R = "/tmp/claude-0/s/677346600498/scratchpad/rebuild"
+R = "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h"
 SET_ASIDE = {"2004-05", "2007-08", "2008-09", "2009-10"}
 DEV = ["2000-01", "2001-02", "2002-03", "2003-04", "2005-06", "2006-07", "2010-11", "2011-12", "2012-13", "2013-14",
        "2014-15", "2015-16", "2016-17", "2017-18", "2018-19", "2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26"]
@@ -14,6 +14,10 @@ OLD = [s for s in DEV if int(s[:4]) <= 2018]          # seasons with stint (entr
 def prev(s): y = int(s[:4]) - 1; return f"{y}-{str(y + 1)[2:]}"
 G2_OK = [s for s in DEV if prev(s) in DEV]            # starting point needs last season, and only from development seasons
 
+# Dec 13 re-run on corrected data: the settings that were kept, plus each dropped fix at the setting the site quotes
+GRID3 = {"base": [{}], "AR": [{"A": 0.25, "Acush": 100, "Ahist": "3yr321"}], "B4": [{"B": 100}],
+         "C": [{"C": "games"}, {"C": "sched"}], "D": [{"D": 0.5}, {"D": 0.0}], "E": [{"E": "fit"}],
+         "F": [{"F": 30000}, {"F": 1000}], "G1": [{"G1": 400}]}
 GRID = {"base": [{}],
         "A": [{"A": a} for a in (0.0, 0.25, 0.5, 0.75)],
         "B": [{"B": b} for b in (1000, 3000)],
@@ -27,6 +31,7 @@ GRID = {"base": [{}],
         # logged plan change Dec 11: own-3s target from the shooter's last three seasons (development seasons only), cushion grid
         "AR": [{"A": 0.25, "Acush": 100, "Ahist": "3yr321"}],   # logged plan change Dec 11: recency-weighted history
         "AH": [{"A": a, "Acush": c, "Ahist": h} for h in ("none", "3yr") for c in (100, 200, 400) for a in (0.25, 0.5)]}
+GRID.update(GRID3)
 key = lambda c: ",".join(f"{k}={v}" for k, v in sorted(c.items()) if not isinstance(v, dict)) or "raw"
 def shooter_totals(d):
     t3 = d["sh_kind"] == 3; out = {}
@@ -48,7 +53,7 @@ def stint_cells(d):
     st = d["stint"]; ok = ~np.isnan(st[:, 0])
     bo = np.clip((np.nanmean(st[ok, :5], 1) // 120).astype(int), 0, 5); bd = np.clip((np.nanmean(st[ok, 5:], 1) // 120).astype(int), 0, 5)
     S = np.zeros((6, 6)); N = np.zeros((6, 6))
-    np.add.at(S, (bo, bd), d["pts"][ok]); np.add.at(N, (bo, bd), 1)
+    np.add.at(S, (bo, bd), d["pts"][ok]); np.add.at(N, (bo, bd), d["w"][ok])
     return S, N
 
 def fit_fresh(cells):

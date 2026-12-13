@@ -1,6 +1,6 @@
 """Step 2 items 11-12: Projected IMPACT's base."""
 import sys, json
-sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild")
+sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h")
 from step2 import *
 from season import load
 S = G2_OK

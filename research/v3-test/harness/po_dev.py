@@ -1,6 +1,6 @@
 """Playoff test, development seasons: rules 1-3 of the signed-off addendum."""
 import sys, json
-sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild")
+sys.path.insert(0, "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h")
 from po_test import *
 from run import DEV
 from report import FOLDS
@@ -48,4 +48,4 @@ if r["pred"]["ci90"][0] > 0:
     top = max(pp.values()); K = max([k for k in pp if top - pp[k] <= 0.002], key=lambda k: stb[k])
 print("  G1 K:", K)
 out["final"] = {"cfg": base, "K": K}; print("== playoff candidate:", base, "K", K)
-json.dump(out, open("/tmp/claude-0/s/677346600498/scratchpad/rebuild/po_dev.json", "w"), indent=1, default=str)
+json.dump(out, open("/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h/po_dev.json", "w"), indent=1, default=str)

@@ -1,5 +1,5 @@
 import pickle, time, numpy as np, engine as E
-D = "/tmp/claude-0/s/677346600498/scratchpad/rebuild/data"
+D = "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h/data"
 def load(s): return pickle.load(open(f"{D}/{s}.pkl", "rb"))
 def measures(d, cfg, season, prior=None):
     blk = d["day"] // 14; n = len(d["pts"]); allm = np.ones(n, bool)

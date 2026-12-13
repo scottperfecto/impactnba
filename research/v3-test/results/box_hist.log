@@ -1,0 +1,23 @@
+2013-14 done
+2014-15 done
+2015-16 done
+2016-17 done
+2017-18 done
+2018-19 done
+2020-21 done
+2021-22 done
+2022-23 done
+== pred
+  projected        0.521
+  box              0.333
+  box+hist K1500   0.355
+  box+hist K3000   0.349
+  box+hist K6000   0.341
+  projected vs box+hist K1500: 0.521 vs 0.355  diff +0.166 [+0.079, +0.249]  helped 8/9
+== stab
+  projected        0.710
+  box              0.820
+  box+hist K1500   0.903
+  box+hist K3000   0.932
+  box+hist K6000   0.953
+  projected vs box+hist K1500: 0.710 vs 0.903  diff -0.193 [-0.225, -0.163]  helped 0/9

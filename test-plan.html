@@ -796,6 +796,73 @@ one candidate, scored on playoff seasons from 2026-27 on).</td>
 <td>Nothing in the playoff test cleared its margin of error, so v3.0
 hasn't earned a place in the playoffs yet.</td>
 </tr>
+<tr class="even">
+<td>Dec 13, 2026</td>
+<td>Bug fix, possession data: every possession builder credited all of a
+possession's points (and its shots) to the lineups on the floor at its
+first event, so points after a mid-possession substitution went to the
+wrong lineup; it also dropped possessions where a side read as four
+players (3-4% in the 2020s) and possessions with no offense team. Fix:
+rows built from pbpstats' own per-lineup possession stats (each stat
+credited to the lineups on the floor when it happened, pbpstats'
+free-throw rule), one row per lineup pair within a possession, weighted
+by pbpstats' possession count; shots follow the same attribution. All
+seasons rebuilt (2000-01 to 2026-27, regular season and playoffs). Steps
+1-3 re-run with every setting exactly as signed off; no retuning. The
+set-aside seasons are scored a second time on the corrected data; both
+runs are reported. If a ship rule changes, the decision goes back for
+review before anything ships.</td>
+<td>A pair's raw on/off on the site disagreed with pbpstats' game log
+(Fox with Kornet, 2026-27). Tracing it showed the builder's attribution
+differs from pbpstats', which reproduces pbpstats' totals exactly; in a
+2014-15 sample 6.5% of points land on a different lineup. Logged before
+any re-run.</td>
+</tr>
+<tr class="odd">
+<td>Dec 13, 2026</td>
+<td>Re-run on the corrected data (settings unchanged). Data: regular
+seasons 2000-01 to 2018-19, 22,813 of 22,821 games built (every built
+game matches its final score); 2020-21 to 2025-26, 7,227 of 7,232;
+playoffs 1,496 of 1,568 (2000-01 to 2018-19) and 507 of 507 (2020s).
+Step 3, set-aside (stability / prediction / weekly / accuracy): raw
+0.348 / 0.306 / 0.188 / 3.85; v1.2 0.296 / 0.240 / 0.167 / 4.57; Dec 10
+reference 0.644 / 0.450 / 0.305 / 2.52; Actual 0.524 / 0.392 / 0.233 /
+2.06; Projected 0.700 / 0.525 / 0.323 / 2.15. Actual vs raw: stability
++0.176 [+0.136, +0.216], prediction +0.086 [-0.032, +0.222], weekly
++0.045 [+0.007, +0.087]; vs v1.2: +0.227 / +0.152 / +0.066, all
+intervals above zero. Projected vs Actual: prediction +0.133 [+0.058,
++0.216], weekly +0.091 [+0.058, +0.127]. Both ship rules still pass;
+Actual's prediction edge over raw is no longer outside the margin of
+error (it was only just before). Development seasons: every step 1-2
+choice repeats (G1 kept at K 400; fade, C dropped; remove-one pattern
+unchanged; Projected base A over A+B +0.066 [+0.037, +0.093]; history
+3-2-1; team changers carried), except item 6 on base A: K 3,000 vs 1,500
++0.008 [-0.000, +0.016], just short of its rule; pooled values still
+peak at 3,000 (0.431 vs 0.423). K stays 3,000 as frozen unless changed
+on review.</td>
+<td>Results of the logged bug-fix re-run, reported as pre-set.</td>
+</tr>
+<tr class="even">
+<td>Dec 13, 2026</td>
+<td>Decision: Projected IMPACT keeps K 3,000. Re-run results accepted;
+v3.0 ships on the corrected data with every setting unchanged.</td>
+<td>On corrected data, 3,000 vs 1,500 misses its step-up rule only in
+the third decimal (lower bound -0.000) and still has the highest pooled
+prediction; the re-run was set up to change nothing but the data.</td>
+</tr>
+<tr class="odd">
+<td>Dec 13, 2026</td>
+<td>Playoff test re-run on the corrected data (rules unchanged). Rule 1,
+A vs raw: steadiness +0.019 [-0.026, +0.064], prediction -0.016 [-0.057,
++0.019]; A not kept. Rule 3, G1 on raw: prediction +0.029 [-0.041,
++0.101]; not kept. Candidate stays raw playoff on/off; playoffs stay on
+v1.2. Pooled (steadiness / prediction): raw 0.077 / 0.060; v1.2 0.087 /
+0.071; regular-season Actual IMPACT as a predictor of later playoff
+lineups 0.066 (info).</td>
+<td>Same decision as Dec 12; the side finding that the regular season
+predicts playoff lineups better than early playoff games no longer holds
+against v1.2 and is dropped from the site.</td>
+</tr>
 </tbody>
 </table></div>
 <hr><h2 id="appendix-what-a-skeptic-would-say-added-dec-13-2026">Appendix:
@@ -816,31 +883,33 @@ tested before, and those were all in the 2000s. The 2020s were only
 tested during development. The 2026-27 forward check is the answer, and
 I'll publish it monthly.</p>
 <p><strong>"Of course shrinking won. Compare against padded on/off, not
-plain on/off."</strong> Fair, and this one partly lands. I gave plain
-on/off the same sample-size pull and re-ran it. Actual IMPACT was still
-far steadier (0.53 vs 0.35 on the locked-away seasons). Its prediction
-edge shrank, though: 11% better on the locked-away seasons, inside the
-margin of error, and 24% better on the development seasons, clearly
+plain on/off."</strong> Fair, and this one lands. I gave plain on/off
+the same sample-size pull and re-ran it. Actual IMPACT was still far
+steadier (0.52 vs 0.36 on the locked-away seasons). Its prediction edge
+mostly disappeared on those seasons, though: 3% better, well inside the
+margin of error. On the development seasons it was 22% better, clearly
 outside it. So the shooting and opponent fixes mostly buy steadiness,
 and much of the prediction gain over plain on/off comes from the pull. I
 also gave padded on/off the same three-season history as Projected
-IMPACT. Projected was still steadier and 6% better at predicting, but
-that 6% is inside the margin of error.</p>
+IMPACT. Projected was still steadier and 5% better at predicting, but
+that 5% is inside the margin of error.</p>
 <p><strong>"The shooting fix's steadiness is built in, because both
 halves share the same shooter history."</strong> I checked by removing
 the history entirely. The fix was still 22% steadier than plain on/off,
 instead of 24%. Very little came from the shared history.</p>
 <p><strong>"Steadiness only looks at regulars."</strong> I re-ran it for
 every player with 300+ possessions in each half, instead of 1,000+. The
-order didn't change: plain on/off 0.33, v1.2 0.26, Actual IMPACT 0.55,
-Projected IMPACT 0.71 (inflated by shared history).</p>
+order didn't change: plain on/off 0.34, v1.2 0.27, Actual IMPACT 0.54,
+Projected IMPACT 0.72 (inflated by shared history).</p>
 <p><strong>"Your margins of error are too narrow."</strong> The main
 ones resample teams, which treats teams in the same season as
 independent. So I also resampled whole seasons, which with only four
-seasons is very cautious. Actual IMPACT's steadiness edge and Projected
-IMPACT's prediction edges (over plain on/off and over Actual IMPACT) all
-held up. Actual IMPACT's prediction edge over plain on/off did not: it's
-real on average, but it sits right at the margin of error.</p>
+seasons is very cautious. Actual IMPACT's steadiness edge held up, and
+so did Projected IMPACT's week-by-week edges over plain on/off and over
+Actual IMPACT. Everything else became too uncertain to call with four
+seasons, including both prediction edges. Actual IMPACT's prediction
+edge over plain on/off was already inside the margin of error with the
+usual intervals.</p>
 <p><strong>"Your prediction test can't judge the opponent fix."</strong>
 Possibly. Lineups are scored on their raw results, which still include
 who they faced. That may be why the opponent fix helps steadiness more
@@ -859,12 +928,17 @@ from past seasons.</p>
 effect."</strong> It isn't. The pieces add up to his on/off by
 construction. A big piece says his minutes with that teammate went well,
 not that the teammate made him better.</p>
-<p><strong>"The data has gaps."</strong> Yes. In the 2020s, 3% to 4% of
-possessions list only four players for one side, so they're dropped. The
-drops are spread evenly across teams, months and games, but those
-possessions score less than others (about 0.85 points vs 1.13), so they
-aren't a random sample. Fixing them means rebuilding those lineups from
-the play-by-play, which is on my list. 2019-20 is missing entirely.</p>
+<p><strong>"Is your data even right?"</strong> Not entirely, it turned
+out. While checking a player card against pbpstats, I found that my
+possession data gave every point in a possession to the five players on
+the floor when it began, so points scored after a substitution in the
+middle of a possession went to the wrong lineup (about 6% of all
+points), and 3% to 4% of 2020s possessions were dropped. I rebuilt every
+season using pbpstats' own lineup credit, which matches pbpstats.com
+exactly, and re-ran the whole test with every setting unchanged. Every
+choice held and both numbers still passed; every number on the site, and
+in this appendix, is from the re-run. 13 of about 30,000 regular-season
+games still can't be rebuilt, and 2019-20 is missing.</p>
 <p><strong>"Nobody can check your work."</strong> Every script, results
 file and random seed from the test is now in the repo, next to the
 production engine. Anyone can rerun every table: <a

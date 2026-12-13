@@ -1,6 +1,6 @@
 """Step 2 analysis (run list signed off Dec 11, 2026). Uses cache2 from step2_cache.py. Development seasons only."""
 import os, sys, json, collections, numpy as np
-R = "/tmp/claude-0/s/677346600498/scratchpad/rebuild"
+R = "/tmp/claude-0/s/677346600498/scratchpad/rebuild3/h"
 sys.path.insert(0, R)
 from run import DEV, G2_OK
 from report import FOLDS, lin_groups, stab_groups, skill_from, corr_from
