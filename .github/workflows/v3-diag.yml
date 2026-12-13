@@ -1,0 +1,19 @@
+name: v3.0 diagnostic fetch
+# Branch-only: saves raw NBA.com JSON for games that fail to parse, so they can be fixed offline.
+on:
+  push:
+    branches: [v3-build]
+    paths: [scripts/v3/fetch_raw.py, .github/workflows/v3-diag.yml]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: v3-build
+      - run: python3 scripts/v3/fetch_raw.py 0022600009 0022600085 0022600111 0022600186 0022600193 0022600272 0022600299
+      - run: |
+          git config user.name "impactnba-bot"; git config user.email "actions@users.noreply.github.com"
+          git add diag && git commit -q -m "Diagnostic: raw JSON for unparsed games" && for i in 1 2 3; do git pull -q --rebase origin v3-build && git push -q origin HEAD:v3-build && break; sleep 5; done
