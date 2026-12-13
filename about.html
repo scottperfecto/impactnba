@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IMPACT · Methodology</title>
-<meta name="description" content="How IMPACT works: a pure on/off NBA impact metric built from pairwise with-or-without-you comparisons, weighted by how much a team depends on each teammate.">
+<meta name="description" content="How IMPACT works: an NBA on/off metric with shooting luck, opposing lineups and sample size accounted for, in two numbers: Actual IMPACT and Projected IMPACT.">
 <meta property="og:title" content="How IMPACT works">
 <meta property="og:url" content="https://impactnba.com/about.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -195,7 +195,7 @@ w                = poss ÷ (poss + 3,000)</pre>
   </table></div>
   <p>* Higher partly because both halves share the same history, so it isn't a fair steadiness comparison.</p>
   <p><strong>What this means.</strong> Projected IMPACT, the predictive number, captured about twice as much of the pattern in later lineup results as plain on/off did, and 40% more than Actual IMPACT. Actual IMPACT, the descriptive number, is 56% steadier than plain on/off: two halves of the same season agree with each other much more. Prediction isn't its job, but it still beat plain on/off by 46%. v1.2 did worse than plain on/off on all three measures, which is why it was replaced.</p>
-  <p>Both new numbers passed their ship rules: Actual IMPACT beat plain on/off and v1.2 on every measure by more than the margin of error, and Projected IMPACT beat Actual IMPACT on prediction. The Dec 10 reference beats Actual IMPACT because it uses last season and Actual IMPACT deliberately doesn't; its fair comparison is Projected IMPACT, which beat it too.</p>
+  <p>Both new numbers passed their ship rules: Actual IMPACT beat plain on/off and v1.2 on every measure by more than the margin of error, and Projected IMPACT beat Actual IMPACT on prediction. The Dec 10 reference beats Actual IMPACT because it uses last season and Actual IMPACT deliberately doesn't; its fair comparison is Projected IMPACT, which beat it too. Every season's numbers, the frozen top-25 snapshots and season downloads are on the <a href="models.html">Model versions page</a>, and the full <a href="test-plan.html">test plan</a> is published with every logged change.</p>
   <p>I also compared both with a box-score rating (a BPM-style estimate) on the ten seasons where I have the box data. The box score was much steadier. Projected IMPACT predicted lineups clearly better, even after I gave the box score the same three-season history. Actual IMPACT and the box score were about even.</p>
 
   <h2 id="v3-limits">Coverage and limits</h2>
