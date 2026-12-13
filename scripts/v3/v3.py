@@ -183,6 +183,8 @@ def season(rows, prior_summaries):
                            "act": [round(float(actO[k]), 2), round(float(actD[k]), 2)], "own": round(float(g[k]), 3),
                            "proj": [round(float(pO), 2), round(float(pD), 2)],
                            "pshare": None if share is None else round(float(share), 3),
+                           "pnow": [round(float(aO[k]), 2), round(float(aD[k]), 2)],
+                           "phist": [round(prior[pid][0], 2), round(prior[pid][1], 2), round(prior[pid][2])] if pid in prior else None,
                            "pieces": pieces, "mix": mix})
             s = summ[pid]
             if s[0] is None or poss[k] > s[1]: s[0] = t

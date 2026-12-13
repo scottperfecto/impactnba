@@ -108,7 +108,7 @@ tr.pr{cursor:pointer}
 .mnote{font-size:13px;color:var(--mut);margin:8px 2px 0;line-height:1.45}.mnote b{color:var(--ink)}
 #t.v12 .pj{display:none}.pj .sh{font-size:11px;color:var(--mut);margin-left:4px}
 .card .tot td{border-top:1px solid var(--line);font-weight:600}
-.sumt{width:100%}.sumt td.l{white-space:normal;line-height:1.3}.sumt td:not(.l),.sumt th:not(.l){width:72px}
+.sumt{width:100%}.sumt td.l,.sumt th.l{white-space:normal;line-height:1.3}.sumt td:not(.l),.sumt th:not(.l){width:72px}
 .adv .off3{opacity:.45}
 [hidden]{display:none!important}
 .ms{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500;position:relative}
@@ -378,7 +378,6 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     }).join("");
     const pull = [v.act[0] - v.adj[0], v.act[1] - v.adj[1]];
     const line = (lab, O, D, strong) => `<tr${strong ? ' class="tot"' : ""}><td class="l">${lab}</td><td class="${cls(O, 1)}">${fmt(O, 2)}</td><td class="${cls(D, 0)}">${fmt(D, 2)}</td><td class="${cls(O - D, 1)}">${fmt(O - D, 2)}</td></tr>`;
-    const pjTxt = v.pshare == null ? "no earlier seasons on record, so it equals his Actual IMPACT" : `${Math.round(v.pshare * 100)}% this season, ${100 - Math.round(v.pshare * 100)}% his last three seasons`;
     return `<tr class="cardrow"><td colspan="13" class="card"><div class="cardin">
       <h3>${esc(x.player)} · where his IMPACT comes from</h3>
       <p class="cs">His adjusted on/off splits exactly into one piece per teammate plus a lineup-mix piece, on each end. Pair = rating with both on the floor minus the teammate's rating without him (per 100; for D, lower is better). Share = that teammate's part of his on-court teammate time (four teammates at once, so shares add up to 100%). Piece = share × pair.${can ? " Tap a teammate for the game-by-game log." : ""}</p>
@@ -390,8 +389,14 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       ${line("Adjusted on/off (shooting luck and opposing lineups adjusted)", v.adj[0], v.adj[1], true)}
       ${line(`Sample-size pull toward average (${Math.round(v.own * 100)}% his own results)`, pull[0], pull[1])}
       ${line("Actual IMPACT", v.act[0], v.act[1], true)}
-      ${line(`Projected IMPACT (${pjTxt})`, v.proj[0], v.proj[1], true)}
       </tbody></table></div>
+      <div class="scroll" style="margin-top:12px"><table class="sumt"><thead><tr><th class="l">Projected IMPACT (per 100)</th><th>O</th><th>D</th><th>Net</th></tr></thead><tbody>
+      ${v.phist ? `${line(`This season (${Math.round(v.pshare * 100)}% weight)`, v.pnow[0], v.pnow[1])}
+      ${line(`Last three seasons (${100 - Math.round(v.pshare * 100)}% weight)`, v.phist[0], v.phist[1])}`
+        : `<tr><td class="l" colspan="4">No earlier seasons on record, so Projected IMPACT equals his Actual IMPACT.</td></tr>`}
+      ${line("Projected IMPACT", v.proj[0], v.proj[1], true)}
+      </tbody></table></div>
+      <p class="cs" style="margin-top:8px">This season = on/off with shooting luck adjusted (Projected leaves out the opposing-lineup adjustment because it forecasts better without it). Last three seasons = the same rating from his previous three seasons, weighted 3-2-1${v.phist ? ` (${v.phist[2].toLocaleString()} weighted possessions)` : ""} and pulled toward average. This season's weight grows with his possessions: possessions ÷ (possessions + 3,000).</p>
     </div></td></tr>`;
   }
   function filtered() {
