@@ -7,6 +7,9 @@ os.makedirs("data", exist_ok=True)
 for f in os.listdir(out):
     if f.endswith(".json") and f not in ("index.json", "positions.json", "players.json"):
         shutil.copy(os.path.join(out, f), os.path.join("data", f))
+# IMPACT v3.0 files (ratings, history summaries, current-season possessions)
+if os.path.isdir(os.path.join(out, "v3")):
+    shutil.copytree(os.path.join(out, "v3"), "data/v3", dirs_exist_ok=True)
 # positions: union, keeping any non-empty value
 pp = "data/positions.json"
 pos = json.load(open(pp)) if os.path.exists(pp) else {}
