@@ -76,7 +76,7 @@ html{scroll-padding-top:72px}
 <section class="band"><div class="wrap">
   <div class="top"><a class="brand" href="./" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="./">Leaderboard</a><a href="about.html" class="lg">Methodology</a><a href="blog/">Blog</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
 
-<div class="box hook"><p style="margin:0"><strong>Published copy.</strong> This is the IMPACT v3.0 test plan as signed off on December 10, 2026, with its full change log. Nothing has been edited except formatting and the byline. Where it mentions project files, those are my working notes; the results are on the <a href="models.html">Model versions page</a> and the <a href="about.html">methodology page</a>.</p></div><div class="plan"><h1 id="impact-rebuild-test-plan">IMPACT rebuild: test plan</h1>
+<div class="box hook"><p style="margin:0"><strong>Published copy.</strong> This is the IMPACT v3.0 test plan as signed off on December 10, 2026, with its full change log. Nothing in the plan has been edited except formatting and the byline. The <a href="#appendix-what-a-skeptic-would-say-added-dec-13-2026">appendix</a> at the end, added December 13, answers the strongest objections to the test. Where it mentions project files, those are my working notes; the results are on the <a href="models.html">Model versions page</a> and the <a href="about.html">methodology page</a>.</p></div><div class="plan"><h1 id="impact-rebuild-test-plan">IMPACT rebuild: test plan</h1>
 <p>Dec 10, 2026 · Scott Perfecto</p>
 <p><strong>Status: signed off by Scott and frozen, Dec 10,
 2026.</strong> Once signed, this plan is frozen. Any change after that
@@ -769,8 +769,127 @@ new playoff test plan goes on the backlog (full regular-season recipe as
 one candidate, scored on playoff seasons from 2026-27 on).</td>
 <td>Scott, Dec 12.</td>
 </tr>
+<tr class="even">
+<td>Dec 13, 2026</td>
+<td>Skeptic review: pre-launch checks, all report-only. v3.0 does not
+change unless a check shows a clear break, and any such case comes back
+to Scott first. Same data, scoring and seeds as step 3; set-aside
+seasons unless noted. (1) Shrunk baseline: raw on/off × poss/(poss +
+400) vs Actual IMPACT; and raw on/off blended with its own last 3
+seasons (3-2-1, K 3,000, same rules as Projected) vs Projected IMPACT.
+(2) Fix A steadiness without shared history: A+B+G1 with no shooter
+history (this season only, 100-attempt cushion) vs with history, on
+development and set-aside seasons. (3) Steadiness with players at 300+
+possessions in each half, every version. (4) Season-level bootstrap:
+step 3 comparisons with whole seasons resampled, then team-seasons
+within them, beside the team-season intervals. (5) Possession audit:
+possessions dropped for bad lineups in 2021-22, 2022-23, 2024-25,
+2025-26, by period, month and team, and whether dropped possessions
+score differently. Forward check: 2026-27 scored monthly with v3.0
+settings fixed as signed off; no tuning before it reports.</td>
+<td>Scott, Dec 13, after a skeptical review of this plan. Logged before
+any of these results.</td>
+</tr>
+<tr class="odd">
+<td>Dec 13, 2026</td>
+<td>Skeptic-check results (report-only; v3.0 unchanged). (1) Shrunk
+baseline, set-aside: Actual vs raw × poss/(poss+400): steadiness +0.185
+[+0.145, +0.231], prediction +0.037 [-0.046, +0.120], weekly +0.027
+[-0.007, +0.059]; development seasons prediction +0.072 [+0.037,
++0.104]. Projected vs raw with the same 3-season history: steadiness
++0.033 [+0.011, +0.055], prediction +0.031 [-0.026, +0.084], weekly
++0.006 [-0.015, +0.027]. (2) Fix A without shooter history: development
+steadiness +22% vs raw (with history +24%); set-aside no difference
+(-0.001). (3) Steadiness at 300+ possessions: raw 0.325, v1.2 0.262,
+Actual 0.547, Projected 0.710; Actual vs raw +0.222 [+0.185, +0.263].
+(4) Season-level bootstrap, set-aside: Actual vs raw steadiness [+0.137,
++0.257], prediction [-0.117, +0.266], weekly [-0.015, +0.118]; Projected
+vs Actual prediction [+0.022, +0.369], weekly [+0.035, +0.133];
+Projected vs raw prediction [+0.013, +0.488]. Team-season interval for
+Actual vs raw prediction with this run's seed: [-0.006, +0.241] (step 3:
+[+0.007, ...]), so that edge sits at the margin of error. (5) Possession
+audit, 2020s: 3.1% to 4.1% of possessions dropped (one side lists four
+players); every game has some; team rates 2.4% to 4.7%; flat by month;
+lower in the first quarter (1.4% to 2.4%); dropped possessions score
+0.79 to 0.90 points vs 1.11 to 1.15 kept. Also present in the 2026-27
+production feed (4.4%).</td>
+<td>Checks as logged above. Ship rules still pass (Actual's steadiness
+edge holds under every check). Wording changes go to Scott for
+sign-off.</td>
+</tr>
 </tbody>
 </table></div>
+<hr><h2 id="appendix-what-a-skeptic-would-say-added-dec-13-2026">Appendix:
+what a skeptic would say (added Dec 13, 2026)</h2>
+<p>Before launch I reviewed this whole test as a hostile reviewer would,
+looking for holes. Here are the strongest objections I found and what I
+did about each. Every new check was logged in the change log above
+before I ran it, and none of them changed v3.0.</p>
+<p><strong>"You kept changing the plan after seeing results."</strong>
+Partly true. About 30 changes are logged, each before its own results,
+but some were prompted by earlier results. That's why four seasons were
+locked away and run once at the end. It's also why 2026-27 is a forward
+check with every setting frozen. Nothing gets tuned before that check
+reports.</p>
+<p><strong>"Your final exam was four seasons from one era."</strong>
+True. The four were drawn at random, but only from seasons I had never
+tested before, and those were all in the 2000s. The 2020s were only
+tested during development. The 2026-27 forward check is the answer, and
+I'll publish it monthly.</p>
+<p><strong>"Of course shrinking won. Compare against padded on/off, not
+plain on/off."</strong> Fair, and this one partly lands. I gave plain
+on/off the same sample-size pull and re-ran it. Actual IMPACT was still
+far steadier (0.53 vs 0.35 on the locked-away seasons). Its prediction
+edge shrank, though: 11% better on the locked-away seasons, inside the
+margin of error, and 24% better on the development seasons, clearly
+outside it. So the shooting and opponent fixes mostly buy steadiness,
+and much of the prediction gain over plain on/off comes from the pull. I
+also gave padded on/off the same three-season history as Projected
+IMPACT. Projected was still steadier and 6% better at predicting, but
+that 6% is inside the margin of error.</p>
+<p><strong>"The shooting fix's steadiness is built in, because both
+halves share the same shooter history."</strong> I checked by removing
+the history entirely. The fix was still 22% steadier than plain on/off,
+instead of 24%. Very little came from the shared history.</p>
+<p><strong>"Steadiness only looks at regulars."</strong> I re-ran it for
+every player with 300+ possessions in each half, instead of 1,000+. The
+order didn't change: plain on/off 0.33, v1.2 0.26, Actual IMPACT 0.55,
+Projected IMPACT 0.71 (inflated by shared history).</p>
+<p><strong>"Your margins of error are too narrow."</strong> The main
+ones resample teams, which treats teams in the same season as
+independent. So I also resampled whole seasons, which with only four
+seasons is very cautious. Actual IMPACT's steadiness edge and Projected
+IMPACT's prediction edges (over plain on/off and over Actual IMPACT) all
+held up. Actual IMPACT's prediction edge over plain on/off did not: it's
+real on average, but it sits right at the margin of error.</p>
+<p><strong>"Your prediction test can't judge the opponent fix."</strong>
+Possibly. Lineups are scored on their raw results, which still include
+who they faced. That may be why the opponent fix helps steadiness more
+than prediction. A test that scores against opponent-adjusted results is
+planned.</p>
+<p><strong>"Beating on/off is a low bar. Where are RAPM, EPM and
+DARKO?"</strong> True, I haven't compared against them on the same
+seasons. I'll add them to the 2026-27 forward check where the numbers
+are public.</p>
+<p><strong>"Actual IMPACT isn't purely actual."</strong> Right. It uses
+three seasons of shooting history to judge which threes were luck, and
+the sample-size pull moves small samples toward average. Both are
+described on the methodology page, and Actual IMPACT uses nothing else
+from past seasons.</p>
+<p><strong>"The teammate breakdown looks like cause and
+effect."</strong> It isn't. The pieces add up to his on/off by
+construction. A big piece says his minutes with that teammate went well,
+not that the teammate made him better.</p>
+<p><strong>"The data has gaps."</strong> Yes. In the 2020s, 3% to 4% of
+possessions list only four players for one side, so they're dropped. The
+drops are spread evenly across teams, months and games, but those
+possessions score less than others (about 0.85 points vs 1.13), so they
+aren't a random sample. Fixing them means rebuilding those lineups from
+the play-by-play, which is on my list. 2019-20 is missing entirely.</p>
+<p><strong>"Nobody can check your work."</strong> Every script, results
+file and random seed from the test is now in the repo, next to the
+production engine. Anyone can rerun every table: <a
+href="https://github.com/scottperfecto/impactnba/tree/main/research/v3-test">research/v3-test</a>.</p>
 </div>
   <p style="margin-top:40px;font-size:13px;color:var(--mut)">IMPACT model developed by Scott Perfecto at impactnba.com. Follow on X <a href="https://x.com/beermonkey">@beermonkey</a>.</p>
 </div></section>

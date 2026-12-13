@@ -79,7 +79,8 @@ body = f"""
 open("models.html", "w").write(page("Model versions", "Every version of the IMPACT NBA metric: what it was, how it tested, frozen top-25 snapshots and season data downloads.", "models.html", body))
 # ---------- test plan copy ----------
 frag = subprocess.run(["pandoc", "-f", "gfm", "-t", "html", "docs/test-plan.md"], capture_output=True, text=True, check=True).stdout
+apx = subprocess.run(["pandoc", "-f", "gfm", "-t", "html", "docs/test-plan-appendix.md"], capture_output=True, text=True, check=True).stdout
 frag = frag.replace("<table>", '<div style="overflow-x:auto"><table class="vtbl">').replace("</table>", "</table></div>")
-note = '<div class="box hook"><p style="margin:0"><strong>Published copy.</strong> This is the IMPACT v3.0 test plan as signed off on December 10, 2026, with its full change log. Nothing has been edited except formatting and the byline. Where it mentions project files, those are my working notes; the results are on the <a href="models.html">Model versions page</a> and the <a href="about.html">methodology page</a>.</p></div>'
-open("test-plan.html", "w").write(page("v3.0 test plan", "The signed-off test plan behind IMPACT v3.0, with every logged change.", "test-plan.html", note + '<div class="plan">' + frag + "</div>"))
+note = '<div class="box hook"><p style="margin:0"><strong>Published copy.</strong> This is the IMPACT v3.0 test plan as signed off on December 10, 2026, with its full change log. Nothing in the plan has been edited except formatting and the byline. The <a href="#appendix-what-a-skeptic-would-say-added-dec-13-2026">appendix</a> at the end, added December 13, answers the strongest objections to the test. Where it mentions project files, those are my working notes; the results are on the <a href="models.html">Model versions page</a> and the <a href="about.html">methodology page</a>.</p></div>'
+open("test-plan.html", "w").write(page("v3.0 test plan", "The signed-off test plan behind IMPACT v3.0, with every logged change.", "test-plan.html", note + '<div class="plan">' + frag + '<hr>' + apx + "</div>"))
 print("ok", len(seasons), "downloads")
