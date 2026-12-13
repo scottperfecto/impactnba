@@ -17,6 +17,8 @@
 <meta name="theme-color" content="#06222e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>.thm{background:none;border:0;color:var(--ink);cursor:pointer;padding:8px 0;display:inline-flex;align-items:center}.thm:hover{opacity:.7}</style>
+<script>(function(){var r=document.documentElement;try{var t=localStorage.getItem('theme');if(t)r.dataset.theme=t}catch(e){}document.addEventListener('DOMContentLoaded',function(){var b=document.querySelector('.thm');if(!b)return;var cur=function(){return r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')};var lab=function(){var s=cur()==='dark'?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-label',s);b.title=s};lab();b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}lab()})})})();</script>
 <style>
 /* VOICE: a long-form explainer from a stats desk: calm, exact, readable.
    IDEA: the methods box of a newspaper analytics story, opened up.
@@ -65,6 +67,8 @@ html{scroll-padding-top:72px}
 .vtabs{display:flex;gap:6px;margin:6px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .vtabs button{font:600 15px Inter,system-ui,sans-serif;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px 9px;cursor:pointer}
 .vtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--neg)}
+.vtabs a{font:600 15px Inter,system-ui,sans-serif;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;padding:10px 12px 9px}
+.vtabs a:hover{color:var(--ink)}
 .vtabs small{font-weight:500;color:var(--mut);margin-left:6px}
 .vpanel[hidden]{display:none}
 .vtbl td,.vtbl th{white-space:nowrap}.vtbl td:first-child{white-space:normal}
@@ -74,7 +78,7 @@ html{scroll-padding-top:72px}
 </head>
 <body>
 <section class="band"><div class="wrap">
-  <div class="top"><a class="brand" href="./" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="./">Leaderboard</a><a href="about.html" class="lg">Methodology</a><a href="blog/">Blog</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
+  <div class="top"><a class="brand" href="./" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="./">Leaderboard</a><a href="about.html" class="lg">Methodology</a><a href="blog/">Blog</a><a href="https://x.com/beermonkey">@beermonkey</a><button class="thm" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></nav></div>
 
 <div class="box hook"><p style="margin:0"><strong>Published copy.</strong> This is the IMPACT v3.0 test plan as signed off on December 10, 2026, with its full change log. Nothing in the plan has been edited except formatting, the byline, and the change log&#39;s Reason column, which was rewritten on December 13 so that each entry states its reason in full. The <a href="#appendix-what-a-skeptic-would-say-added-dec-13-2026">appendix</a> at the end, added December 13, answers the strongest objections to the test. Where it mentions project files, those are my working notes; the results are on the <a href="models.html">Model versions page</a> and the <a href="about.html">methodology page</a>.</p></div><div class="plan"><h1 id="impact-rebuild-test-plan">IMPACT rebuild: test plan</h1>
 <p>Dec 10, 2026 · Scott Perfecto</p>

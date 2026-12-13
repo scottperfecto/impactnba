@@ -3,7 +3,7 @@
 The step 3 numbers are fixed results of a one-time run; they are copied in below, not recomputed."""
 import json, re, subprocess, html, glob, os
 about = open("about.html").read()
-style = about[about.index("<style>"):about.index("</style>") + 8]
+style = about[about.index("<style>"):about.index("</style>", about.index(":root")) + 8]   # theme switch snippet + main styles
 head_links = about[about.index('<link rel="icon"'):about.index("<style>")]
 top = re.search(r'<div class="top">.*?</div>\n', about, re.S).group(0).replace(' aria-current="page" class="lg"', ' class="lg"')
 def page(title, desc, url, body):
