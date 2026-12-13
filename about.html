@@ -76,12 +76,101 @@ html{scroll-padding-top:72px}
   <div class="top"><a class="brand" href="./" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="./">Leaderboard</a><a href="about.html" aria-current="page" class="lg">Methodology</a><a href="blog/">Blog</a><a href="https://x.com/beermonkey">@beermonkey</a></nav></div>
 
   <h1>How IMPACT works</h1>
-  <p class="lede">IMPACT (Individual Marginal Pairwise-Adjusted Contribution Total) was developed by <a href="#author">Scott Perfecto</a> and measures how much a player changes his team's results when he's on the floor. It uses only on/off lineup data. It doesn't use a single box-score stat.</p>
+  <p class="lede">IMPACT was developed by <a href="#author">Scott Perfecto</a> and measures how much a player changes his team's results when he's on the floor. It uses only lineup data and play-by-play. It doesn't use a single box-score stat.</p>
   <div class="vtabs" role="tablist" aria-label="Model version">
-    <button role="tab" id="tab-v12" aria-controls="v12" aria-selected="true">v1.2<small>live now</small></button>
+    <button role="tab" id="tab-v30" aria-controls="v30" aria-selected="true">v3.0<small>live now</small></button>
+    <button role="tab" id="tab-v12" aria-controls="v12" aria-selected="false" tabindex="-1">v1.2<small>previous model</small></button>
     <button role="tab" id="tab-v20" aria-controls="v20" aria-selected="false" tabindex="-1">v2.0<small>tested, not shipped</small></button>
   </div>
-  <div class="vpanel" id="v12" role="tabpanel" aria-labelledby="tab-v12">
+  <div class="vpanel" id="v30" role="tabpanel" aria-labelledby="tab-v30">
+  <div class="box hook"><p style="margin:0"><strong>v3.0 is the current model.</strong> I rebuilt IMPACT from plain on/off, tested one fix for each common criticism of lineup data, and kept only what earned its place. Every rule was written down before I looked at results, and four seasons were locked away for one final test. The plan, every change to it and every result are public. The earlier models are under the <a href="#v12" onclick="document.getElementById('tab-v12').click();return false;">v1.2</a> and <a href="#v20" onclick="document.getElementById('tab-v20').click();return false;">v2.0</a> tabs.</p></div>
+
+  <nav class="scroll" aria-label="Sections"><a href="#v3-two">Two numbers</a><a href="#v3-actual">Actual</a><a href="#v3-card">The card</a><a href="#v3-proj">Projected</a><a href="#v3-dropped">What I dropped</a><a href="#v3-test">The test</a><a href="#v3-results">Results</a><a href="#v3-limits">Limits</a><a href="#v3-data">Data</a></nav>
+
+  <h2 id="v3-two">Two numbers</h2>
+  <p>v3.0 answers two different questions, so it gives two numbers.</p>
+  <ul>
+    <li><strong>Actual IMPACT</strong> (the leaderboard's NET-IMPACT): how much better his team was with him on the floor this season, after taking out shooting luck and who he played against, and allowing for how much he played. It describes what happened.</li>
+    <li><strong>Projected IMPACT</strong>: my best estimate of how much he truly raises his team's net rating. It blends this season with his last three, so it predicts better, but early in a season it leans on the past.</li>
+  </ul>
+  <p>Both use only lineup data and play-by-play. Neither uses a box-score stat. The idea of pairing a descriptive number with a predictive one comes from Taylor Snarr's <a href="https://dunksandthrees.com/about/epm">EPM</a>, which has a Season (Actual) and an Expected version.</p>
+
+  <h2 id="v3-actual">How Actual IMPACT is built</h2>
+  <p>It starts from <strong>on/off</strong>: his team's offensive and defensive rating per 100 possessions with him on the floor, minus the same with him off. Then two fixes and one pull:</p>
+  <ol>
+    <li><strong>Shooting luck.</strong> Three-pointers and opponent free throws swing on luck more than anything else in a game. I replace 75% of each possession's result on those shots with what you'd expect. For his team's threes, that's the shooter's expected 3P%: his last three seasons (weighted 3-2-1 toward the most recent) plus this season, with a cushion of 100 attempts at league average. For the other team's threes and free throws, it's that opponent's season average, because a good shooting team shooting well is skill, not luck.</li>
+    <li><strong>Who he played against.</strong> Every possession is adjusted for the five players on the other side, using ridge-regression offensive and defensive ratings (strength 100) fit on the same games. Playing against benches stops looking like a skill.</li>
+    <li><strong>Sample size.</strong> The result is pulled toward average by how little he played: rating × possessions ÷ (possessions + 400). A regular barely moves. A player with 300 possessions keeps a bit less than half of his number.</li>
+  </ol>
+<pre>Adjusted on/off = on/off computed on possessions with fixes 1 and 2
+
+Actual IMPACT   = Adjusted on/off × poss ÷ (poss + 400)      (O, D and NET alike)</pre>
+  <p>Signs follow the usual convention: positive is good on offense, negative is good on defense, positive is good for NET.</p>
+
+  <h2 id="v3-card">The player card</h2>
+  <p>Open any player on the leaderboard to see where his number comes from. His adjusted on/off splits <strong>exactly</strong> into one piece per teammate plus a lineup-mix piece, on offense and on defense:</p>
+<pre>piece(teammate) = share × [ rating with both on − teammate's rating without him ]
+Adjusted on/off = sum of pieces + lineup mix</pre>
+  <p><strong>Share</strong> is that teammate's part of his on-court time (four teammates at a time, so shares add up to 100%). The <strong>lineup mix</strong> is whatever is left: who else tended to be on the floor in each case. The card then shows the sample-size pull and lands on Actual IMPACT, followed by how Projected IMPACT is built for him.</p>
+
+  <h2 id="v3-proj">How Projected IMPACT is built</h2>
+<pre>Projected IMPACT = w × this season + (1 − w) × last three seasons
+w                = poss ÷ (poss + 3,000)</pre>
+  <ul>
+    <li><strong>This season</strong> is on/off with the shooting-luck fix only. Adjusting for opponents made this season steadier but made forecasts worse, so the predictive number leaves it out. (Why that happens is still an open question; I'll write it up when I've tested it.)</li>
+    <li><strong>Last three seasons</strong> is the same rating from his previous three seasons, weighted 3-2-1 toward the most recent, pooled by possessions and pulled toward average with 3,000 possessions.</li>
+    <li>Players who changed teams carry their history at full weight. It travels less well (season-to-season correlation 0.37 for movers vs 0.59 for players who stayed), but it still beat starting them at average.</li>
+    <li>Players with no earlier seasons, like rookies, get their Actual IMPACT.</li>
+  </ul>
+  <p>For a full-time starter, about two-thirds of his season-end Projected IMPACT comes from this season. The card shows the exact split for every player.</p>
+
+  <h2 id="v3-dropped">What I tested and dropped</h2>
+  <p>Of the seven fixes, three stayed: shooting luck, who he played against, and sample size (whose other version, starting from past seasons, became Projected IMPACT). The other four are answers in their own right:</p>
+  <ul>
+    <li><strong>Strength of schedule and missed games.</strong> Counting his off minutes only from games he played made things worse; it throws away useful data. Adjusting for the opponent team's strength added nothing once the opposing five were adjusted for.</li>
+    <li><strong>Garbage time.</strong> Down-weighting blowout minutes made ratings less steady and no better at predicting. Those possessions still say something about players. The leaderboard keeps an optional low-leverage filter in the v1.2 explorer for exploring.</li>
+    <li><strong>Tired legs.</strong> The effect ran backwards: lineups that stay on the floor longer play better, because coaches leave hot lineups in. Correcting for "fatigue" made ratings worse.</li>
+    <li><strong>Separating teammates by regression.</strong> Trying to split credit between teammates who share most of their minutes made ratings less steady and worse at predicting in almost every season. The data can't separate them, so the model invents a split. The card's teammate breakdown shows who his minutes came with instead.</li>
+  </ul>
+
+  <h2 id="v3-test">How it was tested</h2>
+  <p>On December 10, 2026 I wrote down every fix, every setting I'd try, how each would be judged and the rule for shipping, before seeing any results. I used possession-level data for 25 regular seasons (2000-01 to 2025-26, without 2019-20). Four seasons, drawn at random, were locked away for one final test: 2004-05, 2007-08, 2008-09 and 2009-10. Settings were chosen on four groups of the other 21 seasons and scored on the fifth, in rotation. Any later change to the plan was logged with its date and reason, before its results.</p>
+  <p>Each version was judged on:</p>
+  <ul>
+    <li><strong>Prediction</strong>: rate players on the first 84 days of a season, then predict lineup results for the rest of it. Also a weekly version: rate on every game so far, predict the next week.</li>
+    <li><strong>Steadiness</strong>: rate players on alternating two-week blocks and check how well the two halves agree (players with 1,000+ possessions in each).</li>
+    <li><strong>Accuracy</strong> on the same games, reported but not decisive. Any fix that removes noise fits the same games less closely, by design.</li>
+  </ul>
+
+  <h2 id="v3-results">Results on the locked-away seasons</h2>
+  <p>One run, on 2004-05, 2007-08, 2008-09 and 2009-10. Prediction is shown with plain on/off set to 100; higher is better.</p>
+  <div style="overflow-x:auto"><table class="vtbl">
+    <tr><th>Rating</th><th>Prediction</th><th>Weekly</th><th>Steadiness</th></tr>
+    <tr><td>Plain on/off</td><td>100</td><td>100</td><td>0.34</td></tr>
+    <tr><td>IMPACT v1.2</td><td>76</td><td>88</td><td>0.29</td></tr>
+    <tr><td>Dec 10 reference (on/off with a luck fix and last season as a starting point)</td><td>172</td><td>168</td><td>0.63*</td></tr>
+    <tr><td><strong>Actual IMPACT</strong></td><td><strong>146</strong></td><td><strong>130</strong></td><td><strong>0.53</strong></td></tr>
+    <tr><td><strong>Projected IMPACT</strong></td><td><strong>205</strong></td><td><strong>178</strong></td><td><strong>0.69*</strong></td></tr>
+  </table></div>
+  <p>* Higher partly because both halves share the same history, so it isn't a fair steadiness comparison.</p>
+  <p>Actual IMPACT beat plain on/off and v1.2 on all three measures, each by more than the margin of error, so it passed the ship rule. Projected IMPACT beat Actual IMPACT on prediction, its own ship rule, and beat the simpler Dec 10 reference too. The Dec 10 reference beats Actual IMPACT because it uses last season and Actual IMPACT deliberately doesn't; its fair comparison is Projected IMPACT.</p>
+  <p>I also compared both with a box-score rating (a BPM-style estimate) on the ten seasons where I have the box data. The box score was much steadier. Projected IMPACT predicted lineups clearly better, even after I gave the box score the same three-season history. Actual IMPACT and the box score were about even.</p>
+
+  <h2 id="v3-limits">Coverage and limits</h2>
+  <ul>
+    <li><strong>Regular seasons from 2000-01.</strong> v3.0 needs possession-level data, which starts there. Earlier seasons show v1.2.</li>
+    <li><strong>Playoffs show v1.2.</strong> I tested v3.0 on playoffs and nothing cleared the margin of error; a few playoff games are mostly noise. A new playoff test is planned. (A side finding: a player's regular season predicts his later playoff lineups better than his early playoff games do.)</li>
+    <li><strong>The current season appears once the first team reaches 20 games.</strong> Before that, the sample-size pull would do most of the work.</li>
+    <li><strong>All four locked-away seasons are from 2004 to 2010.</strong> The 2020s seasons were tested during development, and a forward check on 2026-27 runs through the season.</li>
+    <li><strong>NBA.com's feed for the 2020s</strong> loses 3 to 4% of possessions to lineups that can't be read, and a few games need repairs (events out of order, or a period's starting five missing). Repairs are automatic and recorded game by game.</li>
+    <li><strong>Lineup results are noisy.</strong> Even the best rating explains only a small part of how any one lineup does over the rest of a season. That's why I report comparisons against on/off rather than raw scores.</li>
+  </ul>
+
+  <h2 id="v3-data">Data and credits</h2>
+  <p>Possession data for 2000-01 to 2018-19 comes from the <a href="https://pbpstats.com">pbpstats</a> library and its public data directory (Darryl Blackport), with the <a href="https://github.com/shufinskiy/nba_data">nba_data</a> archive (Vladislav Shufinskiy) as a cross-check and for playoffs. From 2020-21 on it's NBA.com play-by-play, read with pbpstats. The list of criticisms tested follows Zach Kram's <a href="https://www.theringer.com/2023/04/13/nba/2023-nba-playoff-preview-how-to-use-and-not-use-lineup-data">"Five Reasons NBA Lineup Data Is Lying to You"</a>, plus shooting luck and sample size. The two-number structure follows Taylor Snarr's EPM.</p>
+  </div>
+  <div class="vpanel" id="v12" role="tabpanel" aria-labelledby="tab-v12" hidden>
+  <div class="box hook"><p style="margin:0"><strong>v1.2 was the live model until v3.0.</strong> It still runs in the leaderboard's <strong>v1.2 explorer</strong> (with date ranges and settings sliders), for seasons before 2000-01 and for playoffs.</p></div>
 
 
   <figure class="hero" aria-labelledby="hero-t">
@@ -352,9 +441,9 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
 {
   const tabs=[...document.querySelectorAll('.vtabs [role=tab]')];
   const show=id=>{tabs.forEach(t=>{const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});};
-  tabs.forEach(t=>t.addEventListener('click',()=>{const id=t.getAttribute('aria-controls');show(id);history.replaceState(null,'',id==='v12'?location.pathname:'#'+id);scrollTo({top:document.querySelector('.vtabs').offsetTop-12});}));
+  tabs.forEach(t=>t.addEventListener('click',()=>{const id=t.getAttribute('aria-controls');show(id);history.replaceState(null,'',id==='v30'?location.pathname:'#'+id);scrollTo({top:document.querySelector('.vtabs').offsetTop-12});}));
   tabs.forEach((t,i)=>t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();n.click();}}));
-  if(location.hash==='#v20')show('v20');
+  if(location.hash==='#v20')show('v20'); else if(location.hash==='#v12')show('v12');
 }
 </script>
 </body>
