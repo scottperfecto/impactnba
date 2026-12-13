@@ -108,6 +108,7 @@ tr.pr{cursor:pointer}
 .mnote{font-size:13px;color:var(--mut);margin:8px 2px 0;line-height:1.45}.mnote b{color:var(--ink)}
 #t.v12 .pj{display:none}.pj .sh{font-size:11px;color:var(--mut);margin-left:4px}
 .card .tot td{border-top:1px solid var(--line);font-weight:600}
+.sumt{width:100%}.sumt td.l{white-space:normal;line-height:1.3}.sumt td:not(.l),.sumt th:not(.l){width:72px}
 .adv .off3{opacity:.45}
 [hidden]{display:none!important}
 .ms{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500;position:relative}
@@ -273,6 +274,8 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   const st = { view: "100", sort: "net", dir: -1, tab: "board", data: null, games: null, rows: [], open: null, model: "v3", v3: null };
   // IMPACT v3.0: precomputed per season (regular seasons from 2000-01); v1.2 is computed here in the browser
   const v3On = () => st.model === "v3" && !st.career && !!st.v3 && !!st.v3.meta.published;
+  // v3 piece: [shareO, shareD, pieceO, pieceD, poss together, poss teammate without him]
+  const pairOf = z => { if (!z || !z[5]) return null; const o = z[0] ? z[2] / z[0] : 0, d = z[1] ? z[3] / z[1] : 0; return { o, d, net: o - d }; };
   const V12_ONLY = ["from", "to", "clr", "lev", "pad", "bl", "ol", "dl", "reset"];
   const fmt = (v, d = 1, sign = true) => v == null || !isFinite(v) ? "–" : (sign && v > 0 ? "+" : "") + v.toFixed(d);
   const fmtp = (v, d = 1) => v == null || !isFinite(v) ? "–" : v < 0 ? `(${Math.abs(v).toFixed(d)})` : v.toFixed(d);
@@ -355,29 +358,34 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   }
   function card3(x) {
     const v = x.v3; if (!v) return "";
-    const names = {}; Object.values(st.data.teams).forEach(t => { if (t.abbr === x.team) Object.entries(t.players).forEach(([id, p]) => names[id] = p[0]); });
-    const ps = Object.entries(v.pieces).filter(([, q]) => q[2] >= 1).sort((a, b) => b[1][0] - a[1][0]);
-    const m = Math.max(1, ...ps.map(([, q]) => Math.abs(q[0] ? q[1] / q[0] : 0)));
+    const names = {}; st.data.teams.forEach(t => { if (t.abbr === x.team) Object.entries(t.players).forEach(([id, p]) => names[id] = p[0]); });
+    const sh = q => (q[0] + q[1]) / 2;
+    const ps = Object.entries(v.pieces).filter(([, q]) => q[4] >= 1).sort((a, b) => sh(b[1]) - sh(a[1]));
+    const m = Math.max(1, ...ps.map(([, q]) => Math.abs((pairOf(q) || { net: 0 }).net)));
     const can = !!st.games;
     const rows = ps.map(([tid, q]) => {
-      const pair = q[3] ? q[1] / q[0] : null;
-      return `<tr class="${can ? "pr" : ""}" ${can ? `tabindex="0" data-p="${esc(x.id)}" data-t="${esc(tid)}" data-team="${esc(x.team)}"` : ""}><td class="l">${esc(names[tid] || tid)}${can ? " ›" : ""}</td><td>${q[2].toLocaleString()}</td><td class="opt">${q[3].toLocaleString()}</td>
-      <td>${pair == null ? `<span class="rk" title="He never played without ${esc(x.player)}">n/a</span>` : `<span class="bar"><span class="${cls(pair, 1)}"><b>${fmt(pair)}</b></span>${bar(pair, m)}</span>`}</td>
-      <td>${(q[0] * 100).toFixed(0)}%</td><td class="${cls(q[1], 1)}">${fmt(q[1], 2)}</td></tr>`;
+      const pr = pairOf(q), pc = q[2] - q[3];
+      return `<tr class="${can ? "pr" : ""}" ${can ? `tabindex="0" data-p="${esc(x.id)}" data-t="${esc(tid)}" data-team="${esc(x.team)}"` : ""}><td class="l">${esc(names[tid] || tid)}${can ? " ›" : ""}</td><td>${q[4].toLocaleString()}</td><td class="opt">${q[5].toLocaleString()}</td>
+      <td class="opt ${pr ? cls(pr.o, 1) : ""}">${pr ? fmt(pr.o) : ""}</td><td class="opt ${pr ? cls(pr.d, 0) : ""}">${pr ? fmt(pr.d) : ""}</td>
+      <td>${!pr ? `<span class="rk" title="He never played without ${esc(x.player)}">n/a</span>` : `<span class="bar"><span class="${cls(pr.net, 1)}"><b>${fmt(pr.net)}</b></span>${bar(pr.net, m)}</span>`}</td>
+      <td>${(sh(q) * 100).toFixed(0)}%</td><td class="${cls(pc, 1)}">${fmt(pc, 2)}</td></tr>`;
     }).join("");
-    const adj = v.adj[0] - v.adj[1], act = v.act[0] - v.act[1], pull = act - adj, pj = v.proj[0] - v.proj[1];
-    const pjTxt = v.pshare == null ? `No earlier seasons on record, so Projected equals his Actual IMPACT.` : `${Math.round(v.pshare * 100)}% from this season, ${100 - Math.round(v.pshare * 100)}% from his last three seasons.`;
+    const pull = [v.act[0] - v.adj[0], v.act[1] - v.adj[1]];
+    const line = (lab, O, D, strong) => `<tr${strong ? ' class="tot"' : ""}><td class="l">${lab}</td><td class="${cls(O, 1)}">${fmt(O, 2)}</td><td class="${cls(D, 0)}">${fmt(D, 2)}</td><td class="${cls(O - D, 1)}">${fmt(O - D, 2)}</td></tr>`;
+    const pjTxt = v.pshare == null ? "no earlier seasons on record, so it equals his Actual IMPACT" : `${Math.round(v.pshare * 100)}% this season, ${100 - Math.round(v.pshare * 100)}% his last three seasons`;
     return `<tr class="cardrow"><td colspan="13" class="card"><div class="cardin">
       <h3>${esc(x.player)} · where his IMPACT comes from</h3>
-      <p class="cs">His adjusted on/off splits exactly into one piece per teammate plus a lineup-mix piece. Pair = net rating with both on the floor minus the teammate's net rating without him (per 100). Share = that teammate\'s part of his on-court teammate time (four teammates at once, so shares add up to 100%). Piece = share × pair.${can ? " Tap a teammate for the game-by-game log." : ""}</p>
-      <div class="scroll"><table><thead><tr><th class="l">Teammate</th><th>Poss<span class="lg"> together</span></th><th class="opt">Teammate without him</th><th>Pair</th><th>Share</th><th>Piece</th></tr></thead>
-      <tbody>${rows}</tbody><tfoot>
-      <tr><td class="l" colspan="5">Lineup mix (who else was on the floor)</td><td class="${cls(v.mix, 1)}">${fmt(v.mix, 2)}</td></tr>
-      <tr class="tot"><td class="l" colspan="5">Adjusted on/off (shooting luck and opposing lineups adjusted)</td><td class="${cls(adj, 1)}">${fmt(adj, 2)}</td></tr>
-      <tr><td class="l" colspan="5">Sample-size pull toward average (${Math.round(v.own * 100)}% his own results)</td><td>${fmt(pull, 2)}</td></tr>
-      <tr class="tot"><td class="l" colspan="5">Actual IMPACT (NET, per 100)</td><td class="${cls(act, 1)}">${fmt(act, 2)}</td></tr>
-      <tr><td class="l" colspan="5">Projected IMPACT: ${pjTxt}</td><td class="${cls(pj, 1)}">${fmt(pj, 2)}</td></tr>
-      </tfoot></table></div>
+      <p class="cs">His adjusted on/off splits exactly into one piece per teammate plus a lineup-mix piece, on each end. Pair = rating with both on the floor minus the teammate's rating without him (per 100; for D, lower is better). Share = that teammate's part of his on-court teammate time (four teammates at once, so shares add up to 100%). Piece = share × pair.${can ? " Tap a teammate for the game-by-game log." : ""}</p>
+      <div class="scroll"><table><thead><tr><th class="l">Teammate</th><th>Poss<span class="lg"> together</span></th><th class="opt">Teammate without him</th><th class="opt">Pair O</th><th class="opt">Pair D</th><th>Pair Net</th><th>Share</th><th>Piece</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+      <div class="scroll" style="margin-top:12px"><table class="sumt"><thead><tr><th class="l">Adding it up (per 100)</th><th>O</th><th>D</th><th>Net</th></tr></thead><tbody>
+      ${line("Teammate pieces", v.adj[0] - v.mix[0], v.adj[1] - v.mix[1])}
+      ${line("Lineup mix (who else was on the floor)", v.mix[0], v.mix[1])}
+      ${line("Adjusted on/off (shooting luck and opposing lineups adjusted)", v.adj[0], v.adj[1], true)}
+      ${line(`Sample-size pull toward average (${Math.round(v.own * 100)}% his own results)`, pull[0], pull[1])}
+      ${line("Actual IMPACT", v.act[0], v.act[1], true)}
+      ${line(`Projected IMPACT (${pjTxt})`, v.proj[0], v.proj[1], true)}
+      </tbody></table></div>
     </div></td></tr>`;
   }
   function filtered() {
@@ -444,7 +452,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const cell = (x, tid) => {
       if (x.id === tid) return `<td class="self"></td>`;
       let q = x.pairs.find(p => p.id === tid), n;
-      if (v3On()) { const z = x.v3 && x.v3.pieces[tid]; if (!z || !z[3]) return `<td></td>`; n = z[1] / z[0]; q = { name: (q || {}).name || tid, poss: z[2] }; }
+      if (v3On()) { const z = x.v3 && x.v3.pieces[tid], pr = pairOf(z); if (!pr) return `<td></td>`; n = pr.net; q = { name: (q || {}).name || tid, poss: z[4] }; }
       else { if (!q) return `<td></td>`; n = q.pO - q.pD; }
       const a = Math.min(1, Math.abs(n) / 15), col = n >= 0 ? `rgba(29,155,196,${a})` : `rgba(255,46,126,${a})`;
       return `<td style="background:${col}"><button data-p="${esc(x.id)}" data-t="${esc(tid)}" data-team="${esc(tm)}" title="${esc(x.player)} changes ${esc(q.name)}'s Net Rating by ${fmt(n)} per 100 (${q.poss} poss together)">${fmt(n, 0)}</button></td>`;
@@ -621,7 +629,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       const tm = [...st.teams][0];
       const ps = st.rows.filter(x => x.team === tm && x.min >= mm).sort((a, b) => b.min - a.min);
       return { title: `${tm}: how each player changes his teammates' Net Rating`, sub: settingsLine(), note: "Read across: the player on the left changes the Net Rating of the teammate at the top by this much (per 100).", headers: ["Player ↓  /  teammate →", ...ps.map(x => x.player.split(" ").slice(-1)[0])], align: "l" + "r".repeat(ps.length), color: [0, ...ps.map(() => 1)],
-        rows: ps.map(x => [x.player, ...ps.map(t => { if (t.id === x.id) return null; if (v3On()) { const z = x.v3 && x.v3.pieces[t.id]; return z && z[3] ? z[1] / z[0] : null; } const q = x.pairs.find(p => p.id === t.id); return q ? q.pO - q.pD : null; })]) };
+        rows: ps.map(x => [x.player, ...ps.map(t => { if (t.id === x.id) return null; if (v3On()) { const pr = pairOf(x.v3 && x.v3.pieces[t.id]); return pr ? pr.net : null; } const q = x.pairs.find(p => p.id === t.id); return q ? q.pO - q.pD : null; })]) };
     }
     const r = sorted(filtered());
     return { title: `IMPACT leaderboard (${unit})`, sub: settingsLine(), scatter: st.tab === "scatter", max: 15,

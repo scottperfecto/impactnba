@@ -123,29 +123,28 @@ def onoff(T):
 
 
 def breakdown(T):
-    """exact split of each player's net on/off: one piece per teammate plus a lineup-mix piece.
-    piece(T) = share of his on-court teammate slots filled by T x (net with both on - T's net without him);
-    mix = on/off - sum of pieces. Returns {pid: (pieces {tid: [share, piece, poss together, poss T without him]}, mix)}"""
-    O, D = onoff(T); net = O - D; out = {}
+    """exact split of each player's on/off, per side: one piece per teammate plus a lineup-mix piece.
+    Offense: piece(T) = shareO(T) x (team ORtg with both on - team ORtg with T on and him off), where shareO(T) is
+    T's part of his offensive teammate slots (4 per possession, so shares add up to 1); the same for defense.
+    mix = on/off - sum of pieces. Returns {pid: (pieces, mix)} with
+    pieces {tid: [shareO, shareD, pieceO, pieceD, poss together, poss T without him]} and mix [O, D]."""
+    O, D = onoff(T); out = {}
     n = len(T.ids); onpos = (T.op + T.dp)
     for a in range(n):
-        ia = T.M[:, a] > 0; slots = 4 * onpos[ia].sum(); pieces = {}; tot = 0.0
-        if slots <= 0: out[T.ids[a]] = ({}, 0.0); continue
+        ia = T.M[:, a] > 0; so, sd = 4 * T.op[ia].sum(), 4 * T.dp[ia].sum(); pieces = {}; tO = tD = 0.0
         for b in range(n):
             if b == a: continue
             ib = T.M[:, b] > 0; both = ia & ib; tw = ib & ~ia
-            pb = onpos[both].sum()
-            if pb <= 0: continue
-            share = pb / slots
-            if T.op[tw].sum() > 0 and T.dp[tw].sum() > 0:
-                nb = (_r(T.pts[both].sum(), T.op[both].sum()) - _r(T.opp[both].sum(), T.dp[both].sum())) \
-                   - (_r(T.pts[tw].sum(), T.op[tw].sum()) - _r(T.opp[tw].sum(), T.dp[tw].sum()))
-                pc = share * float(np.nan_to_num(nb))
-            else:
-                pc = 0.0          # teammate never played without him: no comparison, counted in the mix
-            pieces[str(int(T.ids[b]))] = [round(share, 4), round(pc, 2), round(pb / 2), round(onpos[tw].sum() / 2)]
-            tot += pc
-        out[T.ids[a]] = (pieces, round(float(net[a]) - tot, 2))
+            if onpos[both].sum() <= 0: continue
+            shO = T.op[both].sum() / so if so else 0.0; shD = T.dp[both].sum() / sd if sd else 0.0
+            pO = pD = 0.0               # teammate never played without him on that end: no comparison, left in the mix
+            if T.op[both].sum() > 0 and T.op[tw].sum() > 0:
+                pO = shO * float(_r(T.pts[both].sum(), T.op[both].sum()) - _r(T.pts[tw].sum(), T.op[tw].sum()))
+            if T.dp[both].sum() > 0 and T.dp[tw].sum() > 0:
+                pD = shD * float(_r(T.opp[both].sum(), T.dp[both].sum()) - _r(T.opp[tw].sum(), T.dp[tw].sum()))
+            pieces[str(int(T.ids[b]))] = [round(shO, 4), round(shD, 4), round(pO, 2), round(pD, 2), round(onpos[both].sum() / 2), round(onpos[tw].sum() / 2)]
+            tO += pO; tD += pD
+        out[T.ids[a]] = (pieces, [round(float(O[a]) - tO, 2), round(float(D[a]) - tD, 2)])
     return out
 
 
