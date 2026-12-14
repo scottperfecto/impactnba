@@ -393,13 +393,16 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       ${line(`Sample-size pull toward average (${Math.round(v.own * 100)}% his own results)`, pull[0], pull[1])}
       ${line("Actual IMPACT", v.act[0], v.act[1], true)}
       </tbody></table></div>
-      <div class="scroll" style="margin-top:12px"><table class="sumt"><thead><tr><th class="l">Projected IMPACT (per 100)</th><th>O</th><th>D</th><th>Net</th></tr></thead><tbody>
-      ${v.phist ? `${line(`This season (${Math.round(v.pshare * 100)}% weight)`, v.pnow[0], v.pnow[1])}
-      ${line(`Last three seasons (${100 - Math.round(v.pshare * 100)}% weight)`, v.phist[0], v.phist[1])}`
+      <div class="scroll" style="margin-top:12px"><table class="sumt"><thead><tr><th class="l">From Actual IMPACT to Projected IMPACT (per 100)</th><th>O</th><th>D</th><th>Net</th></tr></thead><tbody>
+      ${line("Actual IMPACT", v.act[0], v.act[1], true)}
+      ${v.phist ? `${line("Take back the sample-size pull", v.adj[0] - v.act[0], v.adj[1] - v.act[1])}
+      ${line("Take out the opposing-lineup fix", v.pnow[0] - v.adj[0], v.pnow[1] - v.adj[1])}
+      ${line("This season, shooting-luck fix only", v.pnow[0], v.pnow[1])}
+      ${line(`Blend: ${Math.round(v.pshare * 100)}% this season, ${100 - Math.round(v.pshare * 100)}% his last three seasons (${fmt(v.phist[0] - v.phist[1])} Net)`, v.proj[0] - v.pnow[0], v.proj[1] - v.pnow[1])}`
         : `<tr><td class="l" colspan="4">No earlier seasons on record, so Projected IMPACT equals his Actual IMPACT.</td></tr>`}
       ${line("Projected IMPACT", v.proj[0], v.proj[1], true)}
       </tbody></table></div>
-      <p class="cs" style="margin-top:8px">This season = on/off with shooting luck adjusted (Projected leaves out the opposing-lineup adjustment because it forecasts better without it). Last three seasons = the same rating from his previous three seasons, weighted 3-2-1${v.phist ? ` (${v.phist[2].toLocaleString()} weighted possessions)` : ""} and pulled toward average. This season's weight grows with his possessions: possessions ÷ (possessions + 3,000).</p>
+      <p class="cs" style="margin-top:8px">${v.phist ? `Projected starts from this season's on/off with only the shooting-luck fix: leaving out the opposing-lineup fix forecasts better, and his history takes the place of the sample-size pull. His last three seasons (${fmt(v.phist[0], 2)} O, ${fmt(v.phist[1], 2)} D, ${fmt(v.phist[0] - v.phist[1], 2)} Net) are weighted 3-2-1 (${v.phist[2].toLocaleString()} weighted possessions) and pulled toward average. This season's weight grows with his possessions: possessions ÷ (possessions + 3,000).` : "Projected IMPACT blends this season with his last three; with no earlier seasons there is nothing to blend."}</p>
     </div></td></tr>`;
   }
   function filtered() {
