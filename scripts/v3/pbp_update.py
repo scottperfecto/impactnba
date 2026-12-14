@@ -54,7 +54,7 @@ def download(gid, d):
 
 def _period_clock(per): return "PT12M00.00S" if per <= 4 else "PT05M00.00S"
 
-def period_starters(actions, per, team):
+def period_starters(actions, per, team, roster=None):
     """players on the floor when the period began, from substitution events: a player started unless his first
     substitution in the period is a check-in after the opening tip. Changes logged at the opening clock count as
     between-period changes. If fewer than five are found, the rest come from the previous period's closing
@@ -62,17 +62,18 @@ def period_starters(actions, per, team):
     t0 = _period_clock(per); seen, subs = [], {}
     for a in actions:
         if a["period"] != per or a.get("teamId") != team or not a.get("personId"): continue
+        if roster and a["personId"] not in roster: continue          # coaches (e.g. a bench technical) are not on the floor
         pid = a["personId"]
         if pid not in seen: seen.append(pid)
         if a["actionType"] == "substitution" and pid not in subs: subs[pid] = (a["subType"], a["clock"] == t0)
     out = [p for p in seen if p not in subs or subs[p] == ("in", True) or (subs[p][0] == "out" and not subs[p][1])]
     if len(out) < 5 and per > 1:
-        for p in closing_lineup(actions, per - 1, team):
+        for p in closing_lineup(actions, per - 1, team, roster):
             if len(out) < 5 and p not in out and p not in subs: out.append(p)
     return out
 
-def closing_lineup(actions, per, team):
-    on = list(period_starters(actions, per, team))
+def closing_lineup(actions, per, team, roster=None):
+    on = list(period_starters(actions, per, team, roster))
     for a in actions:
         if a["period"] == per and a.get("teamId") == team and a["actionType"] == "substitution":
             if a["subType"] == "out" and a["personId"] in on: on.remove(a["personId"])
@@ -97,7 +98,10 @@ def repair(gid, d, step, err):
         m = re.search(r"Period: (\d+), TeamId: (\d+)", err)
         if not m: return None
         per, team = int(m.group(1)), int(m.group(2))
-        st = period_starters(A, per, team)
+        bf = f"{d}/game_details/live_{gid}.json"; roster = None
+        if os.path.exists(bf):
+            b = json.load(open(bf))["game"]; roster = {p["personId"] for t in ("homeTeam", "awayTeam") for p in b[t]["players"]}
+        st = period_starters(A, per, team, roster)
         if len(st) != 5: return None
         of = f"{d}/overrides/missing_period_starters.json"; os.makedirs(os.path.dirname(of), exist_ok=True)
         O = json.load(open(of)) if os.path.exists(of) else {}
