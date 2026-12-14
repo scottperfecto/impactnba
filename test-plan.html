@@ -863,6 +863,29 @@ lineups 0.066 (info).</td>
 predicts playoff lineups better than early playoff games no longer holds
 against v1.2 and is dropped from the site.</td>
 </tr>
+<tr class="even">
+<td>Dec 13, 2026</td>
+<td>Forward check, 2026-27 (report-only; v3.0 settings frozen as
+shipped, launch code). Each completed calendar month M from December on:
+players rated on every 2026-27 game before M starts (Actual IMPACT,
+Projected IMPACT, raw on/off; Projected's history = the three previous
+seasons, as in production); those ratings predict M's lineup results,
+scored as in the main test (lineup net per 100 minus the team's,
+team-centered; weight = possessions; predicted = sum of the five
+ratings, team-centered; unrated players count as 0). Skill uses one
+scaling slope per method, fit on 2025-26 scored the same way month by
+month, so 2026-27 never fits its own slope. Reported each month: that
+month's skill and the season-to-date total for each method, with 90%
+intervals from a paired bootstrap over team-months for Actual vs raw,
+Projected vs raw and Projected vs Actual. At season's end, steadiness on
+the full season as in the main test. RAPM, EPM and DARKO join only where
+their values as of the same dates can be used; otherwise season's end
+only, labeled. Runs monthly as a scheduled workflow; no setting changes
+during the season.</td>
+<td>The set-aside seasons are all from 2004-10; this tests the shipped
+numbers on a season no one has seen. Logged before any 2026-27
+results.</td>
+</tr>
 </tbody>
 </table></div>
 <hr><h2 id="appendix-what-a-skeptic-would-say-added-dec-13-2026">Appendix:
