@@ -1,0 +1,39 @@
+name: Monthly v3.0 forward check
+
+on:
+  schedule:
+    - cron: "23 15 2 * *"   # the 2nd of each month, 15:23 UTC = 5:23 am Hawaii
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Score last month (rules in the v3.0 test plan, Dec 13, 2026)
+        run: |
+          pip install -q numpy scipy
+          git config user.name "impactnba-bot"
+          git config user.email "actions@users.noreply.github.com"
+          season=$(ls data/*_rs_games.json | sort | tail -1 | xargs basename | cut -c1-7)
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 scripts/v3/forward_check.py --season "$season"
+            git add data/v3/forward
+            git diff --cached --quiet && exit 0
+            git commit -q -m "Forward check $season $(date -u +%Y-%m)"
+            git push -q origin HEAD:main && exit 0
+            sleep $((i * 20))
+          done
+          exit 1
