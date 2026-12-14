@@ -381,26 +381,31 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     }).join("");
     const pull = [v.act[0] - v.adj[0], v.act[1] - v.adj[1]];
     const line = (lab, O, D, strong) => `<tr${strong ? ' class="tot"' : ""}><td class="l">${lab}</td><td class="${cls(O, 1)}">${fmt(O, 2)}</td><td class="${cls(D, 0)}">${fmt(D, 2)}</td><td class="${cls(O - D, 1)}">${fmt(O - D, 2)}</td></tr>`;
+    const up = [["Teammate pieces", v.adj[0] - v.mix[0], v.adj[1] - v.mix[1]], ["Lineup mix (who else was on the floor)", v.mix[0], v.mix[1]], ["Adjusted on/off (shooting luck and opposing lineups adjusted)", v.adj[0], v.adj[1], 1],
+      [`Sample-size pull toward average (${Math.round(v.own * 100)}% his own results)`, pull[0], pull[1]], ["Actual IMPACT", v.act[0], v.act[1], 1]];
+    const pj = [["Actual IMPACT", v.act[0], v.act[1], 1], ...(v.phist ? [["Take back the sample-size pull", v.adj[0] - v.act[0], v.adj[1] - v.act[1]], ["Take out the opposing-lineup fix", v.pnow[0] - v.adj[0], v.pnow[1] - v.adj[1]],
+      ["This season, shooting-luck fix only", v.pnow[0], v.pnow[1]], [`Blend: ${Math.round(v.pshare * 100)}% this season, ${100 - Math.round(v.pshare * 100)}% his last three seasons (${fmt(v.phist[0] - v.phist[1])} Net)`, v.proj[0] - v.pnow[0], v.proj[1] - v.pnow[1]]] : []), ["Projected IMPACT", v.proj[0], v.proj[1], 1]];
+    const sumSec = (head, L) => ({ headers: [head, "O", "D", "Net"], align: "lrrr", color: [0, 1, -1, 1], dec: [, 2, 2, 2], rows: L.map(([l, O, D]) => [l, O, D, O - D]), bold: L.map((r, i) => r[3] ? i : -1).filter(i => i >= 0) });
+    const sec2 = sumSec("From Actual IMPACT to Projected IMPACT (per 100)", pj);
+    if (!v.phist) { sec2.rows.splice(1, 0, ["No earlier seasons on record, so Projected IMPACT equals his Actual IMPACT.", null, null, null]); sec2.span = [1]; sec2.bold = [0, 2]; }
+    st.cardSnap = { title: `${x.player}: where his IMPACT comes from`, sub: `${x.team} · ${settingsLine()}`,
+      sections: [{ headers: ["Teammate", "Poss together", "Teammate without him", "Pair O", "Pair D", "Pair Net", "Share", "Piece"], align: "lrrrrrrr", color: [0, 0, 0, 1, -1, 1, 0, 1], dec: [, , , 1, 1, 1, , 2],
+        rows: ps.map(([tid, q]) => { const pr = pairOf(q); return [(names[tid] || tid) + (Math.min(q[4], q[5]) < THIN ? "*" : ""), q[4], q[5], pr ? pr.o : null, pr ? pr.d : null, pr ? pr.net : null, (sh(q) * 100).toFixed(0) + "%", q[2] - q[3]]; }),
+        grey: ps.map(([, q], i) => Math.min(q[4], q[5]) < THIN ? i : -1).filter(i => i >= 0) }, sumSec("Adding it up (per 100)", up), sec2],
+      after: ps.some(([, q]) => Math.min(q[4], q[5]) < THIN) ? `* Fewer than ${THIN} possessions together, or of that teammate without him: too few to read on their own. They still count, so the pieces add up.` : "" };
     return `<tr class="cardrow"><td colspan="13" class="card"><div class="cardin">
       <h3>${esc(x.player)} · where his IMPACT comes from</h3>
+      ${xbtns("card", "cmsg")}
       <p class="cs">His adjusted on/off splits exactly into one piece per teammate plus a lineup-mix piece, on each end. Pair = rating with both on the floor minus the teammate's rating without him (per 100; for D, lower is better). Share = that teammate's part of his on-court teammate time (four teammates at once, so shares add up to 100%). Piece = share × pair. Tap a teammate to see how the pair goes from raw on/off to his Actual and Projected IMPACT.${ps.some(([, q]) => Math.min(q[4], q[5]) < THIN) ? ` <span class="thinn">* Greyed: fewer than ${THIN} possessions together, or of that teammate without him, too few to read on their own. They still count, so the pieces add up.</span>` : ""}</p>
       <div class="scroll"><table><thead><tr><th class="l">Teammate</th><th>Poss<span class="lg"> together</span></th><th class="opt">Teammate without him</th><th class="opt">Pair O</th><th class="opt">Pair D</th><th>Pair Net</th><th>Share</th><th>Piece</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
       <div class="scroll" style="margin-top:12px"><table class="sumt"><thead><tr><th class="l">Adding it up (per 100)</th><th>O</th><th>D</th><th>Net</th></tr></thead><tbody>
-      ${line("Teammate pieces", v.adj[0] - v.mix[0], v.adj[1] - v.mix[1])}
-      ${line("Lineup mix (who else was on the floor)", v.mix[0], v.mix[1])}
-      ${line("Adjusted on/off (shooting luck and opposing lineups adjusted)", v.adj[0], v.adj[1], true)}
-      ${line(`Sample-size pull toward average (${Math.round(v.own * 100)}% his own results)`, pull[0], pull[1])}
-      ${line("Actual IMPACT", v.act[0], v.act[1], true)}
+      ${up.map(r => line(...r)).join("")}
       </tbody></table></div>
       <div class="scroll" style="margin-top:12px"><table class="sumt"><thead><tr><th class="l">From Actual IMPACT to Projected IMPACT (per 100)</th><th>O</th><th>D</th><th>Net</th></tr></thead><tbody>
-      ${line("Actual IMPACT", v.act[0], v.act[1], true)}
-      ${v.phist ? `${line("Take back the sample-size pull", v.adj[0] - v.act[0], v.adj[1] - v.act[1])}
-      ${line("Take out the opposing-lineup fix", v.pnow[0] - v.adj[0], v.pnow[1] - v.adj[1])}
-      ${line("This season, shooting-luck fix only", v.pnow[0], v.pnow[1])}
-      ${line(`Blend: ${Math.round(v.pshare * 100)}% this season, ${100 - Math.round(v.pshare * 100)}% his last three seasons (${fmt(v.phist[0] - v.phist[1])} Net)`, v.proj[0] - v.pnow[0], v.proj[1] - v.pnow[1])}`
-        : `<tr><td class="l" colspan="4">No earlier seasons on record, so Projected IMPACT equals his Actual IMPACT.</td></tr>`}
-      ${line("Projected IMPACT", v.proj[0], v.proj[1], true)}
+      ${line(...pj[0])}
+      ${v.phist ? pj.slice(1, -1).map(r => line(...r)).join("") : `<tr><td class="l" colspan="4">No earlier seasons on record, so Projected IMPACT equals his Actual IMPACT.</td></tr>`}
+      ${line(...pj[pj.length - 1])}
       </tbody></table></div>
       <p class="cs" style="margin-top:8px">${v.phist ? `Projected starts from this season's on/off with only the shooting-luck fix: leaving out the opposing-lineup fix forecasts better, and his history takes the place of the sample-size pull. His last three seasons (${fmt(v.phist[0], 2)} O, ${fmt(v.phist[1], 2)} D, ${fmt(v.phist[0] - v.phist[1], 2)} Net) are weighted 3-2-1 (${v.phist[2].toLocaleString()} weighted possessions) and pulled toward average. This season's weight grows with his possessions: possessions ÷ (possessions + 3,000).` : "Projected IMPACT blends this season with his last three; with no earlier seasons there is nothing to blend."}</p>
     </div></td></tr>`;
@@ -447,8 +452,11 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       <td><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n)}</b></span>${bar(n, m)}</span></td>
       <td>${((q.shO + q.shD) * 50).toFixed(0)}%</td><td class="${cls(q.contrib, 1)}">${fmt(q.contrib, 2)}</td></tr>`;
     }).join("");
+    st.cardSnap = { title: `${x.player}: teammate breakdown`, sub: `${x.team} · ${settingsLine()}`, headers: ["Teammate", "Poss together", "Dep O", "Dep D", "Pair O", "Pair D", "Pair Net", "Weight", "Contribution"], align: "lrrrrrrrr", color: [0, 0, 0, 0, 1, -1, 1, 0, 1], dec: [, , 1, 1, 1, 1, 1, , 2],
+      rows: ps.map(q => [q.name, q.poss, q.depO, q.depD, q.pO, q.pD, q.pO - q.pD, ((q.shO + q.shD) * 50).toFixed(0) + "%", q.contrib]), foot: ["NET-IMPACT per 100", "", null, null, null, null, null, "", x.net100] };
     return `<tr class="cardrow"><td colspan="13" class="card"><div class="cardin">
       <h3>${esc(x.player)} · teammate breakdown</h3>
+      ${xbtns("card", "cmsg")}
       <p class="cs">Each row compares lineups with ${esc(x.player)} and this teammate against the teammate's lineups without him (per 100 possessions). Weight = share of the score, from possessions together × the teammate's dependence. Contribution = weight × pair score; contributions add up to NET-IMPACT per 100.${can ? " Tap a teammate for the game-by-game log." : ""}</p>
       <div class="scroll"><table><thead><tr><th class="l">Teammate</th><th>Poss<span class="lg"> together</span></th><th class="opt">Dep O</th><th class="opt">Dep D</th><th class="opt">Pair O</th><th class="opt">Pair D</th><th>Pair Net</th><th>Weight</th><th>Contrib<span class="lg">ution</span></th></tr></thead>
       <tbody>${rows}</tbody><tfoot><tr><td class="l" colspan="2">NET-IMPACT per 100</td><td class="opt" colspan="4"></td><td colspan="2"></td><td class="${cls(x.net100, 1)}">${fmt(x.net100, 2)}</td></tr></tfoot></table></div>
@@ -589,7 +597,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     $("dlg").innerHTML = `<div class="hd"><div><h3 id="gl-h">${esc(name(pid))}'s impact on ${esc(name(tid))}</h3>
       <p class="cs">${esc(team)} · ${rangeOn() ? `${esc($("from").value || G.first)} to ${esc($("to").value || G.last)}` : "season to date"}. Impact = On Net − Off Net, raw (no padding). On Net = team Net Rating with both on the court. Off Net = ${esc(tn)} on, ${esc(pn)} off. Minutes are ${esc(tn)}'s minutes with and without ${esc(pn)}.</p></div>
       <button class="btn" id="glx" type="button" aria-label="Close">Close</button></div>
-      <div class="acts" style="margin:0"><button class="btn" data-x="copyimg" data-s="log" type="button">Copy<span class="sm"> image</span></button><button class="btn" data-x="copy" data-s="log" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="log" type="button" ${dlr ? "" : "hidden"}>CSV</button><button class="btn dl" data-x="png" data-s="log" type="button" ${dlr ? "" : "hidden"}>Image</button></div><p class="msg" id="gmsg" role="status" style="margin:4px 0 8px"></p>
+      ${xbtns("log", "gmsg")}
       <div class="scroll"><table><thead><tr><th class="opt">Game</th><th class="l">Date</th><th class="l">Opponent</th><th>Impact</th><th>On Net</th><th>Off Net</th><th>On Min</th><th>Off Min</th></tr></thead>
       <tbody>${body || `<tr><td colspan="8" class="empty">No games in this range.</td></tr>`}</tbody>
       <tfoot><tr><td class="opt"></td><td class="l" colspan="2">Total</td><td class="${cls(tImp, 1)}">${fmtp(tImp)}</td><td>${fmtp(tOn)}</td><td>${fmtp(tOff)}</td><td>${Math.round(tot.on[4] / 60)}</td><td>${Math.round(tot.off[4] / 60)}</td></tr></tfoot></table></div>`;
@@ -612,9 +620,19 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const L = (lab, O, D, cls_ = "", dig = 1) => `<tr${cls_ ? ` class="${cls_}"` : ""}><td class="l">${lab}</td><td class="${cls(O, 1)}">${fmt(O, dig)}</td><td class="${cls(D, 0)}">${fmt(D, dig)}</td><td class="${cls(O - D, 1)}">${fmt(O - D, dig)}</td></tr>`;
     const S = lab => `<tr class="sec"><td class="l" colspan="4">${lab}</td></tr>`;
     const thin = Math.min(q[4], q[5]) < THIN;
+    const R = [["The pair, per 100"], ["Raw pair", raw[0], raw[1], 1, 1], ["Shooting-luck fix", a[0] - raw[0], a[1] - raw[1]], ["Opposing-lineup fix", ab[0] - a[0], ab[1] - a[1]], ["Adjusted pair", ab[0], ab[1]],
+      [`His number: this pair's piece (share ${Math.round(shr * 100)}%)`], ["Piece = share × adjusted pair", q[2], q[3], 0, 2], [`Sample-size pull (${Math.round(own * 100)}% his own results)`, actP[0] - q[2], actP[1] - q[3], 0, 2], ["Actual IMPACT piece", actP[0], actP[1], 1, 2],
+      ...(w == null ? [["No earlier seasons on record, so his Projected IMPACT equals his Actual IMPACT."]] : [["Piece with the shooting-luck fix only", q[8], q[9], 0, 2], [`× this season's weight (${Math.round(w * 100)}%)`, projP[0] - q[8], projP[1] - q[9], 0, 2]]),
+      [w == null ? "Projected IMPACT piece" : "Projected IMPACT piece (this season's part)", projP[0], projP[1], 1, 2]];
+    const afterTxt = `Pieces from every teammate, plus the lineup mix, add up to his adjusted on/off; the card shows the totals.${w == null ? "" : ` Projected IMPACT also has a history part (${100 - Math.round(w * 100)}% weight): his last three seasons as a whole, which can't be split by teammate. Projected leaves out the opposing-lineup fix because it forecasts better without it.`}`;
+    st.recon = { title: `${pn} with ${tn}`, sub: `${team} · ${$("season").value} · IMPACT v3.0 · ${q[4].toLocaleString()} possessions together, ${q[5].toLocaleString()} of ${tn} without ${pn}`,
+      sections: [{ headers: ["From raw on/off to IMPACT", "O", "D", "Net"], align: "lrrr", color: [0, 1, -1, 1], dec: [, 2, 2, 2], rows: R.map(r => r.length < 2 ? [r[0], null, null, null] : [r[0], r[1], r[2], r[1] - r[2]]),
+        span: R.map((r, i) => r.length < 2 ? i : -1).filter(i => i >= 0), bold: R.map((r, i) => r[3] ? i : -1).filter(i => i >= 0) }],
+      after: (thin ? `Fewer than ${THIN} possessions together or apart: too few to read on their own. ` : "") + "Pair = the team's rating with both on the floor minus its rating with " + tn + " on and " + pn + " off (per 100; for D, lower is better). " + afterTxt };
     $("dlg").innerHTML = `<div class="hd"><div><h3 id="gl-h">${esc(pn)} with ${esc(tn)}</h3>
       <p class="cs">${esc(team)} · ${esc($("season").value)} · ${q[4].toLocaleString()} possessions together, ${q[5].toLocaleString()} of ${esc(tn)} without ${esc(pn)}. Pair = the team's rating with both on the floor minus its rating with ${esc(tn)} on and ${esc(pn)} off (per 100; for D, lower is better).${thin ? ` <b>Fewer than ${THIN} possessions together or apart: too few to read on their own.</b>` : ""}</p></div>
       <button class="btn" id="glx" type="button" aria-label="Close">Close</button></div>
+      ${xbtns("recon", "gmsg")}
       <div class="scroll"><table class="sumt rec"><thead><tr><th class="l">From raw on/off to IMPACT</th><th>O</th><th>D</th><th>Net</th></tr></thead><tbody>
       ${S("The pair, per 100")}
       ${L("Raw pair", raw[0], raw[1], "tot")}
@@ -629,7 +647,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
         : `${L("Piece with the shooting-luck fix only", q[8], q[9], "", 2)}${L(`× this season's weight (${Math.round(w * 100)}%)`, projP[0] - q[8], projP[1] - q[9], "", 2)}`}
       ${L(w == null ? "Projected IMPACT piece" : "Projected IMPACT piece (this season's part)", projP[0], projP[1], "tot", 2)}
       </tbody></table></div>
-      <p class="cs" style="margin-top:8px">Pieces from every teammate, plus the lineup mix, add up to his adjusted on/off; the card shows the totals.${w == null ? "" : ` Projected IMPACT also has a history part (${100 - Math.round(w * 100)}% weight): his last three seasons as a whole, which can't be split by teammate. Projected leaves out the opposing-lineup fix because it forecasts better without it.`}</p>`;
+      <p class="cs" style="margin-top:8px">${afterTxt}</p>`;
     $("ov").classList.add("on"); $("glx").focus();
   }
   const openPair = el => {
@@ -658,8 +676,13 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const k = key(st.sort);
     return [...r].sort((a, b) => { const x = a[k], y = b[k]; if (typeof x === "string") return st.dir * x.localeCompare(y); return st.dir * ((x ?? -1e9) - (y ?? -1e9)); });
   }
+  function xbtns(s, id) {
+    return `<div class="acts" style="margin:0"><button class="btn" data-x="copyimg" data-s="${s}" type="button">Copy<span class="sm"> image</span></button><button class="btn" data-x="copy" data-s="${s}" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="${s}" type="button" ${dlr ? "" : "hidden"}>CSV</button><button class="btn dl" data-x="png" data-s="${s}" type="button" ${dlr ? "" : "hidden"}>Image</button></div><p class="msg" id="${id}" role="status" style="margin:4px 0 8px"></p>`;
+  }
   function snapshot(scope) {
     if (scope === "log") return st.log;
+    if (scope === "card") return st.cardSnap;
+    if (scope === "recon") return st.recon;
     const typ = $("stype").value === "po" ? "playoffs" : "regular season", model = v3Any() ? "IMPACT v3.0" : `padding ${$("pad").value} · luck O${$("ol").value}/D${$("dl").value} · blend ${$("bl").value}`;
     if (st.tab === "prog") {
       const S = progSeries(); if (!S.length) return null;
@@ -693,6 +716,8 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   const toText = (o, sep) => {
     const q = v => sep === "," && /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
     const line = row => row.map((v, i) => q(cellDec(o, i, v))).join(sep);
+    const tab = s => [line.call(null, s.headers), ...s.rows.map(r => r.map((v, i) => q(cellDec(s, i, v))).join(sep)), ...(s.foot ? [s.foot.map((v, i) => q(cellDec(s, i, v))).join(sep)] : [])];
+    if (o.sections) return [o.title, o.sub, "", ...o.sections.flatMap(s => [...tab(s), ""]), ...(o.after ? [q(o.after), ""] : []), stamp()].join("\n");
     return [o.title, o.sub, "", line(o.headers), ...o.rows.map(line), ...(o.foot ? [line(o.foot)] : []), "", stamp()].join("\n");
   };
   const fname = (o, ext) => (o.title.replace(/[^\w\s'-]/g, "").replace(/\s+/g, "_").slice(0, 60) || "impact") + "." + ext;
@@ -730,38 +755,56 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       const W = w + 48, H = h + 126; c.width = W * S; c.height = H * S; ctx.scale(S, S);
       frame(ctx, W, H, o.svg ? o : { ...o, title: SMODE[st.smode].title + " (per 100)" }); ctx.drawImage(img, 24, 70, w, h); watermark(ctx, W, H);
     } else {
-      const MAX = o.max || 60, rows = o.rows.slice(0, MAX), all = [...rows, ...(o.foot ? [o.foot] : [])];
-      ctx.font = "13px Inter, sans-serif";
-      const widths = o.headers.map((h, i) => Math.max(ctx.measureText(h).width, ...all.map(r => ctx.measureText(cellDec(o, i, r[i])).width)) + 20 + (o.teamCol === i ? 14 : 0));
-      const W = Math.max(widths.reduce((a, b) => a + b, 0) + 48, 600), RH = 26, top = o.note ? 94 : 76;
-      const H = top + RH * (all.length + 1) + (o.rows.length > MAX ? 22 : 0) + 66;
+      const secs = (o.sections || [o]).map(t => {
+        const MAX = t.max || o.max || 60, rows = t.rows.slice(0, MAX), all = [...rows, ...(t.foot ? [t.foot] : [])], span = new Set(t.span || []);
+        const widths = t.headers.map((h, i) => { ctx.font = "600 12px Inter, sans-serif"; const hw = ctx.measureText(h).width; ctx.font = "13px Inter, sans-serif";
+          return Math.max(hw, ...all.map((r, j) => span.has(j) && j < rows.length ? 0 : ctx.measureText(cellDec(t, i, r[i])).width)) + 20 + (t.teamCol === i ? 14 : 0); });
+        return { t, MAX, rows, all, span, widths, bold: new Set(t.bold || []), grey: new Set(t.grey || []) };
+      });
+      const RH = 26, top = o.note ? 94 : 76, GAP = 18;
+      ctx.font = "700 20px 'Space Grotesk', Inter, sans-serif"; const tw = ctx.measureText(o.title).width + 120;
+      ctx.font = "12px Inter, sans-serif"; const sw = ctx.measureText(o.sub).width + 48;
+      const W = Math.ceil(Math.max(...secs.map(g => g.widths.reduce((x, y) => x + y, 0) + 48), 600, tw, sw));
+      ctx.font = "12px Inter, sans-serif";
+      const wrap = txt => { const out = []; let cur = ""; for (const w of String(txt).split(" ")) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > W - 48 && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out; };
+      const after = o.after ? wrap(o.after) : [];
+      const H = top + secs.reduce((h, g) => h + RH * (g.all.length + 1) + (g.t.rows.length > g.MAX ? 22 : 0), 0) + GAP * (secs.length - 1) + (after.length ? 10 + 17 * after.length : 0) + 66;
       c.width = W * S; c.height = H * S; ctx.scale(S, S); frame(ctx, W, H, o);
-      const drawRow = (row, y, head, bold) => {
-        let x = 24;
-        row.forEach((v, i) => {
-          let t = head ? v : cellDec(o, i, v); const right = o.align[i] === "r";
-          ctx.font = (head || bold ? "600 " : "") + (head ? "12px" : "13px") + " Inter, sans-serif";
-          ctx.fillStyle = head ? "#4c6873" : o.color[i] && typeof v === "number" ? ((o.color[i] > 0 ? v > 0 : v < 0) ? "#0b6f8f" : "#ff2e7e") : "#06222e";
-          let tx0 = right ? x + widths[i] - 10 : x + (i ? 10 : 0);
-          const tcol = !head && o.teamCol === i && TEAMC[String(v).replace("@", "")];
-          if (tcol) { const cx = tx0 + 5 + (String(v).startsWith("@") ? ctx.measureText("@").width + 1 : 0), cy = y - 4; ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.clip(); ctx.fillStyle = tcol[0]; ctx.fillRect(cx - 5, cy - 5, 10, 10); ctx.fillStyle = tcol[1]; ctx.beginPath(); ctx.moveTo(cx + 5, cy - 5); ctx.lineTo(cx + 5, cy + 5); ctx.lineTo(cx - 5, cy + 5); ctx.fill(); ctx.restore(); ctx.strokeStyle = "#c4dfe8"; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.stroke(); ctx.fillStyle = head ? "#4c6873" : "#06222e";
-            if (String(v).startsWith("@")) { ctx.fillText("@", tx0, y); tx0 += ctx.measureText("@").width + 1; t = t.slice(1); } tx0 += 14; }
-          ctx.textAlign = right ? "right" : "left"; ctx.fillText(t, tx0, y);
-          x += widths[i];
-        });
-        ctx.textAlign = "left"; ctx.fillStyle = "#c4dfe8"; ctx.fillRect(24, y + 8, W - 48, 1);
-      };
-      drawRow(o.headers, top + 16, true);
-      rows.forEach((r, i) => drawRow(r, top + 16 + RH * (i + 1)));
-      if (o.foot) drawRow(o.foot, top + 16 + RH * (rows.length + 1), false, true);
-      if (o.rows.length > MAX) { ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; ctx.fillText(`Top ${MAX} of ${o.rows.length} · download the CSV for all of them`, 24, top + 16 + RH * (all.length + 1)); }
+      let y0 = top;
+      for (const g of secs) {
+        const t = g.t;
+        const drawRow = (row, y, head, bold, grey, spanRow) => {
+          let x = 24;
+          if (grey) ctx.globalAlpha = 0.5;
+          row.forEach((v, i) => {
+            if (spanRow && i) return;
+            let tx = head ? v : cellDec(t, i, v); const right = t.align[i] === "r";
+            ctx.font = (head || bold ? "600 " : "") + (head ? "12px" : "13px") + " Inter, sans-serif";
+            ctx.fillStyle = head ? "#4c6873" : spanRow ? "#4c6873" : t.color[i] && typeof v === "number" ? ((t.color[i] > 0 ? v > 0 : v < 0) ? "#0b6f8f" : "#ff2e7e") : "#06222e";
+            let tx0 = right ? x + g.widths[i] - 10 : x + (i ? 10 : 0);
+            const tcol = !head && t.teamCol === i && TEAMC[String(v).replace("@", "")];
+            if (tcol) { const cx = tx0 + 5 + (String(v).startsWith("@") ? ctx.measureText("@").width + 1 : 0), cy = y - 4; ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.clip(); ctx.fillStyle = tcol[0]; ctx.fillRect(cx - 5, cy - 5, 10, 10); ctx.fillStyle = tcol[1]; ctx.beginPath(); ctx.moveTo(cx + 5, cy - 5); ctx.lineTo(cx + 5, cy + 5); ctx.lineTo(cx - 5, cy + 5); ctx.fill(); ctx.restore(); ctx.strokeStyle = "#c4dfe8"; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.stroke(); ctx.fillStyle = head ? "#4c6873" : "#06222e";
+              if (String(v).startsWith("@")) { ctx.fillText("@", tx0, y); tx0 += ctx.measureText("@").width + 1; tx = tx.slice(1); } tx0 += 14; }
+            ctx.textAlign = right ? "right" : "left"; ctx.fillText(tx, tx0, y);
+            x += g.widths[i];
+          });
+          ctx.globalAlpha = 1; ctx.textAlign = "left"; ctx.fillStyle = "#c4dfe8"; ctx.fillRect(24, y + 8, W - 48, 1);
+        };
+        drawRow(t.headers, y0 + 16, true);
+        g.rows.forEach((r, i) => drawRow(r, y0 + 16 + RH * (i + 1), false, g.bold.has(i), g.grey.has(i), g.span.has(i)));
+        if (t.foot) drawRow(t.foot, y0 + 16 + RH * (g.rows.length + 1), false, true);
+        y0 += RH * (g.all.length + 1);
+        if (t.rows.length > g.MAX) { ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; ctx.fillText(`Top ${g.MAX} of ${t.rows.length} · download the CSV for all of them`, 24, y0 + 16); y0 += 22; }
+        y0 += GAP;
+      }
+      if (after.length) { ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; after.forEach((l, i) => ctx.fillText(l, 24, y0 - GAP + 10 + 17 * (i + 1))); }
       watermark(ctx, W, H);
     }
     return new Promise(res => c.toBlob(res, "image/png"));
   }
   async function doExport(btn) {
-    const scope = btn.dataset.s, kind = btn.dataset.x, msg = $(scope === "log" ? "gmsg" : "xmsg"), o = snapshot(scope);
-    track(`export-${kind}-${scope === "log" ? "gamelog" : st.tab}`);
+    const scope = btn.dataset.s, kind = btn.dataset.x, msg = $({ log: "gmsg", recon: "gmsg", card: "cmsg" }[scope] || "xmsg"), o = snapshot(scope);
+    track(`export-${kind}-${{ log: "gamelog", recon: "pair", card: "card" }[scope] || st.tab}`);
     const say = t => { msg.textContent = t; clearTimeout(msg._t); msg._t = setTimeout(() => msg.textContent = "", 4000); };
     if (!o) return say(st.tab === "matrix" ? "Pick exactly one team to export its matrix." : "Nothing to export yet.");
     try {
