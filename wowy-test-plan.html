@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WOWY Viewer test plan · IMPACT</title>
+<meta name="description" content="The WOWY Viewer shrinkage test plan as signed off on December 14, 2026, with results and every later change.">
+<meta property="og:title" content="v3.0 test plan">
+<meta property="og:url" content="https://impactnba.com/test-plan.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@beermonkey">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:image" content="https://impactnba.com/assets/og.png">
+<meta name="twitter:image" content="https://impactnba.com/assets/og.png">
+<meta name="theme-color" content="#06222e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>.thm{background:none;border:0;color:var(--ink);cursor:pointer;padding:8px 0;display:inline-flex;align-items:center}.thm:hover{opacity:.7}</style>
+<script>(function(){var r=document.documentElement;try{var t=localStorage.getItem('theme');if(t)r.dataset.theme=t}catch(e){}document.addEventListener('DOMContentLoaded',function(){var b=document.querySelector('.thm');if(!b)return;var cur=function(){return r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')};var lab=function(){var s=cur()==='dark'?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-label',s);b.title=s};lab();b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}lab()})})})();</script>
+<style>
+/* VOICE: a long-form explainer from a stats desk: calm, exact, readable.
+   IDEA: the methods box of a newspaper analytics story, opened up.
+   PICTURE: the three-player worked example as a small pairing diagram.
+   COLOUR and TYPE: the leaderboard's ice ground, ink, hot-pink accent; Space Grotesk + Inter.
+   LAYOUT: one reading column with section links; formula and tables set off in cards. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0b2f3e);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#4c6873,#93b4c0);--line:light-dark(#c4dfe8,#1a4556);--pos:light-dark(#0b6f8f,#5cc8ea);--neg:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px;font-size:14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}.top a:hover{text-decoration:underline}
+.top nav{display:flex;gap:18px}.top .brand{font:700 20px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:6px;letter-spacing:.5px}.dl-ta{color:var(--neg)}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px;text-wrap:balance}
+h2{font:700 26px/1.15 "Space Grotesk",sans-serif;margin:44px 0 10px;text-wrap:balance}
+h3{font:600 18px "Space Grotesk",sans-serif;margin:22px 0 6px}
+p{margin:0 0 14px}
+a{color:var(--pos)}
+.lede{font-size:19px;color:var(--mut)}
+.scroll{overflow-x:auto;display:flex;gap:16px;font-size:14px;padding:8px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0 6px}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;padding:8px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.hook{border-left:4px solid var(--neg)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;color:var(--mut);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+.p{color:var(--pos)}.n{color:var(--neg)}
+.hero{margin:22px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px}
+.hero-t{font:700 20px/1.25 "Space Grotesk",sans-serif;margin:0 0 6px;text-wrap:balance}
+.hfig{position:relative;height:clamp(320px,52vw,440px)}.hfig svg{position:absolute;inset:0;width:100%;height:100%}
+.hero figcaption{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.5}
+.bio{display:flex;gap:14px;align-items:flex-start;font-size:15px;color:var(--mut)}
+.bio svg{flex:none}
+.fig{margin:10px 0 18px}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+ul{padding-left:20px;margin:0 0 14px}li{margin:4px 0}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--line);margin-top:48px;padding-top:18px}
+@media(min-width:900px){.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:72px}
+@media(max-width:700px){.lg{display:none}.top nav{gap:14px}}
+.vtabs{display:flex;gap:6px;margin:6px 0 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.vtabs button{font:600 15px Inter,system-ui,sans-serif;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px 9px;cursor:pointer}
+.vtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--neg)}
+.vtabs a{font:600 15px Inter,system-ui,sans-serif;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;padding:10px 12px 9px}
+.vtabs a:hover{color:var(--ink)}
+.vtabs small{font-weight:500;color:var(--mut);margin-left:6px}
+.vpanel[hidden]{display:none}
+.vtbl td,.vtbl th{white-space:nowrap}.vtbl td:first-child{white-space:normal}
+</style>
+<style>.snap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.snap table{font-size:14px}.snap td:first-child{color:var(--mut);width:28px}.snap td:nth-child(2){text-align:left}.vers td,.vers th{white-space:normal;text-align:left;vertical-align:top}.vers td:first-child{white-space:nowrap}.dl{columns:4 120px;padding-left:18px}.plan table{font-size:13.5px}.plan td,.plan th{vertical-align:top;white-space:normal;text-align:left}.plan td:first-child{white-space:nowrap}</style>
+  <script data-goatcounter="https://impactnba.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top"><a class="brand" href="./" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="./">IMPACT</a><a href="wowy.html">WOWY<span class="lg"> Viewer</span></a><a href="about.html">Methodology</a><a href="blog/">Blog</a><button class="thm" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></nav></div>
+
+<div class="box hook"><p style="margin:0"><strong>Published copy.</strong> This is the WOWY Viewer shrinkage test plan as signed off on December 14, 2026, with its results and full change log. Nothing in the plan has been edited except formatting and the byline. How the viewer works is on the <a href="about.html#wowy">methodology page</a>; the code is in <a href="https://github.com/scottperfecto/impactnba/tree/main/research/wowy">research/wowy</a>.</p></div><div class="plan"><h1 id="wowy-viewer-shrinkage-test-plan">WOWY Viewer: shrinkage test plan</h1>
+<p>Dec 14, 2026 · Scott Perfecto</p>
+<p>Signed off and frozen Dec 14, 2026, before any results were computed, as with the IMPACT test plan; any later change is logged with its date and reason.</p>
+<h2 id="what-gets-tested">What gets tested</h2>
+<p>Every split in the WOWY Viewer is shrunk toward the player's own season before it's shown, so a small sample can't produce a dramatic change by chance. The test picks how hard to shrink each stat and checks that shrinking helps.</p>
+<p><strong>Shrinking a rate.</strong> For player B and teammate A, each side (A on, A off) is pulled toward B's whole-season rate:</p>
+<div class="box"><p style="margin:0">shrunk rate = (count + K × season rate) ÷ (chances + K)</p></div>
+
+<p>The change is the shrunk rate with A minus the shrunk rate without A. Chances depend on the stat: shot attempts for shooting percentages, field-goal attempts for shot-zone shares, possessions for per-100 counts (points, assists, turnovers), rebound chances for rebound shares. K is the cushion: the number of extra chances at his season rate added to each side.</p>
+<p><strong>One cushion per stat.</strong> Noisy stats (3P%, corner-3 share) need a big K; steady ones (usage, assist rate) need a small one. K is picked per stat from a fixed grid by the split-half test below.</p>
+<p><strong>The pair's Actual NET-IMPACT change</strong> (League View's default sort) is the card's adjusted pair net (with him minus the teammate without him, shooting luck and opposing fives adjusted), pulled toward zero: pair × n ÷ (n + K), where n is the smaller of the possessions together and apart. Its K is picked by the same test.</p>
+<p><strong>Confidence labels.</strong> Each shrunk change gets a label from its size against its margin of error (z = shrunk change ÷ standard error from the chances on each side): likely real at |z| ≥ 2, maybe at 1 to 2, too early below 1. These thresholds are fixed now; the test reports how often each label's changes keep their sign in the other half of the season.</p>
+<p><strong>Stats in the test:</strong> every stat in the scope table that is a rate or share, grouped by bucket. Counts that only describe volume (minutes, possessions, games) are not shrunk.</p>
+<h2 id="data-and-seasons">Data and seasons</h2>
+<p>The test uses the WOWY Viewer's own lineup data: pbpstats possession stats from NBA.com play-by-play, with the same lineup attribution as IMPACT v3.0.</p>
+<table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Seasons</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuning: pick each K</td>
+<td>2021-22 to 2023-24</td>
+<td>Three full seasons with the same data source; 2020-21 left out (shortened season, few fans in arenas)</td>
+</tr>
+<tr>
+<td>Held out: check the picks</td>
+<td>2024-25 and 2025-26</td>
+<td>Not looked at before the K values are fixed</td>
+</tr>
+<tr>
+<td>Forward check</td>
+<td>2026-27</td>
+<td>Reported once the season ends</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Split-half setup</strong> (the same as the IMPACT test): each season is cut into alternating two-week blocks, giving two halves with the same mix of opponents and calendar. For every pair with at least 100 possessions on each side in both halves, the shrunk change in one half is compared with the raw change in the other, both ways round.</p>
+<p><strong>Pairs in the test:</strong> every player B and teammate A on the same team, in both directions (how A changes B, and how B changes A). Traded players count separately with each team, as on the IMPACT pages.</p>
+<p><strong>Weighting:</strong> each pair counts by its harmonic-mean possessions (with and without), so big samples matter more but one heavy-minutes pair can't dominate.</p>
+<h2 id="rules">Rules</h2>
+<ol>
+<li><strong>Picking K.</strong> For each stat, on the tuning seasons, choose K from the grid 0, 25, 50, 100, 200, 400, 800, 1600, 3200 (chances) that gives the lowest weighted squared error between the shrunk first-half change and the raw second-half change. Ties go to the smaller K.</li>
+<li><strong>Pass.</strong> On the held-out seasons, a stat passes if its shrunk change predicts the other half better than its raw change: lower weighted squared error, with a 90% paired bootstrap interval (resampling teams) that excludes zero.</li>
+<li><strong>Raw / Shrunk toggle, default set by this test.</strong> Both tabs have the toggle. The page opens on Shrunk if League View's sort (rule 7) and most stats pass rule 2; otherwise it opens on Raw. Confidence labels show in both modes: the shrunk change or the raw change, each against its margin of error from the chances on each side.</li>
+<li><strong>Signal check.</strong> A stat whose shrunk change has a pooled split-half correlation below 0.05 on the held-out seasons is shown on the page but marked noisy: it gets no confidence labels, can't be League View's sort, and never appears in the feed.</li>
+<li><strong>A stat that fails rule 2</strong> is shown raw in both modes (the toggle doesn't shrink it), with its sample size, until a later test passes it.</li>
+<li><strong>The feed</strong> follows the toggle: shrunk changes in Shrunk mode, raw changes in Raw mode. Either way it lists only changes labelled likely real, at 100 or more possessions on each side, and never stats marked noisy (rule 4).</li>
+<li><strong>League View's default sort</strong> (absolute Actual NET-IMPACT change) uses its own K from rule 1. If it fails rule 2, the page still opens on it, with a note that the sort is unshrunk.</li>
+<li><strong>Minimum.</strong> Splits under 100 possessions on either side are left out of League View and greyed in Team View, whatever the test finds.</li>
+</ol>
+<h2 id="results-run-dec-14-2026">Results (run Dec 14, 2026)</h2>
+<p>Shrinking wins everywhere, but only shot diet, volume and role changes carry real signal; shooting percentages, steals and blocks don't. Every stat passed rule 2 (shrunk beats raw on the held-out seasons, 90% interval above zero), so the page opens on Shrunk (rule 3). Eleven stats fall under the 0.05 correlation bar and are marked noisy (rule 4). Pairs: 21,000 player-teammate splits (4,200 to 4,700 a season, both directions); held-out comparisons 18,312 (both halves each way).</p>
+<table>
+<thead>
+<tr>
+<th>Stat</th>
+<th>K picked</th>
+<th>Held-out correlation</th>
+<th>Likely real: count, sign kept</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plays used per 100 (FGA + 0.44 FTA + TOV)</td>
+<td>400</td>
+<td>0.55</td>
+<td>2,147, 88%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>Points per 100</td>
+<td>1,600</td>
+<td>0.30</td>
+<td>3,908, 66%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>Fouls drawn per 100</td>
+<td>1,600</td>
+<td>0.26</td>
+<td>1,125, 66%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>Assists per 100</td>
+<td>1,600</td>
+<td>0.25</td>
+<td>1,043, 69%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>Corner-3 share</td>
+<td>200</td>
+<td>0.25</td>
+<td>1,236, 73%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>Assisted share of makes</td>
+<td>100</td>
+<td>0.21</td>
+<td>1,146, 70%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td><strong>Pair Actual NET-IMPACT change</strong></td>
+<td>1,600</td>
+<td>0.20</td>
+<td>493, 70%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>3PA share</td>
+<td>400</td>
+<td>0.19</td>
+<td>936, 68%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>Turnovers per 100</td>
+<td>3,200</td>
+<td>0.18</td>
+<td>820, 66%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>On-court offensive rating (raw)</td>
+<td>3,200</td>
+<td>0.17</td>
+<td>1,274, 64%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>Rim share</td>
+<td>800</td>
+<td>0.17</td>
+<td>991, 64%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>Paint share</td>
+<td>800</td>
+<td>0.15</td>
+<td>889, 65%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>Defensive rebound %</td>
+<td>1,600</td>
+<td>0.14</td>
+<td>802, 65%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>Above-the-break 3 share</td>
+<td>400</td>
+<td>0.13</td>
+<td>766, 60%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>Mid-range share</td>
+<td>800</td>
+<td>0.12</td>
+<td>633, 61%</td>
+<td>Signal</td>
+</tr>
+<tr>
+<td>Free-throw rate</td>
+<td>800</td>
+<td>0.09</td>
+<td>2,606, 57%</td>
+<td>Weak</td>
+</tr>
+<tr>
+<td>On-court defensive rating (raw)</td>
+<td>3,200</td>
+<td>0.09</td>
+<td>1,076, 60%</td>
+<td>Weak</td>
+</tr>
+<tr>
+<td>Personal fouls per 100</td>
+<td>3,200</td>
+<td>0.07</td>
+<td>598, 58%</td>
+<td>Weak</td>
+</tr>
+<tr>
+<td>Offensive rebound %</td>
+<td>3,200</td>
+<td>0.06</td>
+<td>607, 54%</td>
+<td>Weak</td>
+</tr>
+<tr>
+<td>Turnover %</td>
+<td>1,600</td>
+<td>0.05</td>
+<td>636, 56%</td>
+<td>Weak</td>
+</tr>
+<tr>
+<td>eFG%</td>
+<td>3,200</td>
+<td>0.04</td>
+<td>–</td>
+<td>Noisy</td>
+</tr>
+<tr>
+<td>TS%</td>
+<td>3,200</td>
+<td>0.03</td>
+<td>–</td>
+<td>Noisy</td>
+</tr>
+<tr>
+<td>3P%</td>
+<td>3,200</td>
+<td>0.03</td>
+<td>–</td>
+<td>Noisy</td>
+</tr>
+<tr>
+<td>Blocks per 100</td>
+<td>3,200</td>
+<td>0.03</td>
+<td>–</td>
+<td>Noisy</td>
+</tr>
+<tr>
+<td>Steals per 100</td>
+<td>3,200</td>
+<td>0.02</td>
+<td>–</td>
+<td>Noisy</td>
+</tr>
+<tr>
+<td>FG% in each of the five zones</td>
+<td>800 to 3,200</td>
+<td>−0.00 to 0.01</td>
+<td>–</td>
+<td>Noisy</td>
+</tr>
+<tr>
+<td>FT%</td>
+<td>1,600</td>
+<td>0.00</td>
+<td>–</td>
+<td>Noisy</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What it means for the page.</strong> A teammate visibly changes <em>what</em> a player does (how much he shoots, from where, how often he's assisted, how many assists and fouls he gets) and the team's offense, and those changes repeat. Whether he <em>makes</em> more of his shots with a teammate can't be told apart from luck in one season. The pair's Actual NET-IMPACT change holds up as League View's default sort.</p>
+<p><strong>Things to know, not changes to the rules:</strong></p>
+<ul>
+<li>Shrinking beat raw for every stat, including the noisy ones, because raw changes at 100 to 300 possessions mostly predict noise. The correlation and the labels are the more telling numbers.</li>
+<li>K hit the top of the frozen grid (3,200) for 12 stats, all of them weak or noisy; a wider grid might pick more shrinking. Noted for the next version of the test, not changed now.</li>
+<li>"Likely real" keeps its sign 60% to 88% of the time for signal stats (mostly over 64%), but only 54% to 60% for the weak ones (a coin flip is 50%). Labels on weak stats should be read with care; a later, logged change could raise the noisy bar.</li>
+<li>The margins of error behind the labels are approximations (binomial for shares, Poisson for per-100 rates).</li>
+</ul>
+<h2 id="what-gets-reported">What gets reported</h2>
+<ul>
+<li>For each stat: the K picked, tuning and held-out error (shrunk vs raw) with intervals, pass or fail, and the split-half correlation.</li>
+<li>For each confidence label: how many changes got it and how often they kept their sign in the other half.</li>
+<li>The same for the Actual NET-IMPACT pair change.</li>
+<li>Published with the methodology section when the page launches, as the IMPACT test plan was.</li>
+</ul>
+<h2 id="open-questions">Open questions</h2>
+<ul>
+<li>[x] Shrink toward the player's own season, not the league average and not his 3-2-1 history. A common target that differs from his current level (say he improved this year) would invent a gap whenever his minutes with and without a teammate are uneven, because the small side gets pulled toward the old level and the big side doesn't. His own season is his current level, so the pull only narrows the gap.</li>
+<li>[x] Tracking stats are not in v1 (no source splits them by lineup for current seasons), so they are not in this test.</li>
+<li>[x] 2020-21 is left out of tuning (shortened season, few fans). Tuning uses 2021-22 to 2023-24.</li>
+</ul>
+<h2 id="change-log">Change log</h2>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Change</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dec 14, 2026</td>
+<td>Stats with a held-out correlation from 0.05 to under 0.10 (free-throw rate, on-court defensive rating, personal fouls, offensive rebound %, turnover %) are tagged "weak" on the page, with an info pop-out explaining it. Their confidence labels still show. Added after the results; the frozen rules are otherwise unchanged.</td>
+<td>Their "likely real" changes kept their sign only 54% to 60% of the time in the other half (50% is a coin flip), against 64% to 88% for the steadier stats, so readers need a warning before trusting those labels.</td>
+</tr>
+<tr>
+<td>Dec 14, 2026</td>
+<td>Ten count stats (FGA, 3PA and FTA per 100; FGA per 100 in each of the five zones; offensive and defensive rebounds per 100) were added to the page for the per game and totals views and a Shot counts tab, and run through the frozen test unchanged (research/wowy/shrink_test_add.py; results/shrink_test_add.json). Held-out correlation: FGA 0.46, above-the-break 3 FGA 0.37, paint FGA 0.33, 3PA 0.31, mid-range FGA 0.27, FTA 0.26, rim FGA 0.19, corner-3 FGA 0.15, defensive rebounds 0.14; offensive rebounds 0.04 (noisy).</td>
+<td>Totals and per game only make sense for counts, and the page had no shot-attempt counts.</td>
+</tr>
+<tr>
+<td>Dec 15, 2026</td>
+<td>USG% added: his FGA + 0.44 FTA + turnovers as a share of the team's while he's on. The stat tested as "usage per 100" is plays used per 100 possessions, a count with no team denominator, and is now labelled Plays used. USG% needs the team's plays per lineup, so the pairs were rebuilt with three team columns and USG% was run through the frozen test unchanged (research/wowy/shrink_test_usg.py; results/shrink_test_usg.json): K 400, held-out correlation 0.55, likely-real changes kept their sign 86% of the time.</td>
+<td>"Usage" was the wrong name for plays used, and true usage is the stat people expect.</td>
+</tr>
+<tr>
+<td>Dec 15, 2026</td>
+<td>A change with under 100 possessions on either side gets no confidence label; it shows faded and reads "too few" instead. The page also calls the label column "Confidence" now, not "Label".</td>
+<td>Team View's date, quarter and opponent filters can cut a split to a handful of possessions. At that size the margin-of-error formula still gave out "likely real" labels (in one test, a pair with 14 possessions with and 5 without), and those labels would end up in screenshots. The 100-possession line is the one that already greys rows (rule 8), and League View already leaves those splits out, so this only changes Team View and the cards opened from it.</td>
+</tr>
+<tr>
+<td>Dec 15, 2026</td>
+<td>Correction under "Things to know": signal stats' likely-real changes kept their sign 60% to 88% of the time (mostly over 64%), not 64% to 88%.</td>
+<td>The bullet didn't match the results table, where above-the-break 3 share kept its sign 60% of the time and mid-range share 61%.</td>
+</tr>
+</tbody>
+</table>
+</div>
+  <p style="margin-top:40px;font-size:13px;color:var(--mut)">IMPACT model developed by Scott Perfecto at impactnba.com. Follow on X <a href="https://x.com/beermonkey">@beermonkey</a>.</p>
+</div></section>
+</body>
+</html>

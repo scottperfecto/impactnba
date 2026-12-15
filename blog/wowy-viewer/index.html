@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The WOWY Viewer: how every teammate changes every other teammate · IMPACT blog</title>
+<meta name="description" content="A new section of IMPACT: every pair of teammates in the league, both directions, with and without each other. Fox and Wembanyama show what it can do.">
+<meta property="og:title" content="The WOWY Viewer: how every teammate changes every other teammate · IMPACT blog">
+<meta property="og:description" content="A new section of IMPACT: every pair of teammates in the league, both directions, with and without each other. Fox and Wembanyama show what it can do.">
+<meta property="og:url" content="https://impactnba.com/blog/wowy-viewer/">
+<meta property="og:image" content="https://impactnba.com/blog/wowy-viewer/wowy-four-way-fox-wembanyama.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@beermonkey">
+<meta name="twitter:image" content="https://impactnba.com/blog/wowy-viewer/wowy-four-way-fox-wembanyama.png">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#06222e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>.thm{background:none;border:0;color:var(--ink);cursor:pointer;padding:8px 0;display:inline-flex;align-items:center}.thm:hover{opacity:.7}</style>
+<script>(function(){var r=document.documentElement;try{var t=localStorage.getItem('theme');if(t)r.dataset.theme=t}catch(e){}document.addEventListener('DOMContentLoaded',function(){var b=document.querySelector('.thm');if(!b)return;var cur=function(){return r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')};var lab=function(){var s=cur()==='dark'?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-label',s);b.title=s};lab();b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}lab()})})})();</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0b2f3e);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#4c6873,#93b4c0);--line:light-dark(#c4dfe8,#1a4556);--pos:light-dark(#0b6f8f,#5cc8ea);--neg:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px;font-size:14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}.top a:hover{text-decoration:underline}
+.top nav{display:flex;gap:18px}.top .brand{font:700 20px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:6px;letter-spacing:.5px}.dl-ta{color:var(--neg)}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px;text-wrap:balance}
+h2{font:700 26px/1.15 "Space Grotesk",sans-serif;margin:44px 0 10px;text-wrap:balance}
+h3{font:600 18px "Space Grotesk",sans-serif;margin:22px 0 6px}
+p{margin:0 0 14px}
+a{color:var(--pos)}
+.lede{font-size:19px;color:var(--mut)}
+.scroll{overflow-x:auto;display:flex;gap:16px;font-size:14px;padding:8px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0 6px}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;padding:8px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.hook{border-left:4px solid var(--neg)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;color:var(--mut);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+.p{color:var(--pos)}.n{color:var(--neg)}
+.hero{margin:22px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px}
+.hero-t{font:700 20px/1.25 "Space Grotesk",sans-serif;margin:0 0 6px;text-wrap:balance}
+.hfig{position:relative;height:clamp(320px,52vw,440px)}.hfig svg{position:absolute;inset:0;width:100%;height:100%}
+.hero figcaption{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.5}
+.bio{display:flex;gap:14px;align-items:flex-start;font-size:15px;color:var(--mut)}
+.bio svg{flex:none}
+.fig{margin:10px 0 18px}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+ul{padding-left:20px;margin:0 0 14px}li{margin:4px 0}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--line);margin-top:48px;padding-top:18px}
+@media(min-width:900px){.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:72px}
+@media(max-width:700px){.lg{display:none}.top nav{gap:14px}}
+
+.byline{font-size:14px;color:var(--mut);margin:0 0 22px}
+.posts{list-style:none;padding:0;margin:18px 0}.posts li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.posts a.t{font:700 21px/1.25 "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none}.posts a.t:hover{text-decoration:underline}
+.posts p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.chart{margin:18px 0 22px}.chart img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}.chart figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+</style>
+  <script data-goatcounter="https://impactnba.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top"><a class="brand" href="../../" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="../../">IMPACT</a><a href="../../wowy.html">WOWY<span class="lg"> Viewer</span></a><a href="../../about.html">Methodology</a><a href="../../blog/" aria-current="page">Blog</a><button class="thm" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></nav></div>
+  <article>
+  <h1>The WOWY Viewer: how every teammate changes every other teammate</h1>
+  <p class="byline">December 15, 2026 · Scott Perfecto</p>
+<p class="lede">When De'Aaron Fox and Victor Wembanyama share the floor this season, the Spurs are about 28 points per 100 possessions better than their opponents, adjusted for shooting luck and opposing lineups. When Fox plays without Wembanyama, they're 7 points worse after the same adjustments (18 worse raw), about the same as when neither one plays. That one split explains a lot of the arguments about Fox in San Antonio, and it takes a few clicks to find it.</p>
+<p>Today I'm adding a new section to the site: the <a href="../../wowy.html">WOWY Viewer</a>. WOWY stands for "with or without you." Pick any two teammates and it shows how one changes the other's game, with him on the floor and without him, right next to what the team did in those minutes. It covers every pair in the league, in both directions, and it refreshes every morning with the rest of the site.</p>
+<p>There are several great WOWY tools available online; two of my favorites are <a href="https://databallr.com/wowy_legacy/leaders">DataBallr</a> and <a href="https://hoopologyviz.com/on-off?team=BOS">HoopologyViz</a>. But to date all of the available WOWY tools have fallen short of what I’m looking for. That’s why I decided to build my own, with two distinct looks.</p>
+<h2 id="league-view-every-pair-at-once">League View: every pair at once</h2>
+<p>The page opens on League View: every pair of teammates in the league with at least 100 possessions together and 100 apart, 3,427 of them so far this season. By default it shows only pairs with at least 550 possessions each way, 417 of them today. That bar is 20 possessions per team game, so it rises as the season goes on. Each row reads "teammate → player": how the player's numbers change when that teammate is on the floor. It opens sorted by the biggest change in Adj NetRtg, the team's adjusted net rating in the player's minutes with the teammate on minus off.</p>
+<p>To my knowledge, this is the first WOWY Viewer available that brings the entire league into view at the same time and allows you to sort through various metrics to answer questions like “What player pair creates the greatest change in Rim Frequency?” or “Who changes their teammates' USG% most?” For the most part, all previous WOWY tools required you to know what you were looking for. League View brings it all to you at a glance to enable a process of discovery.</p>
+<p>The Spurs are all over the top of that list. That shouldn't come as much of a surprise as we’ve already seen via the IMPACT Leaderboard that Victor Wembanyama is the most impactful player in the league, and the Spurs have such a significant dichotomy of outcomes depending on who is on the floor. Wembanyama → Keldon Johnson is second in Adj NetRtg change (+7.5) and Wembanyama → Stephon Castle fourth (+7.0). Fox shows up at number 7, with Castle (+6.7). Type a name in the search box and you get every pair that player is in, both ways.</p>
+<p>The other columns are what changes for the player himself. With Wembanyama on the floor, Castle uses about 10.6 fewer plays per 100 possessions and takes more of his shots at the rim (+3.6 points of frequency) and from the corners (+3.2). More of his makes are assisted (+7.4). He's doing less scoring, but the team is better in those minutes.</p>
+<figure class="chart"><a href="wowy-league-view.png"><img src="wowy-league-view.png" width="2792" height="1248" alt="League View: the biggest Adj NetRtg changes in the league" loading="lazy"></a><figcaption>League View: the biggest Adj NetRtg changes in the league</figcaption></figure>
+<h2 id="team-view-pick-a-player-see-both-directions">Team View: pick a player, see both directions</h2>
+<p>Team View works like <a href="https://hoopologyviz.com/on-off?team=BOS">HoopologyViz's on/off page</a>: pick a team and one or more players, and every teammate gets a row. A "Show stats of" switch flips the direction.</p>
+<p><strong>How Fox changes his teammates.</strong> With Fox on, the Spurs' Adj NetRtg is 7.8 points better than with him off. All seven of his most frequent teammates get a better team rating with him, Castle's most (+6.7). The player columns tell the same story Castle's did with Wembanyama: Castle, Harper and Vassell all use fewer plays and get more of their makes assisted. Fox runs the offense, and they finish it.</p>
+<p><strong>How his teammates change Fox.</strong> Flip the switch and Wembanyama is the big one: +5.8 for the team in Fox's minutes. Fox himself uses about 7 fewer plays per 100 with Wembanyama out there, his usage drops 6 points, and more of his makes are assisted (+3.6). Without Wembanyama, Fox carries more of the offense, but the team is worse.</p>
+<figure class="chart"><a href="wowy-team-fox-changes-teammates.png"><img src="wowy-team-fox-changes-teammates.png" width="2358" height="1222" alt="Team View: how Fox changes his teammates" loading="lazy"></a><figcaption>Team View: how Fox changes his teammates</figcaption></figure>
+<figure class="chart"><a href="wowy-team-teammates-change-fox.png"><img src="wowy-team-teammates-change-fox.png" width="2360" height="1066" alt="Team View flipped: how his teammates change Fox" loading="lazy"></a><figcaption>Team View flipped: how his teammates change Fox</figcaption></figure>
+<h2 id="two-players-at-once-and-late-in-games">Two players at once, and late in games</h2>
+<p>Pick two players and Team View can split the team's minutes four ways. For Fox and Wembanyama:</p>
+<table>
+<thead>
+<tr>
+<th>Spurs minutes</th>
+<th>Possessions</th>
+<th>Adj NetRtg</th>
+<th>NetRtg (raw)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both on</td>
+<td>1,030</td>
+<td>+27.6</td>
+<td>+29.8</td>
+</tr>
+<tr>
+<td>Wembanyama without Fox</td>
+<td>525</td>
+<td>+13.4</td>
+<td>+11.1</td>
+</tr>
+<tr>
+<td>Fox without Wembanyama</td>
+<td>318</td>
+<td>−7.3</td>
+<td>−17.6</td>
+</tr>
+<tr>
+<td>Neither</td>
+<td>710</td>
+<td>−7.6</td>
+<td>−6.9</td>
+</tr>
+</tbody>
+</table>
+<p>The pair is the whole story. Wembanyama is good without Fox, and Fox without Wembanyama looks like the bench. Raw, the Fox-only minutes look even worse (−17.6); the adjustments say part of that was shooting luck going against the Spurs. Adjusted or not, Fox without Wembanyama hasn't worked.</p>
+<p>The filters narrow it to a date range, opponents or quarters. Fourth quarters only, both on is still +25.7 over 173 possessions. Fox without Wembanyama jumps to +17.5, but that's 62 possessions, far too few to read anything into. Every screenshot lists the filters you used, so a fourth-quarter number can't pass for a full-game one.</p>
+<figure class="chart"><a href="wowy-four-way-fox-wembanyama.png"><img src="wowy-four-way-fox-wembanyama.png" width="1676" height="1326" alt="Four-way split for Fox and Wembanyama, all game" loading="lazy"></a><figcaption>Four-way split for Fox and Wembanyama, all game</figcaption></figure>
+<figure class="chart"><a href="wowy-four-way-fox-wembanyama-q4.png"><img src="wowy-four-way-fox-wembanyama-q4.png" width="1676" height="1310" alt="The same split, fourth quarters only" loading="lazy"></a><figcaption>The same split, fourth quarters only</figcaption></figure>
+<h2 id="what-a-teammate-really-changes">What a teammate really changes</h2>
+<p>Before I showed a single result, I tested which of these numbers mean anything. I split past seasons into alternating two-week halves and checked whether a pair's change in one half showed up again in the other, across about 21,000 player-teammate splits.</p>
+<p><strong>A teammate changes what you do, not how well you shoot.</strong> Changes in how much a player shoots, where he shoots from, how often he's assisted and how many assists and fouls he gets repeat from one half to the other. Plays used repeats the most (a correlation of 0.55). Changes in shooting percentages don't repeat at all: TS%, eFG%, 3P% and FG% in every zone all came in under 0.05, with steals and blocks.</p>
+<p>So "Castle shoots better next to Wembanyama" can't be told apart from luck within a season. "Wembanyama gets Castle more shots at the rim" can. The page still shows the noisy stats, in grey with a tag, and won't let you sort the league list by them.</p>
+<figure class="chart"><a href="wowy-test-chart.png"><img src="wowy-test-chart.png" width="1800" height="1956" alt="How well each stat's with/without change repeated in the other half of the season" loading="lazy"></a><figcaption>How well each stat's with/without change repeated in the other half of the season</figcaption></figure>
+<p>Tap any pair for its full card. Here's Castle with and without Wembanyama: the volume and shot-diet changes come out "likely real," while every shooting percentage is marked noisy. The Raw change column shows what happened before shrinking.</p>
+<figure class="chart"><a href="wowy-pair-card-wembanyama-castle.png"><img src="wowy-pair-card-wembanyama-castle.png" width="1914" height="4000" alt="Pair card: Castle with and without Wembanyama" loading="lazy"></a><figcaption>Pair card: Castle with and without Wembanyama</figcaption></figure>
+<h2 id="why-the-numbers-are-shrunk">Why the numbers are shrunk</h2>
+<p>A few hundred possessions is a small sample. Raw with-or-without changes come out big and then mostly fade over the rest of the season. So the viewer opens on <strong>Shrunk</strong>: each side of a split is pulled toward the player's own season, harder for small samples and for stats that bounce around. How hard was set for each stat by the same test, and shrunk changes predicted the other half of the season better than raw ones for every stat on the page. For Adj NetRtg, a raw +10 with 400 possessions each way shows as +2. <strong>Raw</strong> is one click away if you want exactly what happened. In Shrunk mode, hover over any change to see the raw number, and every pair card has a Raw change column next to the shrunk one.</p>
+<p>Every change also gets a confidence label from its size against its margin of error. Bold is likely real, regular is maybe, faded is too early to tell. Under 100 possessions on either side, the page says "too few" instead of guessing.</p>
+<h2 id="what-it-cant-tell-you">What it can't tell you</h2>
+<ul>
+<li><strong>With and without aren't random.</strong> Fox's minutes without Wembanyama come in different spots, often against different lineups. The Adj ratings account for opposing lineups and shooting luck; the player stats don't.</li>
+<li><strong>Pairs aren't causes.</strong> When two players almost always play together, their effects can't be pulled apart. That's what IMPACT is for.</li>
+<li><strong>No tracking stats.</strong> Touches, drives and closest-defender data aren't in play-by-play, and I couldn't find a source that splits them by lineup for current seasons.</li>
+<li><strong>Two seasons for now:</strong> 2025-26 and this one.</li>
+</ul>
+<h2 id="credits-and-where-to-find-it">Credits and where to find it</h2>
+<p>With-or-without tools came before this one, and I learned from each: the <a href="https://www.pbpstats.com/wowy/nba">pbpstats WOWY tool</a> (Darryl Blackport), <a href="https://databallr.com/wowy_legacy/leaders">DataBallr's WOWY combos</a>, and <a href="https://hoopologyviz.com/on-off?team=BOS">HoopologyViz's on/off page</a>, which shaped Team View. What mine adds is the league-wide list, both directions for every pair, IMPACT's adjustments on the team ratings, and shrinking tested on past seasons. The data comes from <a href="https://www.pbpstats.com">pbpstats</a>.</p>
+<p>The <a href="../../wowy.html">WOWY Viewer</a> is in the menu now, between IMPACT and Methodology. How it works is on the <a href="../../about.html#wowy">methodology page</a>, and the full test plan, results and change log are <a href="../../wowy-test-plan.html">published too</a>. Send me the pairs you find on X at <a href="https://x.com/beermonkey">@beermonkey</a>.</p>
+
+  <p><a href="../">&larr; All posts</a></p>
+  </article>
+
+  <p class="foot">IMPACT is built by Scott Perfecto. Follow along on X at <a href="https://x.com/beermonkey">@beermonkey</a>. Not affiliated with the NBA.</p>
+</div></section>
+</body>
+</html>
