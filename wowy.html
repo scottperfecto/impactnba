@@ -403,11 +403,11 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 
   // ---- pair detail ----
   function pairDetail(o) {
-    const x = o.x, groups = [["Overview", PRESETS.overview[1]], ["Scoring", ["efg_pct", "fg3_pct", "ft_pct", "ft_rate"]], ["Shot frequency", PRESETS.zones[1]], ["Shot counts", PRESETS.counts[1]], ["Box score", PRESETS.box[1]], ["Advanced", ["pair_actual_o", "pair_actual_d", "on_net_raw", "on_ortg_raw", "on_drtg_raw"]]];
+    const x = o.x, groups = Object.values(PRESETS);   // every section complete, so a stat in Overview also appears in its own section
     const seen = new Set(); const secs = [];
     let html = "";
     for (const [g, ks] of groups) {
-      const list = ks.filter(k => !seen.has(k) && shownCol(k)); list.forEach(k => seen.add(k));
+      const list = ks.filter(shownCol);
       const rr = list.map(k => [k, stat(k, x.on, x.off, x.tot, x.g)]).filter(([, v]) => v);
       html += `<tr class="sec"><td class="l" colspan="5">${g}</td></tr>` + rr.map(([k, v]) => {
         const s = status(k), lab = s === "noisy" ? "noisy" : zlab(v);
