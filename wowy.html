@@ -636,7 +636,9 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     const ks = cols();
     if (!ks.includes(tv.sort) && tv.sort !== "pon" && tv.sort !== "poff") { tv.sort = "pon"; tv.sdir = "desc"; }
     const R = tvRows();
-    const withV = o => ({ ...o, v: Object.fromEntries(ks.map(k => [k, stat(k, o.x.on, o.x.off, o.x.tot, o.x.g)])) });
+    // four-way team rows are the team's own numbers in each on/off state, not with/without changes, so they are never shrunk
+    const rawStat = (...a) => { const m = st.mode; st.mode = "raw"; try { return stat(...a); } finally { st.mode = m; } };
+    const withV = o => ({ ...o, v: Object.fromEntries(ks.map(k => [k, (o.x.four ? rawStat : stat)(k, o.x.on, o.x.off, o.x.tot, o.x.g)])) });
     const teamRows = R.team.map(withV); let rows = R.rows.map(withV);
     const val = o => tv.sort === "pon" ? o.x.pon : tv.sort === "poff" ? o.x.poff : o.v[tv.sort] && isFinite(o.v[tv.sort].chg) ? o.v[tv.sort][tv.show === "chg" ? "chg" : tv.show] : null;
     const key = o => { const v = val(o); return v == null ? -Infinity : tv.sdir === "size" ? Math.abs(v) : tv.sdir === "asc" ? -v : v; };
