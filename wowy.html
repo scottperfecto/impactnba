@@ -544,7 +544,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 
   // ---------- Team View: one team's games, any player or group on and off, computed here in the browser ----------
   const tv = { sel: [], dir: "mates", show: "chg", split: "two", from: "", to: "", opp: new Set(), q: new Set([1, 2, 3, 4, 5]), cache: {}, sort: "pon", sdir: "desc", team: "" };
-  const TVMIN = 100;   // splits under 100 possessions on either side are greyed (shrinkage test, rule 7)
+  const TVMIN = 100;   // splits under 100 possessions on either side are greyed (shrinkage test, rule 8)
   function baseJS(lo, c) {          // same columns as scripts/v3/wowy_stats.py
     const v = new Float64Array(st.data.meta.cols.length), g = k => c[k] || 0;
     v[C.offp] = lo.OffPoss || 0; v[C.defp] = lo.DefPoss || 0; v[C.sec] = (lo.SecondsPlayedOff || 0) + (lo.SecondsPlayedDef || 0);

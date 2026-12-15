@@ -344,7 +344,7 @@ html{scroll-padding-top:72px}
 <ul>
 <li>Shrinking beat raw for every stat, including the noisy ones, because raw changes at 100 to 300 possessions mostly predict noise. The correlation and the labels are the more telling numbers.</li>
 <li>K hit the top of the frozen grid (3,200) for 12 stats, all of them weak or noisy; a wider grid might pick more shrinking. Noted for the next version of the test, not changed now.</li>
-<li>"Likely real" keeps its sign 64% to 88% of the time for signal stats, but only 54% to 60% for the weak ones (a coin flip is 50%). Labels on weak stats should be read with care; a later, logged change could raise the noisy bar.</li>
+<li>"Likely real" keeps its sign 60% to 88% of the time for signal stats (mostly over 64%), but only 54% to 60% for the weak ones (a coin flip is 50%). Labels on weak stats should be read with care; a later, logged change could raise the noisy bar.</li>
 <li>The margins of error behind the labels are approximations (binomial for shares, Poisson for per-100 rates).</li>
 </ul>
 <h2 id="what-gets-reported">What gets reported</h2>
@@ -375,11 +375,28 @@ html{scroll-padding-top:72px}
 <td>Stats with a held-out correlation from 0.05 to under 0.10 (free-throw rate, on-court defensive rating, personal fouls, offensive rebound %, turnover %) are tagged "weak" on the page, with an info pop-out explaining it. Their confidence labels still show. Added after the results; the frozen rules are otherwise unchanged.</td>
 <td>Their "likely real" changes kept their sign only 54% to 60% of the time in the other half (50% is a coin flip), against 64% to 88% for the steadier stats, so readers need a warning before trusting those labels.</td>
 </tr>
+<tr>
+<td>Dec 14, 2026</td>
+<td>Ten count stats (FGA, 3PA and FTA per 100; FGA per 100 in each of the five zones; offensive and defensive rebounds per 100) were added to the page for the per game and totals views and a Shot counts tab, and run through the frozen test unchanged (research/wowy/shrink_test_add.py; results/shrink_test_add.json). Held-out correlation: FGA 0.46, above-the-break 3 FGA 0.37, paint FGA 0.33, 3PA 0.31, mid-range FGA 0.27, FTA 0.26, rim FGA 0.19, corner-3 FGA 0.15, defensive rebounds 0.14; offensive rebounds 0.04 (noisy).</td>
+<td>Totals and per game only make sense for counts, and the page had no shot-attempt counts.</td>
+</tr>
+<tr>
+<td>Dec 15, 2026</td>
+<td>USG% added: his FGA + 0.44 FTA + turnovers as a share of the team's while he's on. The stat tested as "usage per 100" is plays used per 100 possessions, a count with no team denominator, and is now labelled Plays used. USG% needs the team's plays per lineup, so the pairs were rebuilt with three team columns and USG% was run through the frozen test unchanged (research/wowy/shrink_test_usg.py; results/shrink_test_usg.json): K 400, held-out correlation 0.55, likely-real changes kept their sign 86% of the time.</td>
+<td>"Usage" was the wrong name for plays used, and true usage is the stat people expect.</td>
+</tr>
+<tr>
+<td>Dec 15, 2026</td>
+<td>A change with under 100 possessions on either side gets no confidence label; it shows faded and reads "too few" instead. The page also calls the label column "Confidence" now, not "Label".</td>
+<td>Team View's date, quarter and opponent filters can cut a split to a handful of possessions. At that size the margin-of-error formula still gave out "likely real" labels (in one test, a pair with 14 possessions with and 5 without), and those labels would end up in screenshots. The 100-possession line is the one that already greys rows (rule 8), and League View already leaves those splits out, so this only changes Team View and the cards opened from it.</td>
+</tr>
+<tr>
+<td>Dec 15, 2026</td>
+<td>Correction under "Things to know": signal stats' likely-real changes kept their sign 60% to 88% of the time (mostly over 64%), not 64% to 88%.</td>
+<td>The bullet didn't match the results table, where above-the-break 3 share kept its sign 60% of the time and mid-range share 61%.</td>
+</tr>
 </tbody>
 </table>
-<p>Dec 14, 2026, second addition: ten count stats (FGA, 3PA and FTA per 100; FGA per 100 in each of the five zones; offensive and defensive rebounds per 100) were added to the page for the per game and totals views and a Shot counts tab, and run through the frozen test unchanged (research/wowy/shrink_test_add.py; results/shrink_test_add.json). Held-out correlation: FGA 0.46, above-the-break 3 FGA 0.37, paint FGA 0.33, 3PA 0.31, mid-range FGA 0.27, FTA 0.26, rim FGA 0.19, corner-3 FGA 0.15, defensive rebounds 0.14; offensive rebounds 0.04 (noisy). Reason: totals and per game only make sense for counts, and the page had no shot-attempt counts.</p>
-<p>Dec 15, 2026, third addition: USG% (his FGA + 0.44 FTA + turnovers as a share of the team's while he's on). The stat tested as "usage per 100" is plays used per 100 possessions, a count with no team denominator, and is now labelled Plays used. USG% needs the team's plays per lineup, so the pairs were rebuilt with three team columns and USG% was run through the frozen test unchanged (research/wowy/shrink_test_usg.py; results/shrink_test_usg.json): K 400, held-out correlation 0.55, likely-real changes kept their sign 86% of the time. Reason: "usage" was the wrong name for plays used, and true usage is the stat people expect.</p>
-<p>Dec 15, 2026, fourth change: a change with under 100 possessions on either side gets no confidence label. It shows faded and reads "too few" instead. The page also calls the label column "Confidence" now, not "Label". Reason: Team View's date, quarter and opponent filters can cut a split to a handful of possessions. At that size, the margin-of-error formula still gave out "likely real" labels (in one test, a pair with 14 possessions with and 5 without), and those labels would end up in screenshots. The 100-possession line is the same one that already greys rows (rule 7). The 100-possession minimum already kept those splits out of League View, so this rule only changes Team View and the cards opened from it.</p>
 </div>
   <p style="margin-top:40px;font-size:13px;color:var(--mut)">IMPACT model developed by Scott Perfecto at impactnba.com. Follow on X <a href="https://x.com/beermonkey">@beermonkey</a>.</p>
 </div></section>
