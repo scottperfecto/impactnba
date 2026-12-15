@@ -204,7 +204,8 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   </div>
   <div class="key" id="key">
     <p><b>Shrunk</b> pulls each side of a split toward the player's own season: more for small samples, and more for stats that bounce around. How much is set for each stat by a test on past seasons. <b>Raw</b> shows exactly what happened. <a href="#how">More</a></p>
-    <p class="kl"><span><b class="lrk">+2.0</b> likely real</span><span>+2.0 maybe</span><span class="tek">+2.0 too early</span><span class="nzk">+2.0 noisy stat, no labels</span><span><button class="tag noisy" type="button" data-pop="noisy">noisy</button> <button class="tag weak" type="button" data-pop="weak">weak</button> tap a tag for what it means</span><span>Change = with minus without; shares in percentage points; hover a cell for both sides</span></p>
+    <p class="kl">How sure is each change? <span><b class="lrk">Bold</b>: likely real, at least twice its margin of error</span><span>Regular: maybe, 1 to 2 times</span><span class="tek">Faded: too early, under 1 time</span><span class="nzk">Grey: noisy stat, no label</span></p>
+    <p class="kl"><span><button class="tag noisy" type="button" data-pop="noisy">noisy</button> <button class="tag weak" type="button" data-pop="weak">weak</button> tap a tag for what it means</span><span>Change = with minus without; shares and percentages in percentage points; hover a cell for both sides</span></p>
   </div>
   <p class="msg" id="xmsg" role="status"></p>
   <div class="meta"><span id="count">Loading…</span><span>Tap a pair for every split</span></div>
@@ -256,7 +257,15 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     on_ortg_raw: ["Team offensive rating (raw)", "ORtg", x => x[C.t_ptsf], x => x[C.t_offp], "r", "rtg"],
     on_drtg_raw: ["Team defensive rating (raw)", "DRtg", x => x[C.t_ptsa], x => x[C.t_defp], "r", "rtg"],
   };
+  Object.assign(S, {
+    fga_per100: ["Shot attempts (FGA)", "FGA", x => x[C.fga], x => x[C.offp], "r", "100"],
+    fg3a_per100: ["3-point attempts", "3PA", x => x[C.fg3a], x => x[C.offp], "r", "100"],
+    fta_per100: ["Free-throw attempts", "FTA", x => x[C.fta], x => x[C.offp], "r", "100"],
+    oreb_per100: ["Offensive rebounds", "OREB", x => x[C.oreb], x => x[C.offp], "r", "100"],
+    dreb_per100: ["Defensive rebounds", "DREB", x => x[C.dreb], x => x[C.defp], "r", "100"],
+  });
   ZN.forEach(z => {
+    S[z + "_fga_per100"] = [`Shot attempts: ${ZL[z]}`, `${ZL[z]} FGA`, x => x[C[z + "_a"]], x => x[C.offp], "r", "100"];
     S[z + "_share"] = [`Share of shots: ${ZL[z]}`, `${ZL[z]} share`, x => x[C[z + "_a"]], x => x[C.fga], "p", "pp"];
     S[z + "_fg_pct"] = [`FG% ${ZL[z]}`, `${ZL[z]} FG%`, x => x[C[z + "_m"]], x => x[C[z + "_a"]], "p", "pp"];
   });
@@ -268,10 +277,12 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     on_net_raw: ["Team net rating change (raw)", "Net (raw)"],
   };
   const PRESETS = {
-    overview: ["Overview", [PAIR, "pts_per100", "usage_per100", "ts_pct", "rim_share", "fg3a_share", "assisted_share", "ast_per100", "tov_per100", "fouls_drawn_per100"]],
+    // Overview holds only stats whose changes repeated in the shrinkage test (no noisy or weak stats)
+    overview: ["Overview", [PAIR, "pts_per100", "usage_per100", "fga_per100", "rim_share", "corner3_share", "fg3a_share", "assisted_share", "ast_per100", "tov_per100", "fouls_drawn_per100"]],
     scoring: ["Scoring", ["pts_per100", "usage_per100", "ts_pct", "efg_pct", "fg3_pct", "ft_pct", "ft_rate", "fouls_drawn_per100"]],
-    zones: ["Shot zones", ["rim_share", "paint_share", "mid_share", "corner3_share", "above3_share", "fg3a_share", "assisted_share", "rim_fg_pct", "paint_fg_pct", "mid_fg_pct", "corner3_fg_pct", "above3_fg_pct"]],
-    box: ["Box score", ["pts_per100", "ast_per100", "tov_per100", "tov_pct", "oreb_pct", "dreb_pct", "stl_per100", "blk_per100", "pf_per100", "fouls_drawn_per100"]],
+    zones: ["Shot shares", ["rim_share", "paint_share", "mid_share", "corner3_share", "above3_share", "fg3a_share", "assisted_share", "rim_fg_pct", "paint_fg_pct", "mid_fg_pct", "corner3_fg_pct", "above3_fg_pct"]],
+    counts: ["Shot counts", ["fga_per100", "rim_fga_per100", "paint_fga_per100", "mid_fga_per100", "corner3_fga_per100", "above3_fga_per100", "fg3a_per100", "fta_per100"]],
+    box: ["Box score", ["pts_per100", "ast_per100", "tov_per100", "oreb_per100", "dreb_per100", "stl_per100", "blk_per100", "pf_per100", "fouls_drawn_per100", "tov_pct", "oreb_pct", "dreb_pct"]],
     advanced: ["Advanced", [PAIR, "pair_actual_o", "pair_actual_d", "on_net_raw", "on_ortg_raw", "on_drtg_raw"]],
   };
   const LOWER_BETTER = new Set(["on_drtg_raw", "pair_actual_d", "tov_per100", "tov_pct", "pf_per100"]);
@@ -344,7 +355,10 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   }
 
   // ---- render ----
-  const cols = () => PRESETS[st.preset][1];
+  // usage is a rate of plays used, not a count to add up, so it's left out of per game and totals
+  const RATE_ONLY = new Set(["usage_per100"]);
+  const shownCol = k => !(RATE_ONLY.has(k) && (st.rate === "game" || st.rate === "tot"));
+  const cols = () => PRESETS[st.preset][1].filter(shownCol);
   function tag(k) {
     const s = status(k);
     return s === "signal" ? "" : ` <button class="tag ${s}" type="button" data-pop="${s}" aria-label="${s === "weak" ? "Weak stat: what this means" : "Noisy stat: what this means"}">${s}</button>`;
@@ -389,11 +403,11 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 
   // ---- pair detail ----
   function pairDetail(o) {
-    const x = o.x, groups = [["Overview", PRESETS.overview[1]], ["Scoring", ["efg_pct", "fg3_pct", "ft_pct", "ft_rate"]], ["Shot zones", PRESETS.zones[1]], ["Box score", ["tov_pct", "oreb_pct", "dreb_pct", "stl_per100", "blk_per100", "pf_per100"]], ["Advanced", ["pair_actual_o", "pair_actual_d", "on_net_raw", "on_ortg_raw", "on_drtg_raw"]]];
+    const x = o.x, groups = [["Overview", PRESETS.overview[1]], ["Scoring", ["efg_pct", "fg3_pct", "ft_pct", "ft_rate"]], ["Shot shares", PRESETS.zones[1]], ["Shot counts", PRESETS.counts[1]], ["Box score", PRESETS.box[1]], ["Advanced", ["pair_actual_o", "pair_actual_d", "on_net_raw", "on_ortg_raw", "on_drtg_raw"]]];
     const seen = new Set(); const secs = [];
     let html = "";
     for (const [g, ks] of groups) {
-      const list = ks.filter(k => !seen.has(k)); list.forEach(k => seen.add(k));
+      const list = ks.filter(k => !seen.has(k) && shownCol(k)); list.forEach(k => seen.add(k));
       const rr = list.map(k => [k, stat(k, x.on, x.off, x.tot, x.g)]).filter(([, v]) => v);
       html += `<tr class="sec"><td class="l" colspan="5">${g}</td></tr>` + rr.map(([k, v]) => {
         const s = status(k), lab = s === "noisy" ? "noisy" : zlab(v);

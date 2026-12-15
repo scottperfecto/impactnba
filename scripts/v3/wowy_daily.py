@@ -23,7 +23,7 @@ MIN_POSS = 100
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--season", required=True); ap.add_argument("--data", required=True)
-    ap.add_argument("--test", required=True)
+    ap.add_argument("--test", required=True, nargs="+", help="shrinkage test results (later files add stats)")
     ap.add_argument("--games", help="games list, if not <data>/<season>_rs_games.json (past seasons)")
     ap.add_argument("--pp", help="possession rows, if not <data>/v3/pp/pp_<season>.json.gz (past seasons)")
     a = ap.parse_args()
@@ -33,7 +33,8 @@ if __name__ == "__main__":
     P = json.load(gzip.open(a.pp or f"{D}/v3/pp/pp_{s}.json.gz", "rt")); rows = P["rows"] if isinstance(P, dict) else P
     priors = [load_summary(f"{D}/v3", prev(s, k)) for k in (1, 2, 3)]
     adj = wowy_adjust.entries(rows, priors)
-    T = json.load(open(a.test))["stats"]
+    T = {}
+    for f in a.test: T.update(json.load(open(f))["stats"])
 
     abbr, games = {}, collections.defaultdict(list)
     tot = collections.defaultdict(lambda: np.zeros(len(W.COLS))); on = collections.defaultdict(lambda: np.zeros(len(W.COLS)))

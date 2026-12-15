@@ -1,0 +1,265 @@
+{
+ "note": "count stats added Dec 14, 2026, run through the frozen test unchanged",
+ "stats": {
+  "fga_per100": {
+   "K": 800,
+   "hold_improvement": 0.00034867,
+   "hold_interval90": [
+    0.00031901,
+    0.00037626
+   ],
+   "pass": true,
+   "hold_corr": 0.462,
+   "noisy": false,
+   "labels": {
+    "likely real": {
+     "n": 1675,
+     "sign_kept": 0.84
+    },
+    "maybe": {
+     "n": 5381,
+     "sign_kept": 0.68
+    },
+    "too early": {
+     "n": 11256,
+     "sign_kept": 0.554
+    }
+   },
+   "n_hold": 18312
+  },
+  "fg3a_per100": {
+   "K": 1600,
+   "hold_improvement": 0.00019045,
+   "hold_interval90": [
+    0.00017396,
+    0.00020705
+   ],
+   "pass": true,
+   "hold_corr": 0.306,
+   "noisy": false,
+   "labels": {
+    "likely real": {
+     "n": 905,
+     "sign_kept": 0.736
+    },
+    "maybe": {
+     "n": 4720,
+     "sign_kept": 0.61
+    },
+    "too early": {
+     "n": 12687,
+     "sign_kept": 0.543
+    }
+   },
+   "n_hold": 18312
+  },
+  "fta_per100": {
+   "K": 1600,
+   "hold_improvement": 0.00026046,
+   "hold_interval90": [
+    0.00024404,
+    0.00027608
+   ],
+   "pass": true,
+   "hold_corr": 0.264,
+   "noisy": false,
+   "labels": {
+    "likely real": {
+     "n": 2964,
+     "sign_kept": 0.635
+    },
+    "maybe": {
+     "n": 5998,
+     "sign_kept": 0.561
+    },
+    "too early": {
+     "n": 9350,
+     "sign_kept": 0.521
+    }
+   },
+   "n_hold": 18312
+  },
+  "oreb_per100": {
+   "K": 3200,
+   "hold_improvement": 9.473e-05,
+   "hold_interval90": [
+    8.744e-05,
+    0.00010219
+   ],
+   "pass": true,
+   "hold_corr": 0.043,
+   "noisy": true,
+   "labels": {
+    "likely real": {
+     "n": 692,
+     "sign_kept": 0.525
+    },
+    "maybe": {
+     "n": 4654,
+     "sign_kept": 0.515
+    },
+    "too early": {
+     "n": 12966,
+     "sign_kept": 0.501
+    }
+   },
+   "n_hold": 18312
+  },
+  "dreb_per100": {
+   "K": 3200,
+   "hold_improvement": 0.0001999,
+   "hold_interval90": [
+    0.00018995,
+    0.00021076
+   ],
+   "pass": true,
+   "hold_corr": 0.14,
+   "noisy": false,
+   "labels": {
+    "likely real": {
+     "n": 633,
+     "sign_kept": 0.619
+    },
+    "maybe": {
+     "n": 4583,
+     "sign_kept": 0.561
+    },
+    "too early": {
+     "n": 13096,
+     "sign_kept": 0.519
+    }
+   },
+   "n_hold": 18312
+  },
+  "rim_fga_per100": {
+   "K": 3200,
+   "hold_improvement": 0.0001673,
+   "hold_interval90": [
+    0.00015563,
+    0.00017853
+   ],
+   "pass": true,
+   "hold_corr": 0.188,
+   "noisy": false,
+   "labels": {
+    "likely real": {
+     "n": 956,
+     "sign_kept": 0.666
+    },
+    "maybe": {
+     "n": 4860,
+     "sign_kept": 0.575
+    },
+    "too early": {
+     "n": 12496,
+     "sign_kept": 0.524
+    }
+   },
+   "n_hold": 18312
+  },
+  "paint_fga_per100": {
+   "K": 1600,
+   "hold_improvement": 0.00011348,
+   "hold_interval90": [
+    0.00010353,
+    0.00012354
+   ],
+   "pass": true,
+   "hold_corr": 0.334,
+   "noisy": false,
+   "labels": {
+    "likely real": {
+     "n": 1446,
+     "sign_kept": 0.752
+    },
+    "maybe": {
+     "n": 5325,
+     "sign_kept": 0.627
+    },
+    "too early": {
+     "n": 11541,
+     "sign_kept": 0.547
+    }
+   },
+   "n_hold": 18312
+  },
+  "mid_fga_per100": {
+   "K": 1600,
+   "hold_improvement": 3.892e-05,
+   "hold_interval90": [
+    3.515e-05,
+    4.242e-05
+   ],
+   "pass": true,
+   "hold_corr": 0.266,
+   "noisy": false,
+   "labels": {
+    "likely real": {
+     "n": 965,
+     "sign_kept": 0.668
+    },
+    "maybe": {
+     "n": 4681,
+     "sign_kept": 0.544
+    },
+    "too early": {
+     "n": 12666,
+     "sign_kept": 0.502
+    }
+   },
+   "n_hold": 18312
+  },
+  "corner3_fga_per100": {
+   "K": 3200,
+   "hold_improvement": 6.563e-05,
+   "hold_interval90": [
+    6.099e-05,
+    7.017e-05
+   ],
+   "pass": true,
+   "hold_corr": 0.15,
+   "noisy": false,
+   "labels": {
+    "likely real": {
+     "n": 711,
+     "sign_kept": 0.629
+    },
+    "maybe": {
+     "n": 4507,
+     "sign_kept": 0.553
+    },
+    "too early": {
+     "n": 13094,
+     "sign_kept": 0.525
+    }
+   },
+   "n_hold": 18312
+  },
+  "above3_fga_per100": {
+   "K": 800,
+   "hold_improvement": 0.00013366,
+   "hold_interval90": [
+    0.00012267,
+    0.0001445
+   ],
+   "pass": true,
+   "hold_corr": 0.371,
+   "noisy": false,
+   "labels": {
+    "likely real": {
+     "n": 1242,
+     "sign_kept": 0.755
+    },
+    "maybe": {
+     "n": 5092,
+     "sign_kept": 0.631
+    },
+    "too early": {
+     "n": 11978,
+     "sign_kept": 0.543
+    }
+   },
+   "n_hold": 18312
+  }
+ }
+}
