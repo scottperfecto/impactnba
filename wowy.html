@@ -171,11 +171,11 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
 .tscroll{overflow-x:auto;overflow-y:hidden;height:14px;margin:0 0 4px;scrollbar-color:var(--mut) transparent}.tscroll::-webkit-scrollbar{height:10px}.tscroll::-webkit-scrollbar-thumb{background:var(--mut);border-radius:5px}.tscroll::-webkit-scrollbar-track{background:var(--line);border-radius:5px}.tscroll>div{height:1px}.pager{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:13px;color:var(--mut);margin:8px 2px}.pager .btn{min-height:36px}.pager .btn:disabled{opacity:.4;cursor:default}
 .tag{font:600 10px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-left:4px;background:var(--bg);color:var(--mut);cursor:pointer;vertical-align:1px}
 .tag.weak{color:#b07400;border-color:#e3c27a}
-td.lr{font-weight:700}td.te{opacity:.55}td.nz{color:var(--mut)!important}.nzk{color:var(--mut)}.key{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0 0;font-size:13px;color:var(--mut)}.key p{margin:0;line-height:1.5}.key p+p{margin-top:10px!important}.key b{color:var(--ink)}.kl{display:flex;flex-wrap:wrap;gap:6px 20px}.lrk{font-weight:700}.tek{opacity:.55}.th-size{font-size:10px;color:var(--mut);margin-left:2px}
+td.lr{font-weight:700}td.te{opacity:.55}td.nz{color:var(--mut)!important}.nzk{color:var(--mut)}.key{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0 0;font-size:13px;color:var(--mut)}.key p{margin:10px 0 0;line-height:1.5}.key summary{cursor:pointer;font-weight:600;color:var(--ink);list-style-position:outside;margin-left:14px}.key:not([open]){padding:8px 16px}.key b{color:var(--ink)}.kl{display:flex;flex-wrap:wrap;gap:6px 20px}.lrk{font-weight:700}.tek{opacity:.55}.th-size{font-size:10px;color:var(--mut);margin-left:2px}
 .arr{color:var(--mut);font-weight:400}
 .pop{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:10px 12px;border-radius:8px;box-shadow:0 8px 24px rgba(6,34,46,.25)}
 #t th[data-k]{cursor:pointer}
-.cs0{font-size:12px;color:var(--mut)}.tvc{margin-top:12px}.tvc .grow{flex:1 1 360px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--bg);color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;min-height:34px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}tr.teamrow td{background:var(--bg);font-weight:600}tr.teamrow td.name{background:var(--bg)}tr.thin td{opacity:.5}#tvt th[data-k]{cursor:pointer}.tvc input[type=date]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 8px}
+.cs0{font-size:12px;color:var(--mut)}.tvc{margin-top:12px;gap:10px 18px;padding:12px 16px}.tvf{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;flex:1 1 100%;border-top:1px solid var(--line);padding-top:10px}#tvreset{align-self:end;min-height:40px}.tvc .grow{flex:1 1 360px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--bg);color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;min-height:34px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}tr.teamrow td{background:var(--bg);font-weight:600}tr.teamrow td.name{background:var(--bg)}tr.thin td{opacity:.5}#tvt th[data-k]{cursor:pointer}.tvc input[type=date]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 8px}
 .foot{font-size:13px;color:var(--mut)}.foot a{color:inherit}
 #tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
@@ -202,12 +202,12 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     <div class="seg" id="preset" role="group" aria-label="Columns"></div>
     <div class="acts" aria-label="Snapshot"><button class="btn" data-x="copyimg" data-s="view" type="button">Copy<span class="sm"> image</span></button><button class="btn" data-x="copy" data-s="view" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="view" type="button" hidden>CSV</button><button class="btn dl" data-x="png" data-s="view" type="button" hidden>Image</button></div>
   </div>
-  <div class="key" id="key">
+  <details class="key" id="key" open><summary>How to read this table <span class="cs0">(Shrunk vs Raw, confidence styling, Adj ratings, tags)</span></summary>
     <p><b>Shrunk</b> pulls each side of a split toward the player's own season: more for small samples, and more for stats that bounce around. How much is set for each stat by a test on past seasons. <b>Raw</b> shows exactly what happened. <a href="#how">More</a></p>
     <p class="kl">How sure is each change? <span><b class="lrk">Bold</b>: likely real, at least twice its margin of error</span><span>Regular: maybe, 1 to 2 times</span><span class="tek">Faded: too early, under 1 time, or too few (under 100 possessions on a side)</span><span class="nzk">Grey: noisy stat, no label</span></p>
     <p><b>Adj NetRtg, Adj ORtg, Adj DRtg</b> are about the team, not the player: the team's net, offensive and defensive rating in the player's minutes with the teammate on minus without, per 100, with IMPACT's shooting-luck and opposing-lineup adjustments. NetRtg, ORtg and DRtg (Advanced tab) are the same without the adjustments. For DRtg, lower is better.</p>
     <p class="kl"><span><button class="tag noisy" type="button" data-pop="noisy">noisy</button> <button class="tag weak" type="button" data-pop="weak">weak</button> tap a tag for what it means</span><span>Change = with minus without; frequencies and percentages in percentage points; hover a cell for both sides</span></p>
-  </div>
+  </details>
   <p class="msg" id="xmsg" role="status"></p>
   <div class="meta" id="leaguemeta"><span id="count">Loading…</span><span>Tap a pair for every split</span></div>
   <div id="league"><div class="pager" id="pgt" hidden></div><div class="scroll"><table id="t"><thead id="th"></thead><tbody id="tb"><tr><td class="empty">Loading…</td></tr></tbody></table></div><div class="pager" id="pgb" hidden></div></div>
@@ -217,11 +217,13 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       <div class="ms"><span class="mslab">Show stats of</span><div class="seg" id="tvdir"><button type="button" data-d="mates" aria-pressed="true">Teammates</button><button type="button" data-d="sel" aria-pressed="false">Selected</button></div></div>
       <div class="ms"><span class="mslab">Cells</span><div class="seg" id="tvshow"><button type="button" data-s="chg" aria-pressed="true">Change</button><button type="button" data-s="on" aria-pressed="false">With</button><button type="button" data-s="off" aria-pressed="false">Without</button></div></div>
       <div class="ms" id="tvsplitw" hidden><span class="mslab">Team rows</span><div class="seg" id="tvsplit"><button type="button" data-s="two" aria-pressed="true">On vs off</button><button type="button" data-s="four" aria-pressed="false">Four-way</button></div></div>
-    </div>
-    <div class="ctrl tvc">
+      <div class="tvf">
       <label>From<input type="date" id="tvfrom"></label><label>To<input type="date" id="tvto"></label>
-      <label>Opponent<select id="tvopp"><option value="">All</option></select></label>
-      <div class="ms"><span class="mslab">Quarters</span><div class="seg" id="tvq"><button type="button" data-q="1" aria-pressed="true">Q1</button><button type="button" data-q="2" aria-pressed="true">Q2</button><button type="button" data-q="3" aria-pressed="true">Q3</button><button type="button" data-q="4" aria-pressed="true">Q4</button><button type="button" data-q="5" aria-pressed="true">OT</button></div></div>
+      <div class="ms" id="oppms"><span class="mslab" id="opplab">Opponent</span><button class="msb" id="oppb" type="button" aria-haspopup="true" aria-expanded="false" aria-labelledby="opplab oppb">All opponents</button>
+        <div class="msp" id="oppp" hidden><div class="msa"><button type="button" data-a="all">All opponents</button><button type="button" data-a="none">Clear</button></div><div class="msl" id="oppl" role="group" aria-label="Opponents"></div></div></div>
+      <div class="ms"><span class="mslab">Quarters (multi-select)</span><div class="seg" id="tvq"><button type="button" data-q="1" aria-pressed="true">Q1</button><button type="button" data-q="2" aria-pressed="true">Q2</button><button type="button" data-q="3" aria-pressed="true">Q3</button><button type="button" data-q="4" aria-pressed="true">Q4</button><button type="button" data-q="5" aria-pressed="true">OT</button></div></div>
+      <button class="btn" id="tvreset" type="button" hidden>Reset filters</button>
+      </div>
     </div>
     <div class="meta"><span id="tvcount"></span><span>Tap a row for every split</span></div>
     <div class="scroll"><table id="tvt"><thead id="tvth"></thead><tbody id="tvtb"></tbody></table></div>
@@ -230,7 +232,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 
 <section class="band"><div class="wrap notes">
   <div id="how"><h2>How to read it</h2><p>Each row is a pair: the first name is the teammate, the second is the player whose numbers change. Change = the player's number with the teammate on the floor minus without him. The team columns are about the team, not the player: Adj NetRtg is the team's net rating in the player's minutes with the teammate on minus without him, per 100, with IMPACT's shooting-luck and opposing-lineup adjustments. NetRtg, ORtg and DRtg are the same without the adjustments. So "Wembanyama → Vassell, Adj NetRtg +7.8" means the Spurs are about 8 points per 100 better in Vassell's minutes when Wembanyama is out there too.</p></div>
-  <div><h2>Shrunk or raw</h2><p>Shrunk pulls each side toward the player's own season, by an amount set for each stat by a split-half test on past seasons. Raw shows exactly what happened. Bold changes are likely real (at least twice their margin of error), faded ones are too early to tell.</p></div>
+  <div><h2>Shrunk or raw</h2><p>Shrunk pulls each side toward the player's own season, by an amount set for each stat by a split-half test on past seasons. Raw shows exactly what happened. Bold changes are likely real (at least twice their margin of error), faded ones are too early to tell.</p><p>Why Shrunk is the default: a few hundred possessions is a small sample, so raw changes come out big and then mostly fade over the rest of the season. Shrinking scales each change to what it's likely worth. For Adj NetRtg, a raw +10 with 400 possessions on each side shows as +2, because gaps that size have tended to come in around there later on. When I tested it on past seasons, shrunk changes predicted the other half of the season better than raw ones for every stat on this page. Raw is there when you want to see exactly what happened.</p></div>
   <div><h2>Weak and noisy stats</h2><p>Shooting percentages, steals and blocks change with a teammate in ways that don't repeat from one half of a season to the other, so they show no confidence labels. Weak stats repeat a little; read their labels with care. <a href="about.html">Methodology</a></p></div>
 </div></section>
 
@@ -311,6 +313,8 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   const sub = (a, b) => a.map((x, i) => x - b[i]);
 
   // one stat for one pair: {on, off, chg, se} in display units (shrunk or raw)
+  const TEAMC = { ATL: ["#E03A3E", "#C1D32F"], BOS: ["#007A33", "#BA9653"], BKN: ["#000000", "#FFFFFF"], CHA: ["#1D1160", "#00788C"], CHI: ["#CE1141", "#000000"], CLE: ["#860038", "#FDBB30"], DAL: ["#00538C", "#B8C4CA"], DEN: ["#0E2240", "#FEC524"], DET: ["#C8102E", "#1D42BA"], GSW: ["#1D428A", "#FFC72C"], HOU: ["#CE1141", "#000000"], IND: ["#002D62", "#FDBB30"], LAC: ["#C8102E", "#1D428A"], LAL: ["#552583", "#FDB927"], MEM: ["#5D76A9", "#12173F"], MIA: ["#98002E", "#F9A01B"], MIL: ["#00471B", "#EEE1C6"], MIN: ["#0C2340", "#78BE20"], NOP: ["#0C2340", "#C8102E"], NYK: ["#006BB6", "#F58426"], OKC: ["#007AC1", "#EF3B24"], ORL: ["#0077C0", "#000000"], PHI: ["#006BB6", "#ED174C"], PHX: ["#1D1160", "#E56020"], POR: ["#E03A3E", "#000000"], SAC: ["#5A2D81", "#63727A"], SAS: ["#000000", "#C4CED4"], TOR: ["#CE1141", "#000000"], UTA: ["#3E2680", "#000000"], WAS: ["#002B5C", "#E31837"] };
+  window.TEAMC = TEAMC; const tm = t => TEAMC[t] ? `<i class="tc" style="--a:${TEAMC[t][0]};--b:${TEAMC[t][1]}" aria-hidden="true"></i>${esc(t)}` : esc(t);
   // under TVMIN possessions on either side there's too little to say: the change shows faded with "too few" (test plan change log)
   function stat(k, on, off, tot, g) { const r = stat0(k, on, off, tot, g); if (r) r.n = Math.min(poss(on), poss(off)); return r; }
   function stat0(k, on, off, tot, g) {
@@ -478,7 +482,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     const qs = [...tv.q].sort(), qn = q => q === 5 ? "OT" : "Q" + q;
     const qt = qs.length >= 5 ? "" : qs.length === 1 ? qn(qs[0]) + " only" : qs.slice(0, -1).map(qn).join(", ") + " and " + qn(qs[qs.length - 1]) + " only";
     const dt = tv.from || tv.to ? (tv.from ? md(tv.from) : "season start") + " to " + (tv.to ? md(tv.to) : "today") : "";
-    return [qt, dt, tv.opp ? "vs " + tv.opp : ""].filter(Boolean).join(" · ");
+    return [qt, dt, tv.opp.size ? "vs " + [...tv.opp].sort().join(", ") : ""].filter(Boolean).join(" · ");
   }
   function snapTV() {
     if (!tv.view || !tv.view.length) return null;
@@ -527,7 +531,11 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     $("league").hidden = !lg; $("teamv").hidden = lg; $("leaguemeta").hidden = !lg;
     $("q").closest("label").hidden = !lg; $("minp").closest("label").hidden = !lg;
     $("team").options[0].hidden = !lg;
-    if (lg) render(); else openTeam(); });
+    keyState(); if (lg) render(); else openTeam(); });
+  // the key starts open on League View and folded on Team View; a viewer's own choice per tab is remembered
+  let keySync = false;
+  function keyState() { let v = null; try { v = localStorage.getItem("wowyKey_" + st.tab); } catch (e) {} const o = v ? v === "1" : st.tab === "league"; if ($("key").open !== o) { keySync = true; $("key").open = o; } }
+  $("key").addEventListener("toggle", () => { if (keySync) { keySync = false; return; } try { localStorage.setItem("wowyKey_" + st.tab, $("key").open ? "1" : "0"); } catch (e) {} });
   $("team").addEventListener("change", () => { st.team = $("team").value; if (st.tab === "team") openTeam(); else render(); });
   $("minp").addEventListener("change", () => { st.minp = +$("minp").value; st.minAuto = false; render(); });
   let qt; $("q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { st.q = $("q").value; render(); }, 150); });
@@ -535,7 +543,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 
 
   // ---------- Team View: one team's games, any player or group on and off, computed here in the browser ----------
-  const tv = { sel: [], dir: "mates", show: "chg", split: "two", from: "", to: "", opp: "", q: new Set([1, 2, 3, 4, 5]), cache: {}, sort: "pon", sdir: "desc", team: "" };
+  const tv = { sel: [], dir: "mates", show: "chg", split: "two", from: "", to: "", opp: new Set(), q: new Set([1, 2, 3, 4, 5]), cache: {}, sort: "pon", sdir: "desc", team: "" };
   const TVMIN = 100;   // splits under 100 possessions on either side are greyed (shrinkage test, rule 7)
   function baseJS(lo, c) {          // same columns as scripts/v3/wowy_stats.py
     const v = new Float64Array(st.data.meta.cols.length), g = k => c[k] || 0;
@@ -586,7 +594,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   const groupName = () => tv.sel.map(p => nm(p).split(" ").slice(-1)[0]).join(" + ");
   function tvEntries() {
     const D = tv.data;
-    return D.E.filter(e => { const g = D.games[e.gi]; return (!tv.from || g[1] >= tv.from) && (!tv.to || g[1] <= tv.to) && (!tv.opp || g[2] === tv.opp) && tv.q.has(Math.min(e.per, 5)); });
+    return D.E.filter(e => { const g = D.games[e.gi]; return (!tv.from || g[1] >= tv.from) && (!tv.to || g[1] <= tv.to) && (!tv.opp.size || tv.opp.has(g[2])) && tv.q.has(Math.min(e.per, 5)); });
   }
   function tvRows() {
     const E = tvEntries(), G = tv.sel, D = tv.data;
@@ -648,7 +656,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     const rowName = o => o.kind === "team" ? esc(o.x.nb) : tv.dir === "mates" ? esc(o.x.nb) : `${esc(o.x.na)}`;
     $("tvtb").innerHTML = tv.view.map((o, i) => `<tr class="row${o.kind === "team" ? " teamrow" : ""}${Math.min(o.x.pon, o.x.poff) < TVMIN && !(four && o.kind === "team") ? " thin" : ""}" tabindex="0" data-i="${i}"><td class="l name">${rowName(o)}</td><td>${Math.round(o.x.pon).toLocaleString()}</td><td class="opt">${four && o.kind === "team" ? "–" : Math.round(o.x.poff).toLocaleString()}</td>${ks.map(k => cellTV(k, o.v[k], o)).join("")}</tr>`).join("");
     const desc = tv.dir === "mates" ? `How ${groupName()} change${tv.sel.length > 1 ? "" : "s"} each teammate: the teammate's numbers with ${groupName()} on the floor vs off` : `How each teammate changes ${groupName()}: ${groupName()}'s numbers with the teammate on the floor vs off`;
-    const fl = tvFilt();
+    const fl = tvFilt(); $("tvreset").hidden = !fl;
     $("tvcount").textContent = `${D.team} · ${st.season} · ${desc}${four ? " (team rows show each on/off state's own numbers, not changes)" : ""}${fl ? " · " + fl : ""} · greyed: under ${TVMIN} possessions on a side`;
     tsV();
   }
@@ -661,12 +669,12 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     $("tvp").innerHTML = order.map(p => `<button class="chip" type="button" data-p="${p}" aria-pressed="${tv.sel.includes(p)}">${esc(nm(p))}</button>`).join("");
     $("tvsplitw").hidden = tv.sel.length !== 2;
     const opps = [...new Set(D.games.map(g => g[2]))].sort();
-    $("tvopp").innerHTML = `<option value="">All</option>` + opps.map(o => `<option${o === tv.opp ? " selected" : ""}>${o}</option>`).join("");
+    $("oppl").innerHTML = opps.map(a => `<label><input type="checkbox" value="${esc(a)}"${tv.opp.has(a) ? " checked" : ""}>${tm(a)}</label>`).join(""); oppLabel();
   }
   async function openTeam() {
     const teams = Object.keys(st.data.meta.teams).sort();
     const team = st.team && teams.includes(st.team) ? st.team : (tv.team && teams.includes(tv.team) ? tv.team : teams[0]);
-    if (team !== tv.team) { tv.team = team; tv.sel = []; tv.opp = ""; }
+    if (team !== tv.team) { tv.team = team; tv.sel = []; tv.opp = new Set(); }
     $("team").value = team;
     $("tvcount").textContent = "Loading the team's games…"; $("tvtb").innerHTML = `<tr><td class="empty">Loading…</td></tr>`;
     tv.data = await loadTeam(team);
@@ -678,10 +686,19 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   const segTV = (id, attr, fn) => $(id).addEventListener("click", e => { const b = e.target.closest(`button[data-${attr}]`); if (!b) return; [...$(id).children].forEach(x => x.setAttribute("aria-pressed", x === b)); fn(b.dataset[attr]); renderTV(); });
   segTV("tvdir", "d", v => tv.dir = v); segTV("tvshow", "s", v => tv.show = v); segTV("tvsplit", "s", v => tv.split = v);
   $("tvq").addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if (!b) return; const q = +b.dataset.q;
-    if (tv.q.has(q) && tv.q.size > 1) tv.q.delete(q); else tv.q.add(q); b.setAttribute("aria-pressed", tv.q.has(q)); renderTV(); });
+    if (tv.q.size === 5) tv.q = new Set([q]); else if (tv.q.has(q)) { tv.q.delete(q); if (!tv.q.size) tv.q = new Set([1, 2, 3, 4, 5]); } else tv.q.add(q);
+    qButtons(); renderTV(); });
+  const qButtons = () => [...$("tvq").children].forEach(x => x.setAttribute("aria-pressed", tv.q.has(+x.dataset.q)));
+  const oppLabel = () => { const n = tv.opp.size; $("oppb").textContent = !n ? "All opponents" : n <= 3 ? [...tv.opp].sort().join(", ") : `${n} teams`; };
+  const openOpp = open => { $("oppp").hidden = !open; $("oppb").setAttribute("aria-expanded", open); };
+  $("oppb").addEventListener("click", () => openOpp($("oppp").hidden));
+  $("oppl").addEventListener("change", e => { const c = e.target; if (c.checked) tv.opp.add(c.value); else tv.opp.delete(c.value); oppLabel(); renderTV(); });
+  $("oppp").addEventListener("click", e => { const a = e.target.closest("[data-a]"); if (!a) return; tv.opp.clear(); $("oppl").querySelectorAll("input").forEach(c => c.checked = false); oppLabel(); renderTV(); if (a.dataset.a === "all") openOpp(false); });
+  document.addEventListener("click", e => { if (!$("oppms").contains(e.target)) openOpp(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("oppp").hidden) { openOpp(false); $("oppb").focus(); } });
+  $("tvreset").addEventListener("click", () => { tv.from = tv.to = ""; $("tvfrom").value = $("tvto").value = ""; tv.opp.clear(); $("oppl").querySelectorAll("input").forEach(c => c.checked = false); oppLabel(); tv.q = new Set([1, 2, 3, 4, 5]); qButtons(); renderTV(); });
   $("tvfrom").addEventListener("change", () => { tv.from = $("tvfrom").value; renderTV(); });
   $("tvto").addEventListener("change", () => { tv.to = $("tvto").value; renderTV(); });
-  $("tvopp").addEventListener("change", () => { tv.opp = $("tvopp").value; renderTV(); });
   $("tvth").addEventListener("click", e => {
     if (e.target.closest("[data-pop]")) return;
     const th = e.target.closest("th[data-k]"); if (!th) return; const k = th.dataset.k;
@@ -694,7 +711,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   $("tvtb").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest("tr.row"); if (tr) { e.preventDefault(); openTVRow(tr); } });
 
   async function start() {
-    $("count").textContent = "Loading…";
+    keyState(); $("count").textContent = "Loading…";
     try { const d = await load(st.season); st.data.meta = d.meta; st.data.league = d.league; build(); render(); if (st.tab === "team") { tv.team = ""; await openTeam(); } }
     catch (e) { $("tb").innerHTML = `<tr><td class="empty">Couldn't load the WOWY data for ${esc(st.season)}.</td></tr>`; $("count").textContent = ""; }
   }
