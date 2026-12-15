@@ -414,7 +414,9 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
         return `<tr><td class="l">${esc(label(k))}${tag(k)}</td><td>${fmt(v.on, 1, false)}</td><td>${fmt(v.off, 1, false)}</td><td class="${good(k, v.chg) ? "p" : "n"}${lab === "likely real" ? " lr" : ""}">${fmt(v.chg)}</td><td class="l cs0">${lab}</td></tr>`;
       }).join("");
       secs.push({ title: g, headers: [g, "With", "Without", "Change", "Label"], align: "lrrrl", color: [0, 0, 0, 1, 0], dec: [, 1, 1, 1, ],
-        rows: rr.map(([k, v]) => [label(k), v.on, v.off, v.chg, status(k) === "noisy" ? "noisy" : zlab(v)]), rowSign: rr.map(([k]) => LOWER_BETTER.has(k) ? -1 : 1) });
+        rows: rr.map(([k, v]) => [label(k), v.on, v.off, v.chg, status(k) === "noisy" ? "noisy" : zlab(v)]), rowSign: rr.map(([k]) => LOWER_BETTER.has(k) ? -1 : 1),
+        rowTags: rr.map(([k]) => status(k) === "signal" ? "" : status(k)),
+        cellStyle: rr.map(([k, v]) => { const s_ = status(k), l = zlab(v); const c3 = s_ === "noisy" ? "nz" : l === "likely real" ? "lr" : l === "too early" ? "te" : ""; return ["", "", "", c3, ""]; }) });
     }
     st.pair = { title: `${x.nb} with and without ${x.na}`, sub: `${x.team} · ${st.season} · ${Math.round(x.pon)} possessions with, ${Math.round(x.poff)} without · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}`, sections: secs,
       after: `Change = with minus without. Shares and percentages in percentage points. Noisy stats show no labels; weak stats' labels are less reliable. NET-IMPACT: team's adjusted net rating, both on, minus the player on and the teammate off.${st.mode === "shrunk" ? " For NET-, O- and D-IMPACT the with and without columns are unshrunk and only the change is pulled toward zero; for the other stats both sides are pulled toward his season." : ""}` };
@@ -436,9 +438,17 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     if (scope === "pair") return st.pair;
     if (!st.view) return null;
     const ks = cols();
-    return { title: `WOWY Viewer: biggest teammate effects (${PRESETS[st.preset][0]})`, sub: `${st.season} · ${st.team || "all teams"} · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]} · min ${st.minp} possessions each side`, max: 15,
+    const sname = st.sort === "pon" ? "possessions with" : st.sort === "poff" ? "possessions without" : label(st.sort);
+    const how = st.sort === "pon" || st.sort === "poff" ? (st.sdir === "asc" ? "fewest first" : "most first") : st.sdir === "size" ? "biggest change either way" : st.sdir === "asc" ? "lowest first" : "highest first";
+    const sc = st.sort === "pon" ? 2 : st.sort === "poff" ? 3 : 4 + ks.indexOf(st.sort);
+    const styleOf = (k, r) => { if (!r) return ""; const s_ = status(k); if (s_ === "noisy") return "nz"; const l = zlab(r); return l === "likely real" ? "lr" : l === "too early" ? "te" : ""; };
+    return { title: `WOWY Viewer: biggest teammate effects (${PRESETS[st.preset][0]})`, sub: `${st.season} · ${st.team || "all teams"} · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]} · min ${st.minp} possessions each side · sorted by ${sname}, ${how}`, max: 15,
       headers: ["Teammate → player", "Team", "Poss with", "Poss without", ...ks.map(short)], align: "llrr" + "r".repeat(ks.length),
-      color: [0, 0, 0, 0, ...ks.map(k => LOWER_BETTER.has(k) ? -1 : 1)], dec: [, , 0, 0, ...ks.map(() => 1)],
+      color: [0, 0, 0, 0, ...ks.map(k => LOWER_BETTER.has(k) ? -1 : 1)], dec: [, , 0, 0, ...ks.map(() => 1)], dash: true,
+      sortCol: sc, sortMark: st.sdir === "asc" ? " ▲" : st.sdir === "size" ? " ▼ size" : " ▼",
+      tags: [, , , , ...ks.map(k => status(k) === "signal" ? "" : status(k))],
+      cellStyle: st.view.slice(0, 15).map(o => ["", "", "", "", ...ks.map(k => styleOf(k, o.v[k]))]),
+      after: "Change = with minus without, shares and percentages in percentage points. Bold: likely real (at least twice its margin of error). Regular: maybe. Faded: too early. Grey: noisy stat, no label. WEAK: labels less reliable.",
       rows: st.view.map(o => [`${o.x.na} → ${o.x.nb}`, o.x.team, Math.round(o.x.pon), Math.round(o.x.poff), ...ks.map(k => o.v[k] ? o.v[k].chg : null)]) };
   }
 
@@ -531,9 +541,10 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     } else {
       const secs = (o.sections || [o]).map(t => {
         const MAX = t.max || o.max || 60, rows = t.rows.slice(0, MAX), all = [...rows, ...(t.foot ? [t.foot] : [])], span = new Set(t.span || []);
-        const widths = t.headers.map((h, i) => { ctx.font = "600 12px Inter, sans-serif"; const hw = ctx.measureText(h).width; ctx.font = "13px Inter, sans-serif";
-          return Math.max(hw, ...all.map((r, j) => span.has(j) && j < rows.length ? 0 : ctx.measureText(cellDec(t, i, r[i])).width)) + 20 + (t.teamCol === i ? 14 : 0); });
-        return { t, MAX, rows, all, span, widths, bold: new Set(t.bold || []), grey: new Set(t.grey || []) };
+        const pillW = txt => { ctx.font = "600 9px Inter, sans-serif"; return ctx.measureText(txt.toUpperCase()).width + 14; };
+        const widths = t.headers.map((h, i) => { ctx.font = "600 12px Inter, sans-serif"; const hw = ctx.measureText(h + (t.sortCol === i ? t.sortMark : "")).width + (t.tags && t.tags[i] ? pillW(t.tags[i]) + 4 : 0); ctx.font = "13px Inter, sans-serif";
+          return Math.max(hw, ...all.map((r, j) => span.has(j) && j < rows.length ? 0 : (ctx.font = "13px Inter, sans-serif", ctx.measureText(cellDec(t, i, r[i])).width) + (i === 0 && t.rowTags && t.rowTags[j] ? pillW(t.rowTags[j]) + 6 : 0))) + 20 + (t.teamCol === i ? 14 : 0); });
+        return { t, MAX, rows, all, span, widths, pillW, bold: new Set(t.bold || []), grey: new Set(t.grey || []) };
       });
       const RH = 26, top = o.note ? 94 : 76, GAP = 18;
       ctx.font = "700 20px 'Space Grotesk', Inter, sans-serif"; const tw = ctx.measureText(o.title).width + 120;
@@ -547,26 +558,42 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       let y0 = top;
       for (const g of secs) {
         const t = g.t;
-        const drawRow = (row, y, head, bold, grey, spanRow, sign) => {
+        const pill = (txt, xl, y) => {   // a NOISY / WEAK tag, left edge at xl
+          ctx.font = "600 9px Inter, sans-serif"; const w = g.pillW(txt), weak = txt === "weak";
+          ctx.fillStyle = weak ? "#fff7e6" : "#eef3f5"; ctx.strokeStyle = weak ? "#e3c27a" : "#c4dfe8";
+          ctx.beginPath(); ctx.roundRect ? ctx.roundRect(xl, y - 10, w, 14, 7) : ctx.rect(xl, y - 10, w, 14); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = weak ? "#b07400" : "#4c6873"; ctx.textAlign = "left"; ctx.fillText(txt.toUpperCase(), xl + 7, y + 0.5);
+        };
+        if (t.sortCol != null) {         // shade the sorted column
+          let x = 24; for (let i = 0; i < t.sortCol; i++) x += g.widths[i];
+          ctx.fillStyle = "#e6f3f8"; ctx.fillRect(x, y0, g.widths[t.sortCol], RH * (g.rows.length + 1) + 4);
+        }
+        const drawRow = (row, y, head, bold, grey, spanRow, sign, cst, rtag) => {
           let x = 24;
           if (grey) ctx.globalAlpha = 0.5;
           row.forEach((v, i) => {
             if (spanRow && i) return;
-            let tx = head ? v : cellDec(t, i, v); const right = t.align[i] === "r";
-            ctx.font = (head || bold ? "600 " : "") + (head ? "12px" : "13px") + " Inter, sans-serif";
+            let tx = head ? v + (t.sortCol === i ? t.sortMark : "") : (v == null && t.dash ? "–" : cellDec(t, i, v)); const right = t.align[i] === "r";
+            const st_ = !head && cst ? cst[i] : "";
+            ctx.font = (st_ === "lr" ? "700 " : head || bold ? "600 " : "") + (head ? "12px" : "13px") + " Inter, sans-serif";
+            if (head && t.sortCol === i) ctx.font = "700 12px Inter, sans-serif";
             const cs = t.color[i] && sign ? t.color[i] * sign : t.color[i];
-            ctx.fillStyle = head ? "#4c6873" : spanRow ? "#4c6873" : cs && typeof v === "number" ? ((cs > 0 ? v > 0 : v < 0) ? "#0b6f8f" : "#ff2e7e") : "#06222e";
+            ctx.fillStyle = head ? (t.sortCol === i ? "#06222e" : "#4c6873") : spanRow ? "#4c6873" : st_ === "nz" ? "#8aa4ae" : cs && typeof v === "number" ? ((cs > 0 ? v > 0 : v < 0) ? "#0b6f8f" : "#ff2e7e") : "#06222e";
+            if (st_ === "te") ctx.globalAlpha = 0.45;
             let tx0 = right ? x + g.widths[i] - 10 : x + (i ? 10 : 0);
             const tcol = !head && t.teamCol === i && (window.TEAMC || {})[String(v).replace("@", "")];
             if (tcol) { const cx = tx0 + 5 + (String(v).startsWith("@") ? ctx.measureText("@").width + 1 : 0), cy = y - 4; ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.clip(); ctx.fillStyle = tcol[0]; ctx.fillRect(cx - 5, cy - 5, 10, 10); ctx.fillStyle = tcol[1]; ctx.beginPath(); ctx.moveTo(cx + 5, cy - 5); ctx.lineTo(cx + 5, cy + 5); ctx.lineTo(cx - 5, cy + 5); ctx.fill(); ctx.restore(); ctx.strokeStyle = "#c4dfe8"; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.stroke(); ctx.fillStyle = head ? "#4c6873" : "#06222e";
               if (String(v).startsWith("@")) { ctx.fillText("@", tx0, y); tx0 += ctx.measureText("@").width + 1; tx = tx.slice(1); } tx0 += 14; }
             ctx.textAlign = right ? "right" : "left"; ctx.fillText(tx, tx0, y);
+            if (head && t.tags && t.tags[i]) { const tw_ = ctx.measureText(tx).width; pill(t.tags[i], right ? tx0 - tw_ - 4 - g.pillW(t.tags[i]) : tx0 + tw_ + 4, y); }
+            if (!head && i === 0 && rtag) pill(rtag, tx0 + ctx.measureText(tx).width + 6, y);
+            if (st_ === "te") ctx.globalAlpha = grey ? 0.5 : 1;
             x += g.widths[i];
           });
           ctx.globalAlpha = 1; ctx.textAlign = "left"; ctx.fillStyle = "#c4dfe8"; ctx.fillRect(24, y + 8, W - 48, 1);
         };
         drawRow(t.headers, y0 + 16, true);
-        g.rows.forEach((r, i) => drawRow(r, y0 + 16 + RH * (i + 1), false, g.bold.has(i), g.grey.has(i), g.span.has(i), t.rowSign && t.rowSign[i]));
+        g.rows.forEach((r, i) => drawRow(r, y0 + 16 + RH * (i + 1), false, g.bold.has(i), g.grey.has(i), g.span.has(i), t.rowSign && t.rowSign[i], t.cellStyle && t.cellStyle[i], t.rowTags && t.rowTags[i]));
         if (t.foot) drawRow(t.foot, y0 + 16 + RH * (g.rows.length + 1), false, true);
         y0 += RH * (g.all.length + 1);
         if (t.rows.length > g.MAX) { ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; ctx.fillText(`Top ${g.MAX} of ${t.rows.length} · download the CSV for all of them`, 24, y0 + 16); y0 += 22; }
