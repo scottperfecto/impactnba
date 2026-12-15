@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WOWY Viewer · IMPACT</title>
+<link rel="artifact-thumbnail" href="assets/og.png">
+<meta name="description" content="How each NBA player changes a teammate's game, with and without him on the floor, next to what the team did in those minutes. Every split shrunk for sample size.">
+<meta property="og:title" content="WOWY Viewer · IMPACT">
+<meta property="og:description" content="A pure on/off impact metric: how much better each player's lineups are than whoever replaces him. By Scott Perfecto (@beermonkey).">
+<meta property="og:url" content="https://impactnba.com/wowy.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@beermonkey">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:image" content="https://impactnba.com/assets/og.png">
+<meta name="twitter:image" content="https://impactnba.com/assets/og.png">
+<meta name="theme-color" content="#06222e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>.thm{background:none;border:0;color:var(--ink);cursor:pointer;padding:8px 0;display:inline-flex;align-items:center}.thm:hover{opacity:.7}</style>
+<script>(function(){var r=document.documentElement;try{var t=localStorage.getItem('theme');if(t)r.dataset.theme=t}catch(e){}document.addEventListener('DOMContentLoaded',function(){var b=document.querySelector('.thm');if(!b)return;var cur=function(){return r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')};var lab=function(){var s=cur()==='dark'?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-label',s);b.title=s};lab();b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}lab()})})})();</script>
+<style>
+/* VOICE: a sports-desk stats table — precise, quiet, numbers first.
+   IDEA: the agate page of a newspaper sports section, rebuilt as a live tool.
+   PICTURE: the leaderboard itself, with a centred +/- bar for NET-IMPACT; matrix and scatter as alternate views.
+   COLOUR and TYPE: ice ground, ink text, one hot-pink accent for negatives; Space Grotesk + Inter.
+   LAYOUT: modest title, one control strip, view tabs, the active view filling the screen; notes below. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0b2f3e);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#4c6873,#93b4c0);--line:light-dark(#c4dfe8,#1a4556);--pos:light-dark(#0b6f8f,#5cc8ea);--neg:#ff2e7e;--hi:light-dark(#eef8fb,#0f3a4b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4vw,44px)/1.05 "Space Grotesk",sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}
+input[type=range]{padding:0;min-height:44px;accent-color:var(--pos);width:150px}
+input:disabled{opacity:.45}
+input:focus-visible,select:focus-visible,button:focus-visible,th:focus-visible,td:focus-visible,tr:focus-visible{outline:2px solid var(--neg);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{white-space:nowrap;font:500 14px Inter,sans-serif;border:0;background:transparent;color:var(--ink);min-height:44px;padding:0 12px;cursor:pointer}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.btn{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer}
+.chk{flex-direction:row!important;align-items:center;min-height:44px;gap:8px!important;color:var(--ink)!important}
+.chk input{min-height:auto;width:20px;height:20px;accent-color:var(--pos)}
+.val{font-variant-numeric:tabular-nums;color:var(--ink)}
+.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0 0}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mut);margin:12px 2px 8px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:12px;color:var(--mut);text-align:right;user-select:none;position:sticky;top:0;background:var(--card)}
+#t th{cursor:pointer}
+th.l,td.l{text-align:left}td{text-align:right}
+th[aria-sort] {color:var(--ink)}th[aria-sort=descending]::after{content:" ▼"}th[aria-sort=ascending]::after{content:" ▲"}
+tr:hover td{background:var(--hi)}
+td.name{font-weight:600;position:sticky;left:0;background:var(--card)}
+tr:hover td.name{background:var(--hi)}
+.grp{border-left:2px solid var(--line)}
+.p{color:var(--pos)}.n{color:var(--neg)}
+.bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.bar i{display:block;width:90px;height:8px;position:relative;background:var(--line);border-radius:4px}
+.bar i b{position:absolute;top:0;bottom:0;border-radius:4px}
+.empty{padding:30px;text-align:center;color:var(--mut);white-space:normal}
+tr.row{cursor:pointer}tr.open td{background:var(--hi)}
+td.card{padding:0;background:var(--bg);white-space:normal;text-align:left}
+.cardin{padding:14px 16px 18px;max-width:960px}
+.cardin h3,.dlg h3{font:600 17px "Space Grotesk",sans-serif;margin:0 0 2px}
+.cs{font-size:13px;color:var(--mut);margin:0 0 10px;white-space:normal}
+.cardin table,.dlg table{background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.cardin td,.cardin th,.dlg th{position:static}
+tfoot td{font-weight:600;border-bottom:0}
+tr.pr{cursor:pointer}tr.thin td{opacity:.5}.thinn{color:var(--mut)}.rec td.l{padding-left:10px}.rec tr.tot td{font-weight:700}.rec tr.sec td{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding-top:14px}
+/* matrix */
+.mx td,.mx th{padding:0;border:1px solid var(--line)}
+.mx th{font-size:11px;padding:6px;position:static;background:var(--card)}
+.mx th.v{writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;height:120px;vertical-align:bottom}
+.mx th.rh{text-align:left;position:sticky;left:0;z-index:1}
+.mx th.ax{text-align:left;font-size:12px;color:var(--ink);background:var(--hi)}.mx th.corner{vertical-align:bottom;font-size:12px;color:var(--ink)}
+.mx td button{all:unset;display:block;width:46px;height:34px;text-align:center;font-size:12px;cursor:pointer;color:var(--ink)}
+.mx td button:focus-visible{outline:2px solid var(--neg)}
+.mx td.self{background:var(--line)}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin:8px 2px}
+.legend i{display:block;width:140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#ff2e7e,transparent 50%,#1d9bc4)}
+/* scatter */
+.fig{position:relative;min-height:440px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 10px;font-size:13px;background:var(--card)}
+.pchip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.pchip button{border:0;background:transparent;color:var(--mut);font-size:16px;line-height:1;cursor:pointer;min-height:28px;min-width:28px}
+.pctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 2px 10px;font-size:12px;color:var(--mut)}
+.pctl input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.noisenote{font-size:13px;color:var(--mut);margin:10px 2px 0;line-height:1.45}.noisenote a{color:inherit;text-decoration:underline}
+.cnote{font-size:12px;color:var(--mut);margin:8px 2px}
+.tip2{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;display:none}
+/* dialog */
+.ov{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:none;align-items:flex-start;justify-content:center;padding:4vh 10px;z-index:9;overflow:auto}
+.ov.on{display:flex}
+.dlg{background:var(--bg);border-radius:14px;max-width:760px;width:100%;padding:16px 16px 20px;border:1px solid var(--line)}
+.dlg .hd{display:flex;justify-content:space-between;gap:10px;align-items:start}.dlg .hd>div{flex:1}.dlg .hd .btn{flex:none}.dlg{overflow-x:hidden}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;font-size:15px;color:var(--mut)}
+.notes h2{font:600 17px "Space Grotesk",sans-serif;color:var(--ink);margin:0 0 4px}
+.notes p{margin:0}
+.tip{font-size:12px;color:var(--mut);margin:6px 2px 0}
+.mnote{font-size:13px;color:var(--mut);margin:8px 2px 0;line-height:1.45}.mnote b{color:var(--ink)}
+#t.v12 .pj{display:none}.pj .sh{font-size:11px;color:var(--mut);margin-left:4px}
+.card .tot td{border-top:1px solid var(--line);font-weight:600}
+.sumt{width:100%}.sumt td.l,.sumt th.l{white-space:normal;line-height:1.3}.sumt td:not(.l),.sumt th:not(.l){width:72px}
+.adv .off3{opacity:.45}
+[hidden]{display:none!important}
+.ms{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500;position:relative}
+.msb{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 30px 0 10px;text-align:left;cursor:pointer;min-width:130px;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.msb::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg)}
+.msp{position:absolute;top:100%;left:0;z-index:5;margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(6,34,46,.18);padding:8px;width:min(340px,90vw)}
+.msa{display:flex;gap:6px;margin-bottom:6px}.msa button{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;min-height:34px;padding:0 10px;cursor:pointer}
+.msl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;max-height:min(400px,60vh);overflow:auto}
+.msl label{display:flex!important;flex-direction:row!important;align-items:center;gap:6px!important;padding:6px;border-radius:6px;color:var(--ink)!important;font-size:14px!important;cursor:pointer;min-height:36px}
+.msl label:hover{background:var(--hi)}.msl input{width:16px;height:16px;min-height:0;accent-color:var(--pos);margin:0}
+.mxh{font:600 16px "Space Grotesk",sans-serif;margin:14px 2px 6px}
+.tc{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;font-size:14px}
+.top a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}.top a:hover{text-decoration:underline}
+.top nav{display:flex;gap:18px}.top .brand{font:700 20px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:6px;letter-spacing:.5px}.dl-ta{color:var(--neg)}
+a{color:var(--pos)}
+.acts{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.acts .btn{min-height:40px}
+.msg{font-size:12px;color:var(--mut);min-width:0}
+#mode button{min-height:44px}.ctrl .grow{flex:1 1 180px}.ctrl .grow input{width:100%}
+.more{margin-left:auto;font-weight:600}.more[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+#advn:not(:empty){display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:10px;background:var(--neg);color:#fff;font-size:12px;line-height:20px}
+.adv{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px 22px;align-items:start}
+.adv[hidden]{display:none}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;min-width:0}
+legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6px;width:100%}
+.adv .tip{grid-column:1/-1;margin:0}
+.tabs{justify-content:space-between}
+.msg{margin:6px 2px 0;min-height:1em}
+.acts .btn{text-transform:none}
+.rk{display:inline-block;width:2.2em;color:var(--mut);font-weight:500;font-size:12px}
+.sm{display:none}
+@media(max-width:700px){
+  .band{padding:16px 12px}
+  h1{font-size:28px}.sub{font-size:15px;margin-bottom:12px}
+  .top{margin-bottom:6px;flex-wrap:nowrap}.top nav{gap:12px;font-size:13px}.top a{padding:8px 0}
+  .ctrl{gap:8px;padding:10px}.ctrl label{flex:1 1 28%;font-size:12px;gap:2px}.ctrl .grow{flex:1 1 55%}.more{flex:0 0 auto;margin:0;align-self:end}
+  .ctrl select,.ctrl input{padding:0 6px}
+  .ms{flex:1 1 28%;font-size:12px;gap:2px}.modew{flex:1 1 100%}#mode button{flex:1;min-height:40px}.msb{max-width:none;width:100%;min-width:0;padding-left:6px}.msp{left:auto;right:0}.msl{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .adv fieldset label{flex:1 1 40%}
+  select,input{width:100%}input[type=range]{width:100%}.chk input{width:20px}
+  fieldset label{flex:1 1 40%}
+  .opt{display:none}.lg{display:none}.sm{display:inline}
+  .tabs{gap:8px;margin-top:12px}#tabs,#cview{flex:1 1 100%}.tabs>.seg button{flex:1;padding:0 6px;min-height:40px}
+  #view{flex:1 1 auto}.acts{margin-left:0;flex:0 0 auto;gap:6px}.acts .btn{padding:0 10px}
+  .meta{font-size:12px;margin-top:8px}
+  .bar i{display:none}th,td{padding:7px 6px}table{font-size:13px}
+  .grp-m{border-left:2px solid var(--line)}td.name{max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+  .cardin{position:sticky;left:0;width:calc(100vw - 40px);padding:12px 10px 14px}
+  .mx td button{width:38px;height:30px;font-size:11px}
+  .ov{padding:0}.dlg{border-radius:0;min-height:100%;max-width:none;padding:14px 10px}
+  .fig{min-height:360px}
+  .notes{font-size:14px}
+}
+</style>
+  <script data-goatcounter="https://impactnba.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+.tag{font:600 10px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-left:4px;background:var(--bg);color:var(--mut);cursor:pointer;vertical-align:1px}
+.tag.weak{color:#b07400;border-color:#e3c27a}
+td.lr{font-weight:700}td.te{opacity:.55}td.nz{color:var(--mut)!important}.nzk{color:var(--mut)}
+.arr{color:var(--mut);font-weight:400}
+.pop{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:10px 12px;border-radius:8px;box-shadow:0 8px 24px rgba(6,34,46,.25)}
+#t th[data-k]{cursor:pointer}
+.cs0{font-size:12px;color:var(--mut)}
+.foot{font-size:13px;color:var(--mut)}.foot a{color:inherit}
+#tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
+@media(max-width:700px){#preset{flex:1 1 100%;overflow-x:auto}#preset button{flex:1 0 auto}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top"><a class="brand" href="./" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="./">IMPACT</a><a href="wowy.html" aria-current="page">WOWY<span class="lg"> Viewer</span></a><a href="about.html">Methodology</a><a href="blog/">Blog</a><button class="thm" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></nav></div>
+  <h1>WOWY Viewer</h1>
+  <p class="sub">How one player changes a teammate's game, with him on the floor and without him, next to what the team did in those minutes. Every split is pulled toward the player's own season so small samples can't fake a big change.</p>
+
+  <div class="ctrl">
+    <label>Season<select id="season"><option value="2026-27">2026-27</option><option value="2025-26">2025-26</option></select></label>
+    <label>Team<select id="team"><option value="">All teams</option></select></label>
+    <label class="grow">Player<input id="q" type="search" placeholder="Find a player" autocomplete="off"></label>
+    <label>Min. possessions<select id="minp"><option>100</option><option>200</option><option>300</option><option>500</option><option>800</option></select></label>
+    <div class="ms"><span class="mslab" id="modelab">Values</span><div class="seg" id="mode" role="group" aria-labelledby="modelab"><button type="button" data-m="shrunk" aria-pressed="true">Shrunk</button><button type="button" data-m="raw" aria-pressed="false">Raw</button></div></div>
+    <div class="ms"><span class="mslab" id="ratelab">Counts</span><div class="seg" id="rate" role="group" aria-labelledby="ratelab"><button type="button" data-r="100" aria-pressed="true"><span class="lg">Per </span>100</button><button type="button" data-r="36" aria-pressed="false"><span class="lg">Per </span>36</button></div></div>
+  </div>
+
+  <div class="tabs">
+    <div class="seg" id="tabs" role="tablist"><button role="tab" data-t="league" aria-selected="true">League View</button><button role="tab" data-t="team" aria-selected="false">Team View</button></div>
+    <div class="seg" id="preset" role="group" aria-label="Columns"></div>
+    <div class="acts" aria-label="Snapshot"><button class="btn" data-x="copyimg" data-s="view" type="button">Copy<span class="sm"> image</span></button><button class="btn" data-x="copy" data-s="view" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="view" type="button" hidden>CSV</button><button class="btn dl" data-x="png" data-s="view" type="button" hidden>Image</button></div>
+  </div>
+  <p class="msg" id="xmsg" role="status"></p>
+  <div class="meta"><span id="count">Loading…</span><span>Tap a pair for every split</span></div>
+  <div id="league"><div class="scroll"><table id="t"><thead id="th"></thead><tbody id="tb"><tr><td class="empty">Loading…</td></tr></tbody></table></div></div>
+  <div id="teamv" hidden><div class="scroll"><div class="empty">Team View is next: pick one or more players on a team and see their splits with each teammate, with the team as the top row.</div></div></div>
+  <p class="mnote" id="legend"></p>
+</div></section>
+
+<section class="band"><div class="wrap notes">
+  <div><h2>How to read it</h2><p>Each row is a pair: the first name is the teammate, the second is the player whose numbers change. Change = the player's number with the teammate on the floor minus without him. NET-IMPACT change is the team's adjusted net rating with both on minus with the player on and the teammate off (per 100; shooting luck and opposing lineups adjusted, as in Actual IMPACT).</p></div>
+  <div><h2>Shrunk or raw</h2><p>Shrunk pulls each side toward the player's own season, by an amount set for each stat by a split-half test on past seasons. Raw shows exactly what happened. Bold changes are likely real (at least twice their margin of error), faded ones are too early to tell.</p></div>
+  <div><h2>Weak and noisy stats</h2><p>Shooting percentages, steals and blocks change with a teammate in ways that don't repeat from one half of a season to the other, so they show no confidence labels. Weak stats repeat a little; read their labels with care. <a href="about.html">Methodology</a></p></div>
+</div></section>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="pd-h"><div class="dlg" id="dlg"></div></div>
+<div class="pop" id="pop" role="tooltip" hidden></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const track = (name, title) => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: name, title: title || name, event: true }); } catch (e) {} };
+  const st = { season: "2026-27", team: "", q: "", minp: 100, mode: "shrunk", rate: "100", preset: "overview", sort: "pair_actual_net", dir: -1, data: {} };
+
+  // ---- stats (same definitions as the shrinkage test; research/wowy/shrink_test.py) ----
+  let C = {};
+  const ZN = ["rim", "paint", "mid", "corner3", "above3"], ZL = { rim: "Rim", paint: "Paint", mid: "Mid-range", corner3: "Corner 3", above3: "Above-break 3" };
+  // [label, short label, count, chances, kind, unit] ; kind p = share (shown in percentage points), r = per chance;
+  // unit: "pp" percentage points, "100" per 100 possessions (or per 36 minutes), "rtg" per 100 possessions always
+  const S = {
+    pts_per100: ["Points", "PTS", x => x[C.pts], x => x[C.offp], "r", "100"],
+    usage_per100: ["Plays used (FGA + 0.44 FTA + TOV)", "Usage", x => x[C.fga] + 0.44 * x[C.fta] + x[C.tov], x => x[C.offp], "r", "100"],
+    ts_pct: ["True shooting %", "TS%", x => x[C.pts] / 2, x => x[C.fga] + 0.44 * x[C.fta], "p", "pp"],
+    efg_pct: ["Effective FG %", "eFG%", x => x[C.fgm] + 0.5 * x[C.fg3m], x => x[C.fga], "p", "pp"],
+    fg3_pct: ["3-point %", "3P%", x => x[C.fg3m], x => x[C.fg3a], "p", "pp"],
+    ft_pct: ["Free-throw %", "FT%", x => x[C.ftm], x => x[C.fta], "p", "pp"],
+    ft_rate: ["Free throws per 100 shots", "FT rate", x => x[C.fta], x => x[C.fga], "r", "pp"],
+    fg3a_share: ["Share of shots that are 3s", "3PA share", x => x[C.fg3a], x => x[C.fga], "p", "pp"],
+    assisted_share: ["Share of makes assisted", "Assisted", x => x[C.astd], x => x[C.fgm], "p", "pp"],
+    ast_per100: ["Assists", "AST", x => x[C.ast], x => x[C.offp], "r", "100"],
+    tov_per100: ["Turnovers", "TOV", x => x[C.tov], x => x[C.offp], "r", "100"],
+    tov_pct: ["Turnover % of plays", "TOV%", x => x[C.tov], x => x[C.fga] + 0.44 * x[C.fta] + x[C.tov], "p", "pp"],
+    oreb_pct: ["Offensive rebound %", "OREB%", x => x[C.oreb], x => x[C.orebch], "p", "pp"],
+    dreb_pct: ["Defensive rebound %", "DREB%", x => x[C.dreb], x => x[C.drebch], "p", "pp"],
+    stl_per100: ["Steals", "STL", x => x[C.stl], x => x[C.defp], "r", "100"],
+    blk_per100: ["Blocks", "BLK", x => x[C.blk], x => x[C.defp], "r", "100"],
+    pf_per100: ["Fouls", "PF", x => x[C.pf], x => x[C.defp], "r", "100"],
+    fouls_drawn_per100: ["Fouls drawn", "Fouls drawn", x => x[C.pfd], x => x[C.offp], "r", "100"],
+    on_ortg_raw: ["Team offensive rating (raw)", "ORtg", x => x[C.t_ptsf], x => x[C.t_offp], "r", "rtg"],
+    on_drtg_raw: ["Team defensive rating (raw)", "DRtg", x => x[C.t_ptsa], x => x[C.t_defp], "r", "rtg"],
+  };
+  ZN.forEach(z => {
+    S[z + "_share"] = [`Share of shots: ${ZL[z]}`, `${ZL[z]} share`, x => x[C[z + "_a"]], x => x[C.fga], "p", "pp"];
+    S[z + "_fg_pct"] = [`FG% ${ZL[z]}`, `${ZL[z]} FG%`, x => x[C[z + "_m"]], x => x[C[z + "_a"]], "p", "pp"];
+  });
+  const PAIR = "pair_actual_net";
+  const SPECIAL = {
+    pair_actual_net: ["NET-IMPACT change (Actual)", "NET-IMPACT"],
+    pair_actual_o: ["O-IMPACT change (Actual)", "O-IMPACT"],
+    pair_actual_d: ["D-IMPACT change (Actual; lower is better)", "D-IMPACT"],
+    on_net_raw: ["Team net rating change (raw)", "Net (raw)"],
+  };
+  const PRESETS = {
+    overview: ["Overview", [PAIR, "pts_per100", "usage_per100", "ts_pct", "rim_share", "fg3a_share", "assisted_share", "ast_per100", "tov_per100", "fouls_drawn_per100"]],
+    scoring: ["Scoring", ["pts_per100", "usage_per100", "ts_pct", "efg_pct", "fg3_pct", "ft_pct", "ft_rate", "fouls_drawn_per100"]],
+    zones: ["Shot zones", ["rim_share", "paint_share", "mid_share", "corner3_share", "above3_share", "fg3a_share", "assisted_share", "rim_fg_pct", "paint_fg_pct", "mid_fg_pct", "corner3_fg_pct", "above3_fg_pct"]],
+    box: ["Box score", ["pts_per100", "ast_per100", "tov_per100", "tov_pct", "oreb_pct", "dreb_pct", "stl_per100", "blk_per100", "pf_per100", "fouls_drawn_per100"]],
+    advanced: ["Advanced", [PAIR, "pair_actual_o", "pair_actual_d", "on_net_raw", "on_ortg_raw", "on_drtg_raw"]],
+  };
+  const LOWER_BETTER = new Set(["on_drtg_raw", "pair_actual_d", "tov_per100", "tov_pct", "pf_per100"]);
+
+  const test = k => (st.data.meta.test[k] || st.data.meta.test[{ pair_actual_o: PAIR, pair_actual_d: PAIR, on_net_raw: "on_ortg_raw" }[k]] || { K: 0, status: "signal" });
+  const status = k => test(k).status;
+  const label = k => SPECIAL[k] ? SPECIAL[k][0] : S[k][0];
+  const short = k => SPECIAL[k] ? SPECIAL[k][1] : S[k][1];
+  const poss = v => (v[C.offp] + v[C.defp]) / 2;
+  const sub = (a, b) => a.map((x, i) => x - b[i]);
+
+  // one stat for one pair: {on, off, chg, se} in display units (shrunk or raw)
+  function stat(k, on, off, tot) {
+    const shrunk = st.mode === "shrunk";
+    if (k === PAIR || k === "pair_actual_o" || k === "pair_actual_d") {
+      if (on[C.t_offp] <= 0 || on[C.t_defp] <= 0 || off[C.t_offp] <= 0 || off[C.t_defp] <= 0) return null;
+      const O = v => 100 * v[C.t_actf] / v[C.t_offp], D = v => 100 * v[C.t_acta] / v[C.t_defp];
+      const n = Math.min(poss(on), poss(off)), K = test(PAIR).K, f = shrunk ? n / (n + K) : 1;
+      const se = 115 * Math.sqrt(1 / on[C.t_offp] + 1 / on[C.t_defp] + 1 / off[C.t_offp] + 1 / off[C.t_defp]) * f;
+      const a = k === "pair_actual_o" ? [O(on), O(off)] : k === "pair_actual_d" ? [D(on), D(off)] : [O(on) - D(on), O(off) - D(off)];
+      return { on: a[0], off: a[1], chg: (a[0] - a[1]) * f, se };
+    }
+    if (k === "on_net_raw") {
+      const o = stat("on_ortg_raw", on, off, tot), d = stat("on_drtg_raw", on, off, tot);
+      if (!o || !d) return null;
+      return { on: o.on - d.on, off: o.off - d.off, chg: o.chg - d.chg, se: Math.hypot(o.se, d.se) };
+    }
+    const [, , cnt, ch, kind, unit] = S[k], K = shrunk ? test(k).K : 0;
+    const no = ch(on), nf = ch(off), nt = ch(tot);
+    if (no <= 0 || nf <= 0 || nt <= 0) return null;
+    const p = cnt(tot) / nt;
+    const so = (cnt(on) + K * p) / (no + K), sf = (cnt(off) + K * p) / (nf + K);
+    const v = kind === "p" ? p * (1 - p) : Math.max(p, 1e-9);
+    let se = Math.sqrt(v / no * (no / (no + K)) ** 2 + v / nf * (nf / (nf + K)) ** 2);
+    // display scale: shares and ratings per 100; per-possession counts per 100 possessions or per 36 minutes
+    const per = vec => unit === "100" && st.rate === "36" && vec[C.sec] > 0 ? 2160 * (S[k][3](vec)) / vec[C.sec] : 100;
+    const mo = per(on), mf = per(off);
+    return { on: so * mo, off: sf * mf, chg: so * mo - sf * mf, se: se * (mo + mf) / 2 };
+  }
+  const zlab = r => { if (!r) return ""; const z = Math.abs(r.chg) / Math.max(r.se, 1e-9); return z >= 2 ? "likely real" : z >= 1 ? "maybe" : "too early"; };
+  const fmt = (v, d = 1, sign = true) => v == null || !isFinite(v) ? "–" : (sign && v > 0 ? "+" : "") + v.toFixed(d);
+  const good = (k, v) => LOWER_BETTER.has(k) ? v < 0 : v > 0;
+
+  // ---- data ----
+  async function load(season) {
+    if (st.data[season]) return st.data[season];
+    const base = `data/v3/wowy/${season}/`;
+    const [meta, league] = await Promise.all([fetch(base + "meta.json").then(r => r.json()), fetch(base + "league.json").then(r => r.json())]);
+    return st.data[season] = { meta, league };
+  }
+  let rows = [];
+  function build() {
+    const { meta, league } = st.data;
+    C = {}; meta.cols.forEach((c, i) => C[c] = i);
+    rows = Object.entries(league.on).map(([key, on]) => {
+      const [team, b, a] = key.split("|"); const tot = league.tot[`${team}|${b}`]; const off = sub(tot, on);
+      return { team, b, a, on, off, tot, pon: poss(on), poff: poss(off), nb: meta.players[b] || b, na: meta.players[a] || a };
+    });
+    const teams = Object.keys(meta.teams).sort();
+    $("team").innerHTML = `<option value="">All teams</option>` + teams.map(t => `<option${t === st.team ? " selected" : ""}>${t}</option>`).join("");
+  }
+
+  // ---- render ----
+  const cols = () => PRESETS[st.preset][1];
+  function tag(k) {
+    const s = status(k);
+    return s === "signal" ? "" : ` <button class="tag ${s}" type="button" data-pop="${s}" aria-label="${s === "weak" ? "Weak stat: what this means" : "Noisy stat: what this means"}">${s}</button>`;
+  }
+  function cell(k, r) {
+    if (!r) return `<td>–</td>`;
+    const s = status(k), lab = s === "noisy" ? "" : zlab(r);
+    const cls = (good(k, r.chg) ? "p" : r.chg === 0 ? "" : "n") + (lab === "likely real" ? " lr" : lab === "too early" ? " te" : "") + (s === "noisy" ? " nz" : "");
+    const d = S[k] && S[k][5] === "pp" ? 1 : 1;
+    return `<td class="${cls}" title="${esc(label(k))}: ${fmt(r.on, d, false)} with, ${fmt(r.off, d, false)} without${lab ? " (" + lab + ")" : ""}">${fmt(r.chg, d)}</td>`;
+  }
+  function filtered() {
+    const q = st.q.trim().toLowerCase();
+    return rows.filter(x => x.pon >= st.minp && x.poff >= st.minp && (!st.team || x.team === st.team) && (!q || x.nb.toLowerCase().includes(q) || x.na.toLowerCase().includes(q)));
+  }
+  function render() {
+    if (!st.data.meta) return;
+    $("preset").innerHTML = Object.entries(PRESETS).map(([k, [n]]) => `<button type="button" data-p="${k}" aria-pressed="${k === st.preset}">${n}</button>`).join("");
+    const ks = cols();
+    if (!ks.includes(st.sort) && st.sort !== "pon" && st.sort !== "poff") st.sort = ks[0];
+    let r = filtered().map(x => ({ x, v: Object.fromEntries(ks.map(k => [k, stat(k, x.on, x.off, x.tot)])) }));
+    const key = o => st.sort === "pon" ? o.x.pon : st.sort === "poff" ? o.x.poff : o.v[st.sort] ? Math.abs(o.v[st.sort].chg) : -1;
+    r.sort((a, b) => key(b) - key(a));
+    st.view = r;
+    const sortAttr = k => k === st.sort ? ` aria-sort="descending"` : "";
+    $("th").innerHTML = `<tr><th class="l">#</th><th class="l">Teammate → player</th><th class="l opt">Team</th><th data-k="pon"${sortAttr("pon")}>Poss with</th><th data-k="poff" class="opt"${sortAttr("poff")}>Poss without</th>${ks.map(k => `<th data-k="${k}"${sortAttr(k)} title="${esc(label(k))}">${esc(short(k))}${tag(k)}</th>`).join("")}</tr>`;
+    const shown = r.slice(0, 300);
+    $("tb").innerHTML = shown.length ? shown.map((o, i) => `<tr class="row" tabindex="0" data-i="${i}"><td class="l rk">${i + 1}</td><td class="l name">${esc(o.x.na)} <span class="arr">→</span> ${esc(o.x.nb)}</td><td class="l opt">${o.x.team}</td><td>${Math.round(o.x.pon).toLocaleString()}</td><td class="opt">${Math.round(o.x.poff).toLocaleString()}</td>${ks.map(k => cell(k, o.v[k])).join("")}</tr>`).join("")
+      : `<tr><td colspan="${5 + ks.length}" class="empty">No pairs match these filters.</td></tr>`;
+    const unit = st.rate === "36" ? "counts per 36 minutes" : "counts per 100 possessions";
+    $("count").textContent = `${r.length.toLocaleString()} pairs${r.length > 300 ? " (top 300 shown; CSV has all)" : ""} · ${st.season} · ${st.mode === "shrunk" ? "shrunk" : "raw"} · ${unit} · sorted by size of change`;
+    $("legend").innerHTML = `<b>Bold</b> = likely real · normal = maybe · faded = too early · <span class="nzk">grey</span> = noisy stat (no labels). Shares and percentages are in percentage points. Hover a cell for the with and without values.`;
+  }
+
+  // ---- pair detail ----
+  function pairDetail(o) {
+    const x = o.x, groups = [["Overview", PRESETS.overview[1]], ["Scoring", ["efg_pct", "fg3_pct", "ft_pct", "ft_rate"]], ["Shot zones", PRESETS.zones[1]], ["Box score", ["tov_pct", "oreb_pct", "dreb_pct", "stl_per100", "blk_per100", "pf_per100"]], ["Advanced", ["pair_actual_o", "pair_actual_d", "on_net_raw", "on_ortg_raw", "on_drtg_raw"]]];
+    const seen = new Set(); const secs = [];
+    let html = "";
+    for (const [g, ks] of groups) {
+      const list = ks.filter(k => !seen.has(k)); list.forEach(k => seen.add(k));
+      const rr = list.map(k => [k, stat(k, x.on, x.off, x.tot)]).filter(([, v]) => v);
+      html += `<tr class="sec"><td class="l" colspan="5">${g}</td></tr>` + rr.map(([k, v]) => {
+        const s = status(k), lab = s === "noisy" ? "noisy" : zlab(v);
+        return `<tr><td class="l">${esc(label(k))}${tag(k)}</td><td>${fmt(v.on, 1, false)}</td><td>${fmt(v.off, 1, false)}</td><td class="${good(k, v.chg) ? "p" : "n"}${lab === "likely real" ? " lr" : ""}">${fmt(v.chg)}</td><td class="l cs0">${lab}</td></tr>`;
+      }).join("");
+      secs.push({ title: g, headers: [g, "With", "Without", "Change", "Label"], align: "lrrrl", color: [0, 0, 0, 1, 0], dec: [, 1, 1, 1, ],
+        rows: rr.map(([k, v]) => [label(k), v.on, v.off, v.chg, status(k) === "noisy" ? "noisy" : zlab(v)]), rowSign: rr.map(([k]) => LOWER_BETTER.has(k) ? -1 : 1) });
+    }
+    st.pair = { title: `${x.nb} with and without ${x.na}`, sub: `${x.team} · ${st.season} · ${Math.round(x.pon)} possessions with, ${Math.round(x.poff)} without · ${st.mode} · ${st.rate === "36" ? "per 36 minutes" : "per 100 possessions"}`, sections: secs,
+      after: `Change = with minus without. Shares and percentages in percentage points. Noisy stats show no labels; weak stats' labels are less reliable. NET-IMPACT: team's adjusted net rating, both on, minus the player on and the teammate off.${st.mode === "shrunk" ? " For NET-, O- and D-IMPACT the with and without columns are unshrunk and only the change is pulled toward zero; for the other stats both sides are pulled toward his season." : ""}` };
+    $("dlg").innerHTML = `<div class="hd"><div><h3 id="pd-h">${esc(x.nb)} with and without ${esc(x.na)}</h3>
+      <p class="cs">${esc(x.team)} · ${st.season} · ${Math.round(x.pon).toLocaleString()} possessions with ${esc(x.na)}, ${Math.round(x.poff).toLocaleString()} without · ${st.mode === "shrunk" ? "shrunk toward his season" : "raw"} · counts ${st.rate === "36" ? "per 36 minutes" : "per 100 possessions"}</p></div>
+      <button class="btn" id="pdx" type="button" aria-label="Close">Close</button></div>
+      <div class="acts" style="margin:0"><button class="btn" data-x="copyimg" data-s="pair" type="button">Copy<span class="sm"> image</span></button><button class="btn" data-x="copy" data-s="pair" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="pair" type="button" ${dlr ? "" : "hidden"}>CSV</button><button class="btn dl" data-x="png" data-s="pair" type="button" ${dlr ? "" : "hidden"}>Image</button></div><p class="msg" id="pmsg" role="status" style="margin:4px 0 8px"></p>
+      <div class="scroll"><table class="sumt rec"><thead><tr><th class="l">${esc(x.nb)}</th><th>With</th><th>Without</th><th>Change</th><th class="l">Label</th></tr></thead><tbody>${html}</tbody></table></div>
+      <p class="cs" style="margin-top:8px">${esc(st.pair.after)}</p>`;
+    $("ov").classList.add("on"); $("pdx").focus();
+    track("wowy-open-pair", `${x.na} → ${x.nb}`);
+  }
+  const closeDlg = () => $("ov").classList.remove("on");
+  $("ov").addEventListener("click", e => { if (e.target.id === "ov" || e.target.id === "pdx") closeDlg(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDlg(); $("pop").hidden = true; } });
+
+  // ---- snapshot for exports ----
+  function snapshot(scope) {
+    if (scope === "pair") return st.pair;
+    if (!st.view) return null;
+    const ks = cols();
+    return { title: `WOWY Viewer: biggest teammate effects (${PRESETS[st.preset][0]})`, sub: `${st.season} · ${st.team || "all teams"} · ${st.mode} · ${st.rate === "36" ? "per 36 minutes" : "per 100 possessions"} · min ${st.minp} possessions each side`, max: 15,
+      headers: ["Teammate → player", "Team", "Poss with", "Poss without", ...ks.map(short)], align: "llrr" + "r".repeat(ks.length),
+      color: [0, 0, 0, 0, ...ks.map(k => LOWER_BETTER.has(k) ? -1 : 1)], dec: [, , 0, 0, ...ks.map(() => 1)],
+      rows: st.view.map(o => [`${o.x.na} → ${o.x.nb}`, o.x.team, Math.round(o.x.pon), Math.round(o.x.poff), ...ks.map(k => o.v[k] ? o.v[k].chg : null)]) };
+  }
+
+  // ---- events ----
+  const POP = { weak: "Weak stat: its with/without changes only partly repeat from one half of a season to the other (split-half correlation 0.05 to 0.10). Changes marked likely real kept their direction 54% to 60% of the time, against 50% for a coin flip, so treat its labels with care.",
+    noisy: "Noisy stat: its with/without changes don't repeat from one half of a season to the other (split-half correlation under 0.05). Shown for reference, with no confidence labels; it can't be used to sort the league list." };
+  document.addEventListener("click", e => {
+    const p = e.target.closest("[data-pop]");
+    const pop = $("pop");
+    if (p) { e.stopPropagation(); pop.textContent = POP[p.dataset.pop]; pop.hidden = false; const r = p.getBoundingClientRect(); pop.style.left = Math.min(window.innerWidth - 300, Math.max(8, r.left + scrollX - 120)) + "px"; pop.style.top = (r.bottom + scrollY + 6) + "px"; return; }
+    if (!pop.hidden) pop.hidden = true;
+  }, true);
+  $("th").addEventListener("click", e => {
+    if (e.target.closest("[data-pop]")) return;
+    const th = e.target.closest("th[data-k]"); if (!th) return;
+    const k = th.dataset.k;
+    if (status(k) === "noisy") { $("xmsg").textContent = "Noisy stats can't be used to sort the league list."; setTimeout(() => $("xmsg").textContent = "", 3500); return; }
+    st.sort = k; st.dir = -1; render();
+  });
+  $("tb").addEventListener("click", e => { const tr = e.target.closest("tr.row"); if (tr) pairDetail(st.view[+tr.dataset.i]); });
+  $("tb").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest("tr.row"); if (tr) { e.preventDefault(); pairDetail(st.view[+tr.dataset.i]); } });
+  $("preset").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) { st.preset = b.dataset.p; render(); } });
+  $("mode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; st.mode = b.dataset.m; [...$("mode").children].forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
+  $("rate").addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (!b) return; st.rate = b.dataset.r; [...$("rate").children].forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (!b) return; [...$("tabs").children].forEach(x => x.setAttribute("aria-selected", x === b)); const lg = b.dataset.t === "league"; $("league").hidden = !lg; $("teamv").hidden = lg; $("preset").hidden = !lg; });
+  $("team").addEventListener("change", () => { st.team = $("team").value; render(); });
+  $("minp").addEventListener("change", () => { st.minp = +$("minp").value; render(); });
+  let qt; $("q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { st.q = $("q").value; render(); }, 150); });
+  $("season").addEventListener("change", async () => { st.season = $("season").value; await start(); });
+
+  async function start() {
+    $("count").textContent = "Loading…";
+    try { const d = await load(st.season); st.data.meta = d.meta; st.data.league = d.league; build(); render(); }
+    catch (e) { $("tb").innerHTML = `<tr><td class="empty">Couldn't load the WOWY data for ${esc(st.season)}.</td></tr>`; $("count").textContent = ""; }
+  }
+  const SITE_URL = "impactnba.com";
+  const CREDIT = `IMPACT model developed by Scott Perfecto${SITE_URL ? " at " + SITE_URL : ""}. Follow on X @beermonkey`;
+  let dlr = null;
+  // Inside Claude's viewer, files go through its downloads capability; on the public site, through a normal browser download.
+  const native = { save: ({ filename, data }) => { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: "text/csv" })); const a = document.createElement("a"); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return Promise.resolve({ status: "saved" }); } };
+  if (!window.claude) { dlr = native; document.querySelectorAll(".dl").forEach(b => b.hidden = false); }
+  else (async () => { try { dlr = await window.claude.use("downloads"); } catch (e) { dlr = null; } document.querySelectorAll(".dl").forEach(b => b.hidden = !dlr); })();
+  const cellDec = (o, i, v) => o.dec && o.dec[i] != null && typeof v === "number" && isFinite(v) ? v.toFixed(o.dec[i]) : cellTxt(v);
+  const cellTxt = (v, d = 1) => v == null || (typeof v === "number" && !isFinite(v)) ? "" : typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(d)) : String(v);
+  const today = () => new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  const stamp = () => `${CREDIT} · Data: pbpstats.com · ${today()}`;
+  const toText = (o, sep) => {
+    const q = v => sep === "," && /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+    const line = row => row.map((v, i) => q(cellDec(o, i, v))).join(sep);
+    const tab = s => [line.call(null, s.headers), ...s.rows.map(r => r.map((v, i) => q(cellDec(s, i, v))).join(sep)), ...(s.foot ? [s.foot.map((v, i) => q(cellDec(s, i, v))).join(sep)] : [])];
+    if (o.sections) return [o.title, o.sub, "", ...o.sections.flatMap(s => [...tab(s), ""]), ...(o.after ? [q(o.after), ""] : []), stamp()].join("\n");
+    return [o.title, o.sub, "", line(o.headers), ...o.rows.map(line), ...(o.foot ? [line(o.foot)] : []), "", stamp()].join("\n");
+  };
+  const fname = (o, ext) => (o.title.replace(/[^\w\s'-]/g, "").replace(/\s+/g, "_").slice(0, 60) || "impact") + "." + ext;
+  const LIGHT = { "var(--pos)": "#0b6f8f", "var(--neg)": "#ff2e7e", "var(--ink)": "#06222e", "var(--mut)": "#4c6873", "var(--line)": "#c4dfe8", "var(--card)": "#ffffff", "var(--bg)": "#dff1f7", "currentColor": "#06222e" };
+  function frame(ctx, W, H, o) {
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#06222e"; ctx.font = "700 20px 'Space Grotesk', Inter, sans-serif"; ctx.fillText(o.title, 24, 38);
+    ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; ctx.fillText(o.sub, 24, 58);
+    if (o.note) { ctx.fillStyle = "#06222e"; ctx.font = "600 12px Inter, sans-serif"; ctx.fillText(o.note, 24, 78); }
+    ctx.fillStyle = "#06222e"; ctx.fillRect(0, H - 50, W, 50);
+    drawMark(ctx, 36, H - 25, 11);
+    ctx.fillStyle = "#ffffff"; ctx.font = "600 12px Inter, sans-serif"; ctx.fillText(CREDIT, 58, H - 29);
+    ctx.fillStyle = "#93b4c0"; ctx.font = "11px Inter, sans-serif"; ctx.fillText(`Data: pbpstats.com · ${today()}`, 58, H - 12);
+    ctx.font = "700 16px 'Space Grotesk', Inter, sans-serif"; ctx.textAlign = "right";
+    const wx = W - 24; ctx.fillStyle = "#06222e"; ctx.fillText("CT", wx, 38); const w1 = ctx.measureText("CT").width;
+    ctx.fillStyle = "#ff2e7e"; ctx.fillText("Δ", wx - w1, 38); const w2 = ctx.measureText("Δ").width;
+    ctx.fillStyle = "#06222e"; ctx.fillText("IMP", wx - w1 - w2, 38); ctx.textAlign = "left";
+  }
+  // the IMPACT mark: two overlapping circles (a player and a teammate)
+  function drawMark(ctx, cx, cy, r, alpha = 1) {
+    ctx.save(); ctx.globalAlpha = alpha * 0.92; ctx.fillStyle = "#0b6f8f"; ctx.beginPath(); ctx.arc(cx - 0.39 * r, cy, r, 0, 7); ctx.fill();
+    ctx.globalAlpha = alpha * 0.82; ctx.fillStyle = "#ff2e7e"; ctx.beginPath(); ctx.arc(cx + 0.39 * r, cy, r, 0, 7); ctx.fill(); ctx.restore();
+  }
+  function watermark(ctx, W, H) {
+    const r = Math.min(W * 0.2, (H - 120) * 0.38);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 64, W, H - 114); ctx.clip(); drawMark(ctx, W / 2, 64 + (H - 114) / 2, r, 0.07); ctx.restore();
+  }
+  async function toPng(o) {
+    const c = document.createElement("canvas"), ctx = c.getContext("2d"), S = 2;
+    if (o.scatter || o.svg) {
+      const svg = $(o.svg || "sv"), w = svg.clientWidth, h = svg.clientHeight;
+      let m = svg.innerHTML; for (const [k, v] of Object.entries(LIGHT)) m = m.split(k).join(v);
+      const xml = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" font-family="Inter, sans-serif">${m}</svg>`;
+      const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml); await img.decode();
+      const W = w + 48, H = h + 126; c.width = W * S; c.height = H * S; ctx.scale(S, S);
+      frame(ctx, W, H, o.svg ? o : { ...o, title: SMODE[st.smode].title + " (per 100)" }); ctx.drawImage(img, 24, 70, w, h); watermark(ctx, W, H);
+    } else {
+      const secs = (o.sections || [o]).map(t => {
+        const MAX = t.max || o.max || 60, rows = t.rows.slice(0, MAX), all = [...rows, ...(t.foot ? [t.foot] : [])], span = new Set(t.span || []);
+        const widths = t.headers.map((h, i) => { ctx.font = "600 12px Inter, sans-serif"; const hw = ctx.measureText(h).width; ctx.font = "13px Inter, sans-serif";
+          return Math.max(hw, ...all.map((r, j) => span.has(j) && j < rows.length ? 0 : ctx.measureText(cellDec(t, i, r[i])).width)) + 20 + (t.teamCol === i ? 14 : 0); });
+        return { t, MAX, rows, all, span, widths, bold: new Set(t.bold || []), grey: new Set(t.grey || []) };
+      });
+      const RH = 26, top = o.note ? 94 : 76, GAP = 18;
+      ctx.font = "700 20px 'Space Grotesk', Inter, sans-serif"; const tw = ctx.measureText(o.title).width + 120;
+      ctx.font = "12px Inter, sans-serif"; const sw = ctx.measureText(o.sub).width + 48;
+      const W = Math.ceil(Math.max(...secs.map(g => g.widths.reduce((x, y) => x + y, 0) + 48), 600, tw, sw));
+      ctx.font = "12px Inter, sans-serif";
+      const wrap = txt => { const out = []; let cur = ""; for (const w of String(txt).split(" ")) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > W - 48 && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out; };
+      const after = o.after ? wrap(o.after) : [];
+      const H = top + secs.reduce((h, g) => h + RH * (g.all.length + 1) + (g.t.rows.length > g.MAX ? 22 : 0), 0) + GAP * (secs.length - 1) + (after.length ? 10 + 17 * after.length : 0) + 66;
+      c.width = W * S; c.height = H * S; ctx.scale(S, S); frame(ctx, W, H, o);
+      let y0 = top;
+      for (const g of secs) {
+        const t = g.t;
+        const drawRow = (row, y, head, bold, grey, spanRow, sign) => {
+          let x = 24;
+          if (grey) ctx.globalAlpha = 0.5;
+          row.forEach((v, i) => {
+            if (spanRow && i) return;
+            let tx = head ? v : cellDec(t, i, v); const right = t.align[i] === "r";
+            ctx.font = (head || bold ? "600 " : "") + (head ? "12px" : "13px") + " Inter, sans-serif";
+            const cs = t.color[i] && sign ? t.color[i] * sign : t.color[i];
+            ctx.fillStyle = head ? "#4c6873" : spanRow ? "#4c6873" : cs && typeof v === "number" ? ((cs > 0 ? v > 0 : v < 0) ? "#0b6f8f" : "#ff2e7e") : "#06222e";
+            let tx0 = right ? x + g.widths[i] - 10 : x + (i ? 10 : 0);
+            const tcol = !head && t.teamCol === i && (window.TEAMC || {})[String(v).replace("@", "")];
+            if (tcol) { const cx = tx0 + 5 + (String(v).startsWith("@") ? ctx.measureText("@").width + 1 : 0), cy = y - 4; ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.clip(); ctx.fillStyle = tcol[0]; ctx.fillRect(cx - 5, cy - 5, 10, 10); ctx.fillStyle = tcol[1]; ctx.beginPath(); ctx.moveTo(cx + 5, cy - 5); ctx.lineTo(cx + 5, cy + 5); ctx.lineTo(cx - 5, cy + 5); ctx.fill(); ctx.restore(); ctx.strokeStyle = "#c4dfe8"; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.stroke(); ctx.fillStyle = head ? "#4c6873" : "#06222e";
+              if (String(v).startsWith("@")) { ctx.fillText("@", tx0, y); tx0 += ctx.measureText("@").width + 1; tx = tx.slice(1); } tx0 += 14; }
+            ctx.textAlign = right ? "right" : "left"; ctx.fillText(tx, tx0, y);
+            x += g.widths[i];
+          });
+          ctx.globalAlpha = 1; ctx.textAlign = "left"; ctx.fillStyle = "#c4dfe8"; ctx.fillRect(24, y + 8, W - 48, 1);
+        };
+        drawRow(t.headers, y0 + 16, true);
+        g.rows.forEach((r, i) => drawRow(r, y0 + 16 + RH * (i + 1), false, g.bold.has(i), g.grey.has(i), g.span.has(i), t.rowSign && t.rowSign[i]));
+        if (t.foot) drawRow(t.foot, y0 + 16 + RH * (g.rows.length + 1), false, true);
+        y0 += RH * (g.all.length + 1);
+        if (t.rows.length > g.MAX) { ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; ctx.fillText(`Top ${g.MAX} of ${t.rows.length} · download the CSV for all of them`, 24, y0 + 16); y0 += 22; }
+        y0 += GAP;
+      }
+      if (after.length) { ctx.fillStyle = "#4c6873"; ctx.font = "12px Inter, sans-serif"; after.forEach((l, i) => ctx.fillText(l, 24, y0 - GAP + 10 + 17 * (i + 1))); }
+      watermark(ctx, W, H);
+    }
+    return new Promise(res => c.toBlob(res, "image/png"));
+  }
+  async function doExport(btn) {
+    const scope = btn.dataset.s, kind = btn.dataset.x, msg = $(scope === "pair" ? "pmsg" : "xmsg"), o = snapshot(scope);
+    track(`wowy-export-${kind}-${scope}`);
+    const say = t => { msg.textContent = t; clearTimeout(msg._t); msg._t = setTimeout(() => msg.textContent = "", 4000); };
+    if (!o) return say("Nothing to export yet.");
+    try {
+      if (kind === "copy") {
+        const text = toText(o, "\t");
+        try { await navigator.clipboard.writeText(text); }
+        catch (e) { const ta = document.createElement("textarea"); ta.value = text; document.body.append(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); if (!ok) throw e; }
+        return say("Data copied. Paste into a sheet.");
+      }
+      if (kind === "copyimg") {
+        if (!window.ClipboardItem || !navigator.clipboard?.write) return say("This browser can't copy images. Use Download image.");
+        try { await navigator.clipboard.write([new ClipboardItem({ "image/png": toPng(o) })]); }
+        catch (e) { return say("Image copy was blocked here. Use Download image."); }
+        return say("Image copied. Paste it anywhere.");
+      }
+      if (!dlr) return say("Downloads aren't available here.");
+      const data = kind === "csv" ? toText(o, ",") : await toPng(o);
+      await dlr.save({ filename: fname(o, kind === "csv" ? "csv" : "png"), data });
+      say("Saved.");
+    } catch (e) {
+      const c = e && e.code;
+      say(c === "declined" ? "Download cancelled." : c === "rate_limited" ? "One moment, then try again." : c === "host_unavailable" ? "Open this page in a browser to download." : "Couldn't export that.");
+    }
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("button[data-x]"); if (b) doExport(b); });
+  start();
+})();
+</script>
+<footer class="band"><div class="wrap foot">Data: <a href="https://www.pbpstats.com">pbpstats.com</a> (NBA.com play-by-play) · By Scott Perfecto · <a href="https://x.com/beermonkey">@beermonkey</a></div></footer>
+</body>
+</html>
