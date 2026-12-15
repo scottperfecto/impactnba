@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#06222e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>.thm{background:none;border:0;color:var(--ink);cursor:pointer;padding:8px 0;display:inline-flex;align-items:center}.thm:hover{opacity:.7}</style>
+<style>.tscroll{overflow-x:auto;overflow-y:hidden;height:14px;margin:0 0 4px;scrollbar-color:var(--mut) transparent}.tscroll::-webkit-scrollbar{height:10px}.tscroll::-webkit-scrollbar-thumb{background:var(--mut);border-radius:5px}.tscroll::-webkit-scrollbar-track{background:var(--line);border-radius:5px}.tscroll>div{height:1px}.pager{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:13px;color:var(--mut);margin:8px 2px}.pager .btn{min-height:36px}.pager .btn:disabled{opacity:.4;cursor:default}.thm{background:none;border:0;color:var(--ink);cursor:pointer;padding:8px 0;display:inline-flex;align-items:center}.thm:hover{opacity:.7}</style>
 <script>(function(){var r=document.documentElement;try{var t=localStorage.getItem('theme');if(t)r.dataset.theme=t}catch(e){}document.addEventListener('DOMContentLoaded',function(){var b=document.querySelector('.thm');if(!b)return;var cur=function(){return r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')};var lab=function(){var s=cur()==='dark'?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-label',s);b.title=s};lab();b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}lab()})})})();</script>
 <style>
 /* VOICE: a sports-desk stats table — precise, quiet, numbers first.
@@ -218,6 +218,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   <p class="mnote" id="mnote" hidden></p>
 
   <div id="v-board">
+    <div class="pager" id="pgt" hidden></div>
     <div class="scroll">
       <table id="t">
         <thead><tr>
@@ -229,10 +230,13 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
         <tbody id="tb"><tr><td colspan="13" class="empty">Loading…</td></tr></tbody>
       </table>
     </div>
+    <div class="pager" id="pgb" hidden></div>
   </div>
 
   <div id="v-career" hidden>
+    <div class="pager" id="pgct" hidden></div>
     <div class="scroll"><table id="ct"><thead><tr id="cth"></tr></thead><tbody id="ctb"></tbody></table></div>
+    <div class="pager" id="pgcb" hidden></div>
     <p class="cnote" id="cnote"></p>
   </div>
 
@@ -270,10 +274,13 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="gl-h"><div class="dlg" id="dlg"></div></div>
 
 <script src="impact.js"></script>
+<script src="assets/table-tools.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
   const st = { view: "100", sort: "net", dir: -1, tab: "board", data: null, games: null, rows: [], open: null, model: "v3", v3: null };
+  const PG = 50;   // rows per page
+  const tsB = TT.topScroll(document.querySelector("#v-board .scroll")), tsC = TT.topScroll(document.querySelector("#v-career .scroll"));
   // IMPACT v3.0: precomputed per season (regular seasons from 2000-01); v1.2 is computed here in the browser
   const v3On = () => st.model === "v3" && !st.career && !!st.v3 && !!st.v3.meta.published;
   const careerV3 = () => st.model === "v3" && $("stype").value === "rs";   // career and progression views
@@ -432,14 +439,20 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const dig = st.view === "tot" ? 0 : 1;
     r = sorted(r);
     const nk = key("net"), mx = Math.max(1, ...r.map(x => Math.abs(x[nk] || 0)));
+    const sig = [st.sort, st.dir, $("q").value, [...st.teams].join(), $("pos").value, $("minmin").value, st.view, st.data && st.data.season, st.data && st.data.type, r.length].join("|");
+    if (sig !== st.bsig) { st.bsig = sig; st.bpage = 0; }
+    const pgf = bottom => p => { st.bpage = p; renderBoard(filtered()); if (bottom) $("v-board").scrollIntoView({ block: "start" }); };
+    st.bpage = TT.pager($("pgt"), r.length, st.bpage || 0, PG, pgf(false)); TT.pager($("pgb"), r.length, st.bpage, PG, pgf(true));
+    const off = st.bpage * PG;
     document.querySelectorAll("#t th").forEach(th => th.dataset.k === st.sort ? th.setAttribute("aria-sort", st.dir < 0 ? "descending" : "ascending") : th.removeAttribute("aria-sort"));
-    $("tb").innerHTML = r.length ? r.map((x, ri) => {
+    $("tb").innerHTML = r.length ? r.slice(off, off + PG).map((x, i) => { const ri = off + i;
       const n = x[nk], uid = x.id + "|" + x.team, open = st.open === uid;
       return `<tr class="row${open ? " open" : ""}" data-u="${esc(uid)}" tabindex="0" aria-expanded="${open}"><td class="l name"><span class="rk">${ri + 1}</span>${esc(x.player)}</td><td class="l">${tm(x.team)}</td><td class="l opt">${esc(x.pos)}</td><td class="opt">${x.gp}</td><td>${x.min}</td>
       <td class="grp opt ${cls(x[key("o")], 1)}">${fmt(x[key("o")], dig)}</td><td class="opt ${cls(x[key("d")], 0)}">${fmt(x[key("d")], dig)}</td>
       <td class="grp-m"><span class="bar"><span class="${cls(n, 1)}"><b>${fmt(n, dig)}</b></span>${bar(n, mx)}</span></td><td class="pj ${cls(x[key("proj")], 1)}">${fmt(x[key("proj")], dig)}</td>
       <td class="grp opt">${fmt(x.on_o, 1, false)}</td><td class="opt">${fmt(x.on_d, 1, false)}</td><td class="${cls(x.on_net, 1)}">${fmt(x.on_net)}</td><td class="opt ${cls(x.onoff_net, 1)}">${fmt(x.onoff_net)}</td></tr>${open ? (v3On() ? card3(x) : card(x)) : ""}`;
     }).join("") : `<tr><td colspan="13" class="empty">No players match these filters.</td></tr>`;
+    tsB();
   }
   function card(x) {
     const ps = [...x.pairs].sort((a, b) => (b.shO + b.shD) - (a.shO + a.shD));
@@ -1020,11 +1033,15 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
     const one = $("onep").checked, lab = { tot: "career totals: net points added", rate: "career per 100 possessions", peak1: one ? "best season per player, per 100" : "best seasons, per 100", peak3: one ? "best 3 straight seasons per player, per 100" : "best 3-season stretches, per 100" }[st.cview];
     $("count").textContent = st.crows ? `${r.length} ${st.cview.startsWith("peak") && !one ? (st.cview === "peak1" ? "seasons" : "stretches") : "players"} · ${lab}` : "Loading career data…";
     $("asof").textContent = st.cdata ? `Career ${$("stype").value === "po" ? "playoffs" : "regular season"} · ${st.cdata.seasons[0]} to ${st.cdata.seasons[st.cdata.seasons.length - 1]} · ${st.cdata.asof || ""}` : "";
-    const shown = r.slice(0, 300);
+    const csig = [st.csort, st.cdir, st.cview, $("q").value, [...st.teams].join(), $("minmin").value, $("onep").checked, $("stype").value, r.length].join("|");
+    if (csig !== st.csig) { st.csig = csig; st.cpage = 0; }
+    const cpf = bottom => p => { st.cpage = p; renderCareer(); if (bottom) $("v-career").scrollIntoView({ block: "start" }); };
+    st.cpage = TT.pager($("pgct"), r.length, st.cpage || 0, PG, cpf(false)); TT.pager($("pgcb"), r.length, st.cpage, PG, cpf(true));
+    const coff = st.cpage * PG, shown = r.slice(coff, coff + PG);
     $("ctb").innerHTML = shown.length ? shown.map((x, i) => {
       const key = x.key || x.id, open = st.copen === key, n = x.val.net;
       const cells = cols.map(([k, , c]) => {
-        if (k === "player") return `<td class="l name"><span class="rk">${i + 1}</span>${esc(x.player)}${x.pre ? ` <span title="Career began before 1996-97" class="rk">✱</span>` : ""}</td>`;
+        if (k === "player") return `<td class="l name"><span class="rk">${coff + i + 1}</span>${esc(x.player)}${x.pre ? ` <span title="Career began before 1996-97" class="rk">✱</span>` : ""}</td>`;
         if (k === "teams") return `<td class="${c}">${teamCell(x, st.cview.startsWith("peak") ? 2 : 3)}</td>`;
         if (k === "pos") return `<td class="${c}">${esc(x.pos)}</td>`;
         if (k === "span") return `<td class="${c}">${esc(x.span)}</td>`;
@@ -1037,7 +1054,8 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       return `<tr class="row crow${open ? " open" : ""}" data-c="${esc(key)}" tabindex="0" aria-expanded="${open}">${cells}</tr>${open ? ccard(x, cols.length) : ""}`;
     }).join("") : `<tr><td colspan="${cols.length}" class="empty">${st.crows ? "No players match these filters. Try a lower minimum." : "Loading…"}</td></tr>`;
     const mm = +$("minmin").value || 0;
-    $("cnote").innerHTML = `${r.length > 300 ? `Showing the top 300 of ${r.length}; search or filter to find others. ` : ""}${st.cview.startsWith("peak") ? `${$("onep").checked ? "One entry per player. " : "Every qualifying season is ranked, so a player can appear more than once (Settings has a one-per-player option). "}Min. minutes applies per season${st.cview === "peak3" ? ` (a 3-season stretch needs ${(3 * mm).toLocaleString()} total)` : ""}. ` : `Min. ${mm.toLocaleString()} career minutes. `}${careerV3() ? "v3.0 data starts in 2000-01: ✱ marks players whose careers began earlier, so only their seasons from 2000-01 on are counted." : "Data starts in 1996-97: ✱ marks players whose careers began earlier, so only their seasons from 1996-97 on are counted."} ${st.cview === "tot" ? "Points added = each season's NET-IMPACT per 100 × his possessions, summed. " : ""}${st.teams.size ? `With a team filter on, only each player's seasons with that team count${grouped() ? ", including the franchise's earlier names" : ""}. ` : ""}Age is as of Feb. 1 of each season. Low Leverage filtering is off in career views so every era is measured the same way.`;
+    $("cnote").innerHTML = `${st.cview.startsWith("peak") ? `${$("onep").checked ? "One entry per player. " : "Every qualifying season is ranked, so a player can appear more than once (Settings has a one-per-player option). "}Min. minutes applies per season${st.cview === "peak3" ? ` (a 3-season stretch needs ${(3 * mm).toLocaleString()} total)` : ""}. ` : `Min. ${mm.toLocaleString()} career minutes. `}${careerV3() ? "v3.0 data starts in 2000-01: ✱ marks players whose careers began earlier, so only their seasons from 2000-01 on are counted." : "Data starts in 1996-97: ✱ marks players whose careers began earlier, so only their seasons from 1996-97 on are counted."} ${st.cview === "tot" ? "Points added = each season's NET-IMPACT per 100 × his possessions, summed. " : ""}${st.teams.size ? `With a team filter on, only each player's seasons with that team count${grouped() ? ", including the franchise's earlier names" : ""}. ` : ""}Age is as of Feb. 1 of each season. Low Leverage filtering is off in career views so every era is measured the same way.`;
+    tsC();
   }
   function ccard(x, span) {
     const rows = x.ss.map(s => `<tr><td class="l">${esc(s.season)}</td><td class="l">${s.teams.map(t => tm(t)).join(" ")}</td><td>${s.age == null ? "–" : Math.floor(s.age)}</td><td>${s.gp}</td><td>${s.min.toLocaleString()}</td><td class="opt ${cls(s.o, 1)}">${fmt(s.o)}</td><td class="opt ${cls(s.d, 0)}">${fmt(s.d)}</td><td class="${cls(s.net, 1)}"><b>${fmt(s.net)}</b></td><td class="${cls(s.oT - s.dT, 1)}">${fmt(s.oT - s.dT, 0)}</td></tr>`).join("");

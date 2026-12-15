@@ -168,6 +168,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
 </style>
   <script data-goatcounter="https://impactnba.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
+.tscroll{overflow-x:auto;overflow-y:hidden;height:14px;margin:0 0 4px;scrollbar-color:var(--mut) transparent}.tscroll::-webkit-scrollbar{height:10px}.tscroll::-webkit-scrollbar-thumb{background:var(--mut);border-radius:5px}.tscroll::-webkit-scrollbar-track{background:var(--line);border-radius:5px}.tscroll>div{height:1px}.pager{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:13px;color:var(--mut);margin:8px 2px}.pager .btn{min-height:36px}.pager .btn:disabled{opacity:.4;cursor:default}
 .tag{font:600 10px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-left:4px;background:var(--bg);color:var(--mut);cursor:pointer;vertical-align:1px}
 .tag.weak{color:#b07400;border-color:#e3c27a}
 td.lr{font-weight:700}td.te{opacity:.55}td.nz{color:var(--mut)!important}.nzk{color:var(--mut)}
@@ -191,7 +192,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     <label>Season<select id="season"><option value="2026-27">2026-27</option><option value="2025-26">2025-26</option></select></label>
     <label>Team<select id="team"><option value="">All teams</option></select></label>
     <label class="grow">Player<input id="q" type="search" placeholder="Find a player" autocomplete="off"></label>
-    <label>Min. possessions<select id="minp"><option>100</option><option>200</option><option>300</option><option>500</option><option>800</option></select></label>
+    <label>Min. possessions<select id="minp" title="Possessions each side, with and without the teammate. The default grows with the season."></select></label>
     <div class="ms"><span class="mslab" id="modelab">Values</span><div class="seg" id="mode" role="group" aria-labelledby="modelab"><button type="button" data-m="shrunk" aria-pressed="true">Shrunk</button><button type="button" data-m="raw" aria-pressed="false">Raw</button></div></div>
     <div class="ms"><span class="mslab" id="ratelab">Counts</span><div class="seg" id="rate" role="group" aria-labelledby="ratelab"><button type="button" data-r="100" aria-pressed="true"><span class="lg">Per </span>100</button><button type="button" data-r="36" aria-pressed="false"><span class="lg">Per </span>36</button></div></div>
   </div>
@@ -203,7 +204,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   </div>
   <p class="msg" id="xmsg" role="status"></p>
   <div class="meta"><span id="count">Loading…</span><span>Tap a pair for every split</span></div>
-  <div id="league"><div class="scroll"><table id="t"><thead id="th"></thead><tbody id="tb"><tr><td class="empty">Loading…</td></tr></tbody></table></div></div>
+  <div id="league"><div class="pager" id="pgt" hidden></div><div class="scroll"><table id="t"><thead id="th"></thead><tbody id="tb"><tr><td class="empty">Loading…</td></tr></tbody></table></div><div class="pager" id="pgb" hidden></div></div>
   <div id="teamv" hidden><div class="scroll"><div class="empty">Team View is next: pick one or more players on a team and see their splits with each teammate, with the team as the top row.</div></div></div>
   <p class="mnote" id="legend"></p>
 </div></section>
@@ -216,12 +217,14 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="pd-h"><div class="dlg" id="dlg"></div></div>
 <div class="pop" id="pop" role="tooltip" hidden></div>
+<script src="assets/table-tools.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const track = (name, title) => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: name, title: title || name, event: true }); } catch (e) {} };
-  const st = { season: "2026-27", team: "", q: "", minp: 100, mode: "shrunk", rate: "100", preset: "overview", sort: "pair_actual_net", dir: -1, data: {} };
+  const PG = 50;   // rows per page
+  const st = { season: "2026-27", team: "", q: "", minp: 100, minAuto: true, page: 0, mode: "shrunk", rate: "100", preset: "overview", sort: "pair_actual_net", dir: -1, data: {} };
 
   // ---- stats (same definitions as the shrinkage test; research/wowy/shrink_test.py) ----
   let C = {};
@@ -317,6 +320,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     return st.data[season] = { meta, league };
   }
   let rows = [];
+  const tsT = TT.topScroll(document.querySelector("#league .scroll"));
   function build() {
     const { meta, league } = st.data;
     C = {}; meta.cols.forEach((c, i) => C[c] = i);
@@ -324,6 +328,12 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       const [team, b, a] = key.split("|"); const tot = league.tot[`${team}|${b}`]; const off = sub(tot, on);
       return { team, b, a, on, off, tot, pon: poss(on), poff: poss(off), nb: meta.players[b] || b, na: meta.players[a] || a };
     });
+    // default minimum: 6 possessions per team game played, in steps of 50, between 100 and 500
+    const gp = Math.max(0, ...Object.values(meta.teams).map(t => t.games.length));
+    const auto = Math.max(100, Math.min(500, Math.round(6 * gp / 50) * 50));
+    if (st.minAuto) st.minp = auto;
+    const opts = [...new Set([100, 200, 300, 500, 800, auto, st.minp])].sort((a, b) => a - b);
+    $("minp").innerHTML = opts.map(v => `<option value="${v}"${v === st.minp ? " selected" : ""}>${v}${v === auto ? " (default)" : ""}</option>`).join("");
     const teams = Object.keys(meta.teams).sort();
     $("team").innerHTML = `<option value="">All teams</option>` + teams.map(t => `<option${t === st.team ? " selected" : ""}>${t}</option>`).join("");
   }
@@ -356,11 +366,16 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     st.view = r;
     const sortAttr = k => k === st.sort ? ` aria-sort="descending"` : "";
     $("th").innerHTML = `<tr><th class="l">#</th><th class="l">Teammate → player</th><th class="l opt">Team</th><th data-k="pon"${sortAttr("pon")}>Poss with</th><th data-k="poff" class="opt"${sortAttr("poff")}>Poss without</th>${ks.map(k => `<th data-k="${k}"${sortAttr(k)} title="${esc(label(k))}">${esc(short(k))}${tag(k)}</th>`).join("")}</tr>`;
-    const shown = r.slice(0, 300);
-    $("tb").innerHTML = shown.length ? shown.map((o, i) => `<tr class="row" tabindex="0" data-i="${i}"><td class="l rk">${i + 1}</td><td class="l name">${esc(o.x.na)} <span class="arr">→</span> ${esc(o.x.nb)}</td><td class="l opt">${o.x.team}</td><td>${Math.round(o.x.pon).toLocaleString()}</td><td class="opt">${Math.round(o.x.poff).toLocaleString()}</td>${ks.map(k => cell(k, o.v[k])).join("")}</tr>`).join("")
+    const sig = [st.season, st.team, st.q, st.minp, st.preset, st.sort, r.length].join("|");
+    if (sig !== st.sig) { st.sig = sig; st.page = 0; }
+    const pgf = bottom => p => { st.page = p; render(); if (bottom) $("league").scrollIntoView({ block: "start" }); };
+    st.page = TT.pager($("pgt"), r.length, st.page, PG, pgf(false)); TT.pager($("pgb"), r.length, st.page, PG, pgf(true));
+    const off = st.page * PG, shown = r.slice(off, off + PG);
+    $("tb").innerHTML = shown.length ? shown.map((o, i) => `<tr class="row" tabindex="0" data-i="${off + i}"><td class="l rk">${off + i + 1}</td><td class="l name">${esc(o.x.na)} <span class="arr">→</span> ${esc(o.x.nb)}</td><td class="l opt">${o.x.team}</td><td>${Math.round(o.x.pon).toLocaleString()}</td><td class="opt">${Math.round(o.x.poff).toLocaleString()}</td>${ks.map(k => cell(k, o.v[k])).join("")}</tr>`).join("")
       : `<tr><td colspan="${5 + ks.length}" class="empty">No pairs match these filters.</td></tr>`;
     const unit = st.rate === "36" ? "counts per 36 minutes" : "counts per 100 possessions";
-    $("count").textContent = `${r.length.toLocaleString()} pairs${r.length > 300 ? " (top 300 shown; CSV has all)" : ""} · ${st.season} · ${st.mode === "shrunk" ? "shrunk" : "raw"} · ${unit} · sorted by size of change`;
+    $("count").textContent = `${r.length.toLocaleString()} pairs · ${st.season} · ${st.mode === "shrunk" ? "shrunk" : "raw"} · ${unit} · sorted by size of change`;
+    tsT();
     $("legend").innerHTML = `<b>Bold</b> = likely real · normal = maybe · faded = too early · <span class="nzk">grey</span> = noisy stat (no labels). Shares and percentages are in percentage points. Hover a cell for the with and without values.`;
   }
 
@@ -428,7 +443,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   $("rate").addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (!b) return; st.rate = b.dataset.r; [...$("rate").children].forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
   $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (!b) return; [...$("tabs").children].forEach(x => x.setAttribute("aria-selected", x === b)); const lg = b.dataset.t === "league"; $("league").hidden = !lg; $("teamv").hidden = lg; $("preset").hidden = !lg; });
   $("team").addEventListener("change", () => { st.team = $("team").value; render(); });
-  $("minp").addEventListener("change", () => { st.minp = +$("minp").value; render(); });
+  $("minp").addEventListener("change", () => { st.minp = +$("minp").value; st.minAuto = false; render(); });
   let qt; $("q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { st.q = $("q").value; render(); }, 150); });
   $("season").addEventListener("change", async () => { st.season = $("season").value; await start(); });
 
