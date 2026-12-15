@@ -418,13 +418,14 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   }
 
   // ---- pair detail ----
-  function pairDetail(o) {
+  function pairDetail(o, fl = "") {
     const x = o.x, groups = Object.values(PRESETS);   // every section complete, so a stat in Overview also appears in its own section
     const seen = new Set(); const secs = [];
     let html = "";
     for (const [g, ks] of groups) {
       const list = ks.filter(shownCol);
       const rr = list.map(k => [k, stat(k, x.on, x.off, x.tot, x.g)]).filter(([, v]) => v);
+      if (!rr.length) continue;   // skip a section with nothing to show (e.g. no shots in a small filtered sample)
       html += `<tr class="sec"><td class="l" colspan="5">${g}</td></tr>` + rr.map(([k, v]) => {
         const s = status(k), lab = s === "noisy" ? "noisy" : zlab(v);
         return `<tr><td class="l">${esc(label(k))}${tag(k)}</td><td>${fmt(v.on, 1, false)}</td><td>${fmt(v.off, 1, false)}</td><td class="${good(k, v.chg) ? "p" : "n"}${lab === "likely real" ? " lr" : ""}">${fmt(v.chg)}</td><td class="l cs0">${lab}</td></tr>`;
@@ -434,10 +435,10 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
         rowTags: rr.map(([k]) => status(k) === "signal" ? "" : status(k)),
         cellStyle: rr.map(([k, v]) => { const s_ = status(k), l = zlab(v); const c3 = s_ === "noisy" ? "nz" : l === "likely real" ? "lr" : l === "too early" ? "te" : ""; return ["", "", "", c3, ""]; }) });
     }
-    st.pair = { title: `${x.nb} with and without ${x.na}`, sub: `${x.team} · ${st.season} · ${Math.round(x.pon)} possessions with, ${Math.round(x.poff)} without · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}`, sections: secs,
+    st.pair = { title: `${x.nb} with and without ${x.na}`, sub: `${x.team} · ${st.season} · ${Math.round(x.pon)} possessions with, ${Math.round(x.poff)} without · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}`, note: fl ? "Filters: " + fl : "", sections: secs,
       after: `Change = with minus without. Frequencies and percentages in percentage points. Noisy stats show no labels; weak stats' labels are less reliable. Adj NetRtg: the team's net rating in his minutes with the teammate on minus without (shooting luck and opposing lineups adjusted); NetRtg, ORtg and DRtg are unadjusted.${st.mode === "shrunk" ? " For the adjusted ratings the with and without columns are unshrunk and only the change is pulled toward zero; for the other stats both sides are pulled toward his season." : ""}` };
     $("dlg").innerHTML = `<div class="hd"><div><h3 id="pd-h">${esc(x.nb)} with and without ${esc(x.na)}</h3>
-      <p class="cs">${esc(x.team)} · ${st.season} · ${Math.round(x.pon).toLocaleString()} possessions with ${esc(x.na)} (${x.g[0]} games), ${Math.round(x.poff).toLocaleString()} without (${x.g[1]} games) · ${st.mode === "shrunk" ? "shrunk toward his season" : "raw"} · counts ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}</p></div>
+      <p class="cs">${esc(x.team)} · ${st.season} · ${Math.round(x.pon).toLocaleString()} possessions with ${esc(x.na)} (${x.g[0]} game${x.g[0] === 1 ? "" : "s"}), ${Math.round(x.poff).toLocaleString()} without (${x.g[1]} game${x.g[1] === 1 ? "" : "s"}) · ${st.mode === "shrunk" ? "shrunk toward his season" : "raw"} · counts ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}${fl ? ` · <b>filters: ${esc(fl)}</b>` : ""}</p></div>
       <button class="btn" id="pdx" type="button" aria-label="Close">Close</button></div>
       <div class="acts" style="margin:0"><button class="btn" data-x="copyimg" data-s="pair" type="button">Copy<span class="sm"> image</span></button><button class="btn" data-x="copy" data-s="pair" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="pair" type="button" ${dlr ? "" : "hidden"}>CSV</button><button class="btn dl" data-x="png" data-s="pair" type="button" ${dlr ? "" : "hidden"}>Image</button></div><p class="msg" id="pmsg" role="status" style="margin:4px 0 8px"></p>
       <div class="scroll"><table class="sumt rec"><thead><tr><th class="l">${esc(x.nb)}</th><th>With</th><th>Without</th><th>Change</th><th class="l">Label</th></tr></thead><tbody>${html}</tbody></table></div>
@@ -459,7 +460,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     const how = st.sort === "pon" || st.sort === "poff" ? (st.sdir === "asc" ? "fewest first" : "most first") : st.sdir === "size" ? "biggest change either way" : st.sdir === "asc" ? "lowest first" : "highest first";
     const sc = st.sort === "pon" ? 2 : st.sort === "poff" ? 3 : 4 + ks.indexOf(st.sort);
     const styleOf = (k, r) => { if (!r) return ""; const s_ = status(k); if (s_ === "noisy") return "nz"; const l = zlab(r); return l === "likely real" ? "lr" : l === "too early" ? "te" : ""; };
-    return { title: `WOWY Viewer: biggest teammate effects (${PRESETS[st.preset][0]})`, sub: `${st.season} · ${st.team || "all teams"} · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]} · min ${st.minp} possessions each side · sorted by ${sname}, ${how}`, max: 15,
+    return { title: `WOWY Viewer: biggest teammate effects (${PRESETS[st.preset][0]})`, sub: `${st.season} · ${st.team || "all teams"} · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]} · min ${st.minp} possessions each side · sorted by ${sname}, ${how}`, note: st.q.trim() ? `Filter: player search "${st.q.trim()}"` : "", max: 15,
       headers: ["Teammate → player", "Team", "Poss with", "Poss without", ...ks.map(short)], align: "llrr" + "r".repeat(ks.length),
       color: [0, 0, 0, 0, ...ks.map(k => LOWER_BETTER.has(k) ? -1 : 1)], dec: [, , 0, 0, ...ks.map(() => 1)], dash: true,
       sortCol: sc, sortMark: st.sdir === "asc" ? " ▲" : st.sdir === "size" ? " ▼ size" : " ▼",
@@ -469,6 +470,14 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       rows: st.view.map(o => [`${o.x.na} → ${o.x.nb}`, o.x.team, Math.round(o.x.pon), Math.round(o.x.poff), ...ks.map(k => o.v[k] ? o.v[k].chg : null)]) };
   }
 
+  // text for any Team View filters that are set ("" when none), used on the page and in exports
+  function tvFilt() {
+    const md = d => { const [y, m, dd] = d.split("-"); return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m - 1] + " " + +dd; };
+    const qs = [...tv.q].sort(), qn = q => q === 5 ? "OT" : "Q" + q;
+    const qt = qs.length >= 5 ? "" : qs.length === 1 ? qn(qs[0]) + " only" : qs.slice(0, -1).map(qn).join(", ") + " and " + qn(qs[qs.length - 1]) + " only";
+    const dt = tv.from || tv.to ? (tv.from ? md(tv.from) : "season start") + " to " + (tv.to ? md(tv.to) : "today") : "";
+    return [qt, dt, tv.opp ? "vs " + tv.opp : ""].filter(Boolean).join(" · ");
+  }
   function snapTV() {
     if (!tv.view || !tv.view.length) return null;
     const ks = cols(), four = tv.sel.length === 2 && tv.split === "four";
@@ -476,7 +485,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     const v = (k, r, o) => !r ? null : four && o.kind === "team" ? r.on : tv.show === "chg" ? r.chg : r[tv.show];
     const sc = tv.sort === "pon" ? 1 : tv.sort === "poff" ? 2 : 3 + ks.indexOf(tv.sort);
     return { title: `${tv.data.team}: ${tv.dir === "mates" ? `how ${groupName()} change${tv.sel.length > 1 ? "" : "s"} teammates` : `how teammates change ${groupName()}`} (${PRESETS[st.preset][0]})`,
-      sub: `${st.season} · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]} · cells: ${{ chg: "change (with minus without)", on: "with", off: "without" }[tv.show]} · team row${four ? "s: each on/off state" : " first"} · sorted by ${tv.sort === "pon" ? "possessions with" : tv.sort === "poff" ? "possessions without" : label(tv.sort)}`, max: 20,
+      sub: `${st.season} · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]} · cells: ${{ chg: "change (with minus without)", on: "with", off: "without" }[tv.show]} · team row${four ? "s: each on/off state" : " first"} · sorted by ${tv.sort === "pon" ? "possessions with" : tv.sort === "poff" ? "possessions without" : label(tv.sort)}`, max: 20, note: tvFilt() ? "Filters: " + tvFilt() : "",
       headers: [tv.dir === "mates" ? "Teammate" : "With / without", "Poss with", "Poss without", ...ks.map(short)], align: "lrr" + "r".repeat(ks.length),
       color: [0, 0, 0, ...ks.map(k => tv.show === "chg" ? (LOWER_BETTER.has(k) ? -1 : 1) : 0)], dec: [, 0, 0, ...ks.map(() => 1)], dash: true,
       sortCol: sc, sortMark: tv.sdir === "asc" ? " ▲" : tv.sdir === "size" ? " ▼ size" : " ▼", tags: [, , , ...ks.map(k => status(k) === "signal" ? "" : status(k))],
@@ -637,7 +646,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     const rowName = o => o.kind === "team" ? esc(o.x.nb) : tv.dir === "mates" ? esc(o.x.nb) : `${esc(o.x.na)}`;
     $("tvtb").innerHTML = tv.view.map((o, i) => `<tr class="row${o.kind === "team" ? " teamrow" : ""}${Math.min(o.x.pon, o.x.poff) < TVMIN && !(four && o.kind === "team") ? " thin" : ""}" tabindex="0" data-i="${i}"><td class="l name">${rowName(o)}</td><td>${Math.round(o.x.pon).toLocaleString()}</td><td class="opt">${four && o.kind === "team" ? "–" : Math.round(o.x.poff).toLocaleString()}</td>${ks.map(k => cellTV(k, o.v[k], o)).join("")}</tr>`).join("");
     const desc = tv.dir === "mates" ? `How ${groupName()} change${tv.sel.length > 1 ? "" : "s"} each teammate: the teammate's numbers with ${groupName()} on the floor vs off` : `How each teammate changes ${groupName()}: ${groupName()}'s numbers with the teammate on the floor vs off`;
-    const fl = [tv.from || tv.to ? `${tv.from || "start"} to ${tv.to || "today"}` : "", tv.opp ? "vs " + tv.opp : "", tv.q.size < 5 ? "quarters " + [...tv.q].map(q => q === 5 ? "OT" : "Q" + q).join(", ") : ""].filter(Boolean).join(" · ");
+    const fl = tvFilt();
     $("tvcount").textContent = `${D.team} · ${st.season} · ${desc}${four ? " (team rows show each on/off state's own numbers, not changes)" : ""}${fl ? " · " + fl : ""} · greyed: under ${TVMIN} possessions on a side`;
     tsV();
   }
@@ -678,7 +687,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     else { tv.sort = k; tv.sdir = "desc"; }
     renderTV();
   });
-  const openTVRow = tr => { const o = tv.view[+tr.dataset.i]; if (o) pairDetail(o); };
+  const openTVRow = tr => { const o = tv.view[+tr.dataset.i]; if (o) pairDetail(o, tvFilt()); };
   $("tvtb").addEventListener("click", e => { const tr = e.target.closest("tr.row"); if (tr) openTVRow(tr); });
   $("tvtb").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest("tr.row"); if (tr) { e.preventDefault(); openTVRow(tr); } });
 
@@ -702,8 +711,8 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     const q = v => sep === "," && /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
     const line = row => row.map((v, i) => q(cellDec(o, i, v))).join(sep);
     const tab = s => [line.call(null, s.headers), ...s.rows.map(r => r.map((v, i) => q(cellDec(s, i, v))).join(sep)), ...(s.foot ? [s.foot.map((v, i) => q(cellDec(s, i, v))).join(sep)] : [])];
-    if (o.sections) return [o.title, o.sub, "", ...o.sections.flatMap(s => [...tab(s), ""]), ...(o.after ? [q(o.after), ""] : []), stamp()].join("\n");
-    return [o.title, o.sub, "", line(o.headers), ...o.rows.map(line), ...(o.foot ? [line(o.foot)] : []), "", stamp()].join("\n");
+    if (o.sections) return [o.title, o.sub, ...(o.note ? [o.note] : []), "", ...o.sections.flatMap(s => [...tab(s), ""]), ...(o.after ? [q(o.after), ""] : []), stamp()].join("\n");
+    return [o.title, o.sub, ...(o.note ? [o.note] : []), "", line(o.headers), ...o.rows.map(line), ...(o.foot ? [line(o.foot)] : []), "", stamp()].join("\n");
   };
   const fname = (o, ext) => (o.title.replace(/[^\w\s'-]/g, "").replace(/\s+/g, "_").slice(0, 60) || "impact") + "." + ext;
   const LIGHT = { "var(--pos)": "#0b6f8f", "var(--neg)": "#ff2e7e", "var(--ink)": "#06222e", "var(--mut)": "#4c6873", "var(--line)": "#c4dfe8", "var(--card)": "#ffffff", "var(--bg)": "#dff1f7", "currentColor": "#06222e" };
@@ -749,7 +758,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       });
       const RH = 26, top = o.note ? 94 : 76, GAP = 18;
       ctx.font = "700 20px 'Space Grotesk', Inter, sans-serif"; const tw = ctx.measureText(o.title).width + 120;
-      ctx.font = "12px Inter, sans-serif"; const sw = ctx.measureText(o.sub).width + 48;
+      ctx.font = "12px Inter, sans-serif"; const sw = Math.max(ctx.measureText(o.sub).width, o.note ? (ctx.font = "600 12px Inter, sans-serif", ctx.measureText(o.note).width) : 0) + 48;
       const W = Math.ceil(Math.max(...secs.map(g => g.widths.reduce((x, y) => x + y, 0) + 48), 600, tw, sw));
       ctx.font = "12px Inter, sans-serif";
       const wrap = txt => { const out = []; let cur = ""; for (const w of String(txt).split(" ")) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > W - 48 && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out; };
