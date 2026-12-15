@@ -5,7 +5,8 @@
 
 Each team file: {"team", "season", "keys": [stat names], "games": [[gid, date, opponent, home?], ...],
 "players": {id: name}, "lineups": ["id-id-id-id-id", ...],
-"e": [[game index, period, lineup index, lo, pl, vs], ...]} with lo / pl / vs as {key index: value} (see wowy_rows.py).
+"adj_cols": [...], "e": [[game index, period, lineup index, lo, pl, vs, adj], ...]} with lo / pl / vs as
+{key index: value} (see wowy_rows.py) and adj as raw and IMPACT-adjusted points (see wowy_adjust.py; null if none).
 Any on/off split, for one player or a group, is a sum over entries, so the browser can filter by game, opponent and
 quarter without a new data run.
 """
@@ -14,7 +15,9 @@ import json, gzip, os, argparse, collections
 ap = argparse.ArgumentParser()
 ap.add_argument("--raw", required=True); ap.add_argument("--games", required=True)
 ap.add_argument("--season-file", required=True); ap.add_argument("--out", required=True)
+ap.add_argument("--adj", help="wowy_adjust.py output for the same season (raw and IMPACT-adjusted points)")
 a = ap.parse_args()
+A = json.load(gzip.open(a.adj, "rt")) if a.adj else {"cols": [], "e": {}}
 R = json.load(gzip.open(a.raw, "rt")); G = json.load(open(a.games)); S = json.load(open(a.season_file))
 names = {}
 for t in S["teams"]:
@@ -40,7 +43,8 @@ for gid, entries in R["games"].items():
             T["gidx"][gid] = len(T["games"]); T["games"].append([gid, g[1], g[2], g[3]])
         if lu not in T["lidx"]: T["lidx"][lu] = len(T["lineups"]); T["lineups"].append(lu)
         T["pids"].update(lu.split("-"))
-        T["e"].append([T["gidx"][gid], per, T["lidx"][lu], pack(lo), {p: pack(c) for p, c in pl.items()}, pack(vs)])
+        T["e"].append([T["gidx"][gid], per, T["lidx"][lu], pack(lo), {p: pack(c) for p, c in pl.items()}, pack(vs),
+                       A["e"].get(f"{gid}|{per}|{tid}|{lu}")])
 
 # team id -> abbreviation: the abbreviation present in every one of its games
 for tid, T in per_team.items():
@@ -54,6 +58,6 @@ for tid, T in per_team.items():
     ab = tid_abbr[tid]
     games = [[gid, d, hm if aw == ab else aw, int(hm == ab)] for gid, d, aw, hm in T["games"]]
     out = {"team": ab, "team_id": tid, "season": R["season"], "keys": keys, "games": games,
-           "players": {p: names.get(p, p) for p in sorted(T["pids"])}, "lineups": T["lineups"], "e": T["e"]}
+           "players": {p: names.get(p, p) for p in sorted(T["pids"])}, "lineups": T["lineups"], "adj_cols": A["cols"], "e": T["e"]}
     f = f"{a.out}/{ab}.json"; json.dump(out, open(f, "w"), separators=(",", ":")); sizes[ab] = os.path.getsize(f)
 print(len(sizes), "teams; KB per team min/median/max:", min(sizes.values()) // 1024, sorted(sizes.values())[len(sizes) // 2] // 1024, max(sizes.values()) // 1024)
