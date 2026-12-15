@@ -175,11 +175,11 @@ td.lr{font-weight:700}td.te{opacity:.55}td.nz{color:var(--mut)!important}.nzk{co
 .arr{color:var(--mut);font-weight:400}
 .pop{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:10px 12px;border-radius:8px;box-shadow:0 8px 24px rgba(6,34,46,.25)}
 #t th[data-k]{cursor:pointer}
-.cs0{font-size:12px;color:var(--mut)}
+.cs0{font-size:12px;color:var(--mut)}.tvc{margin-top:12px}.tvc .grow{flex:1 1 360px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--bg);color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;min-height:34px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}tr.teamrow td{background:var(--bg);font-weight:600}tr.teamrow td.name{background:var(--bg)}tr.thin td{opacity:.5}#tvt th[data-k]{cursor:pointer}.tvc input[type=date]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 8px}
 .foot{font-size:13px;color:var(--mut)}.foot a{color:inherit}
 #tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
-@media(max-width:700px){#preset{flex:1 1 100%;overflow-x:auto}#preset button{flex:1 0 auto}}
+@media(max-width:700px){#preset{flex:1 1 100%;overflow-x:auto}#preset button{flex:1 0 auto}.modew .seg button{flex:1}#tvdir,#tvshow,#tvsplit,#tvq{width:100%}#tvdir button,#tvshow button,#tvsplit button,#tvq button{flex:1}.tvc .ms{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -193,8 +193,8 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     <label>Team<select id="team"><option value="">All teams</option></select></label>
     <label class="grow">Player<input id="q" type="search" placeholder="Find a player" autocomplete="off"></label>
     <label>Min. possessions<select id="minp" title="Possessions each side, with and without the teammate. The default grows with the season."></select></label>
-    <div class="ms"><span class="mslab" id="modelab">Values</span><div class="seg" id="mode" role="group" aria-labelledby="modelab"><button type="button" data-m="shrunk" aria-pressed="true">Shrunk</button><button type="button" data-m="raw" aria-pressed="false">Raw</button></div></div>
-    <div class="ms"><span class="mslab" id="ratelab">Counts</span><div class="seg" id="rate" role="group" aria-labelledby="ratelab"><button type="button" data-r="100" aria-pressed="true"><span class="lg">Per </span>100</button><button type="button" data-r="36" aria-pressed="false"><span class="lg">Per </span>36</button><button type="button" data-r="game" aria-pressed="false"><span class="lg">Per </span>game</button><button type="button" data-r="tot" aria-pressed="false">Total<span class="lg">s</span></button></div></div>
+    <div class="ms modew"><span class="mslab" id="modelab">Values</span><div class="seg" id="mode" role="group" aria-labelledby="modelab"><button type="button" data-m="shrunk" aria-pressed="true">Shrunk</button><button type="button" data-m="raw" aria-pressed="false">Raw</button></div></div>
+    <div class="ms modew"><span class="mslab" id="ratelab">Counts</span><div class="seg" id="rate" role="group" aria-labelledby="ratelab"><button type="button" data-r="100" aria-pressed="true"><span class="lg">Per </span>100</button><button type="button" data-r="36" aria-pressed="false"><span class="lg">Per </span>36</button><button type="button" data-r="game" aria-pressed="false"><span class="lg">Per </span>game</button><button type="button" data-r="tot" aria-pressed="false">Total<span class="lg">s</span></button></div></div>
   </div>
 
   <div class="tabs">
@@ -209,9 +209,23 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     <p class="kl"><span><button class="tag noisy" type="button" data-pop="noisy">noisy</button> <button class="tag weak" type="button" data-pop="weak">weak</button> tap a tag for what it means</span><span>Change = with minus without; frequencies and percentages in percentage points; hover a cell for both sides</span></p>
   </div>
   <p class="msg" id="xmsg" role="status"></p>
-  <div class="meta"><span id="count">Loading…</span><span>Tap a pair for every split</span></div>
+  <div class="meta" id="leaguemeta"><span id="count">Loading…</span><span>Tap a pair for every split</span></div>
   <div id="league"><div class="pager" id="pgt" hidden></div><div class="scroll"><table id="t"><thead id="th"></thead><tbody id="tb"><tr><td class="empty">Loading…</td></tr></tbody></table></div><div class="pager" id="pgb" hidden></div></div>
-  <div id="teamv" hidden><div class="scroll"><div class="empty">Team View is next: pick one or more players on a team and see their splits with each teammate, with the team as the top row.</div></div></div>
+  <div id="teamv" hidden>
+    <div class="ctrl tvc">
+      <div class="ms grow"><span class="mslab">Players (tap one or more)</span><div class="chips" id="tvp"><span class="cs0">Loading…</span></div></div>
+      <div class="ms"><span class="mslab">Show stats of</span><div class="seg" id="tvdir"><button type="button" data-d="mates" aria-pressed="true">Teammates</button><button type="button" data-d="sel" aria-pressed="false">Selected</button></div></div>
+      <div class="ms"><span class="mslab">Cells</span><div class="seg" id="tvshow"><button type="button" data-s="chg" aria-pressed="true">Change</button><button type="button" data-s="on" aria-pressed="false">With</button><button type="button" data-s="off" aria-pressed="false">Without</button></div></div>
+      <div class="ms" id="tvsplitw" hidden><span class="mslab">Team rows</span><div class="seg" id="tvsplit"><button type="button" data-s="two" aria-pressed="true">On vs off</button><button type="button" data-s="four" aria-pressed="false">Four-way</button></div></div>
+    </div>
+    <div class="ctrl tvc">
+      <label>From<input type="date" id="tvfrom"></label><label>To<input type="date" id="tvto"></label>
+      <label>Opponent<select id="tvopp"><option value="">All</option></select></label>
+      <div class="ms"><span class="mslab">Quarters</span><div class="seg" id="tvq"><button type="button" data-q="1" aria-pressed="true">Q1</button><button type="button" data-q="2" aria-pressed="true">Q2</button><button type="button" data-q="3" aria-pressed="true">Q3</button><button type="button" data-q="4" aria-pressed="true">Q4</button><button type="button" data-q="5" aria-pressed="true">OT</button></div></div>
+    </div>
+    <div class="meta"><span id="tvcount"></span><span>Tap a row for every split</span></div>
+    <div class="scroll"><table id="tvt"><thead id="tvth"></thead><tbody id="tvtb"></tbody></table></div>
+  </div>
 </div></section>
 
 <section class="band"><div class="wrap notes">
@@ -229,7 +243,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const track = (name, title) => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: name, title: title || name, event: true }); } catch (e) {} };
   const PG = 50;   // rows per page
-  const st = { season: "2026-27", team: "", q: "", minp: 100, minAuto: true, page: 0, mode: "shrunk", rate: "100", preset: "overview", sort: "pair_actual_net", sdir: "size", data: {} };
+  const st = { tab: "league", season: "2026-27", team: "", q: "", minp: 100, minAuto: true, page: 0, mode: "shrunk", rate: "100", preset: "overview", sort: "pair_actual_net", sdir: "size", data: {} };
 
   // ---- stats (same definitions as the shrinkage test; research/wowy/shrink_test.py) ----
   let C = {};
@@ -437,6 +451,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   // ---- snapshot for exports ----
   function snapshot(scope) {
     if (scope === "pair") return st.pair;
+    if (st.tab === "team") return snapTV();
     if (!st.view) return null;
     const ks = cols();
     const sname = st.sort === "pon" ? "possessions with" : st.sort === "poff" ? "possessions without" : label(st.sort);
@@ -451,6 +466,24 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       cellStyle: st.view.slice(0, 15).map(o => ["", "", "", "", ...ks.map(k => styleOf(k, o.v[k]))]),
       after: "Change = with minus without, frequencies and percentages in percentage points. Bold: likely real (at least twice its margin of error). Regular: maybe. Faded: too early. Grey: noisy stat, no label. WEAK: labels less reliable.",
       rows: st.view.map(o => [`${o.x.na} → ${o.x.nb}`, o.x.team, Math.round(o.x.pon), Math.round(o.x.poff), ...ks.map(k => o.v[k] ? o.v[k].chg : null)]) };
+  }
+
+  function snapTV() {
+    if (!tv.view || !tv.view.length) return null;
+    const ks = cols(), four = tv.sel.length === 2 && tv.split === "four";
+    const styleOf = (k, r, o) => { if (!r || tv.show !== "chg" || (four && o.kind === "team")) return ""; const s_ = status(k); if (s_ === "noisy") return "nz"; const l = zlab(r); return l === "likely real" ? "lr" : l === "too early" ? "te" : ""; };
+    const v = (k, r, o) => !r ? null : four && o.kind === "team" ? r.on : tv.show === "chg" ? r.chg : r[tv.show];
+    const sc = tv.sort === "pon" ? 1 : tv.sort === "poff" ? 2 : 3 + ks.indexOf(tv.sort);
+    return { title: `${tv.data.team}: ${tv.dir === "mates" ? `how ${groupName()} change${tv.sel.length > 1 ? "" : "s"} teammates` : `how teammates change ${groupName()}`} (${PRESETS[st.preset][0]})`,
+      sub: `${st.season} · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]} · cells: ${{ chg: "change (with minus without)", on: "with", off: "without" }[tv.show]} · team row${four ? "s: each on/off state" : " first"} · sorted by ${tv.sort === "pon" ? "possessions with" : tv.sort === "poff" ? "possessions without" : label(tv.sort)}`, max: 20,
+      headers: [tv.dir === "mates" ? "Teammate" : "With / without", "Poss with", "Poss without", ...ks.map(short)], align: "lrr" + "r".repeat(ks.length),
+      color: [0, 0, 0, ...ks.map(k => tv.show === "chg" ? (LOWER_BETTER.has(k) ? -1 : 1) : 0)], dec: [, 0, 0, ...ks.map(() => 1)], dash: true,
+      sortCol: sc, sortMark: tv.sdir === "asc" ? " ▲" : tv.sdir === "size" ? " ▼ size" : " ▼", tags: [, , , ...ks.map(k => status(k) === "signal" ? "" : status(k))],
+      bold: tv.view.map((o, i) => o.kind === "team" ? i : -1).filter(i => i >= 0), grey: tv.view.map((o, i) => Math.min(o.x.pon, o.x.poff) < TVMIN && !(four && o.kind === "team") ? i : -1).filter(i => i >= 0),
+      cellStyle: tv.view.slice(0, 20).map(o => ["", "", "", ...ks.map(k => styleOf(k, o.v[k], o))]),
+      rowSign: tv.view.map(o => four && o.kind === "team" ? "none" : 1),
+      after: `Greyed rows: under ${TVMIN} possessions on a side. Bold: likely real. Faded: too early. Grey: noisy stat, no label.`,
+      rows: tv.view.map(o => [o.kind === "team" || tv.dir === "mates" ? o.x.nb : o.x.na, Math.round(o.x.pon), four && o.kind === "team" ? null : Math.round(o.x.poff), ...ks.map(k => v(k, o.v[k], o))]) };
   }
 
   // ---- events ----
@@ -473,18 +506,183 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   });
   $("tb").addEventListener("click", e => { const tr = e.target.closest("tr.row"); if (tr) pairDetail(st.view[+tr.dataset.i]); });
   $("tb").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest("tr.row"); if (tr) { e.preventDefault(); pairDetail(st.view[+tr.dataset.i]); } });
-  $("preset").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) { st.preset = b.dataset.p; render(); } });
-  $("mode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; st.mode = b.dataset.m; [...$("mode").children].forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
-  $("rate").addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (!b) return; st.rate = b.dataset.r; [...$("rate").children].forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
-  $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (!b) return; [...$("tabs").children].forEach(x => x.setAttribute("aria-selected", x === b)); const lg = b.dataset.t === "league"; $("league").hidden = !lg; $("teamv").hidden = lg; $("preset").hidden = !lg; });
-  $("team").addEventListener("change", () => { st.team = $("team").value; render(); });
+  const rerender = () => st.tab === "team" ? (render(), renderTV()) : render();
+  $("preset").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) { st.preset = b.dataset.p; rerender(); } });
+  $("mode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; st.mode = b.dataset.m; [...$("mode").children].forEach(x => x.setAttribute("aria-pressed", x === b)); rerender(); });
+  $("rate").addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (!b) return; st.rate = b.dataset.r; [...$("rate").children].forEach(x => x.setAttribute("aria-pressed", x === b)); rerender(); });
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (!b) return; [...$("tabs").children].forEach(x => x.setAttribute("aria-selected", x === b));
+    st.tab = b.dataset.t; const lg = st.tab === "league";
+    $("league").hidden = !lg; $("teamv").hidden = lg; $("leaguemeta").hidden = !lg;
+    $("q").closest("label").hidden = !lg; $("minp").closest("label").hidden = !lg;
+    $("team").options[0].hidden = !lg;
+    if (lg) render(); else openTeam(); });
+  $("team").addEventListener("change", () => { st.team = $("team").value; if (st.tab === "team") openTeam(); else render(); });
   $("minp").addEventListener("change", () => { st.minp = +$("minp").value; st.minAuto = false; render(); });
   let qt; $("q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { st.q = $("q").value; render(); }, 150); });
   $("season").addEventListener("change", async () => { st.season = $("season").value; await start(); });
 
+
+  // ---------- Team View: one team's games, any player or group on and off, computed here in the browser ----------
+  const tv = { sel: [], dir: "mates", show: "chg", split: "two", from: "", to: "", opp: "", q: new Set([1, 2, 3, 4, 5]), cache: {}, sort: "pon", sdir: "desc", team: "" };
+  const TVMIN = 100;   // splits under 100 possessions on either side are greyed (shrinkage test, rule 7)
+  function baseJS(lo, c) {          // same columns as scripts/v3/wowy_stats.py
+    const v = new Float64Array(st.data.meta.cols.length), g = k => c[k] || 0;
+    v[C.offp] = lo.OffPoss || 0; v[C.defp] = lo.DefPoss || 0; v[C.sec] = (lo.SecondsPlayedOff || 0) + (lo.SecondsPlayedDef || 0);
+    for (const k in lo) if (!k.startsWith("SecondChance")) { if (k.endsWith("OffReboundOpportunities")) v[C.orebch] += lo[k]; else if (k.endsWith("DefReboundOpportunities")) v[C.drebch] += lo[k]; }
+    ["AtRim", "ShortMidRange", "LongMidRange", "Corner3", "Arc3"].forEach((z, i) => {
+      const m = g("Assisted" + z) + g("Unassisted" + z), a = m + g("Missed" + z) + g(z + "Blocked");
+      v[C[ZN[i] + "_a"]] = a; v[C[ZN[i] + "_m"]] = m; v[C.fga] += a; v[C.fgm] += m; v[C.astd] += g("Assisted" + z);
+      if (i >= 3) { v[C.fg3a] += a; v[C.fg3m] += m; }
+      v[C.ast] += g(z + "Assists"); v[C.blk] += g("Blocked" + z);
+    });
+    v[C.ftm] = g("FtsMade") + g("TechFtsMade"); v[C.fta] = v[C.ftm] + g("FtsMissed") + g("TechFtsMissed");
+    v[C.pts] = 2 * v[C.fgm] + v[C.fg3m] + v[C.ftm];
+    v[C.tov] = g("BadPassTurnovers") + g("LostBallTurnovers") + g("DeadBallTurnovers");
+    v[C.stl] = g("BadPassSteals") + g("LostBallSteals");
+    for (const k in c) {
+      if (k.startsWith("SecondChance")) continue;
+      if (k.endsWith("OffRebounds")) v[C.oreb] += c[k]; else if (k.endsWith("DefRebounds")) v[C.dreb] += c[k];
+      else if (k.endsWith(" Fouls Drawn")) { if (k !== "Double Fouls Drawn") v[C.pfd] += c[k]; }
+      else if (k.endsWith(" Fouls") && k !== "Double Fouls" && !k.includes("Technical")) v[C.pf] += c[k];
+    }
+    return v;
+  }
+  const zeros = () => new Float64Array(st.data.meta.cols.length);
+  const addTo = (a, b) => { for (let i = 0; i < a.length; i++) a[i] += b[i]; return a; };
+  async function loadTeam(team) {
+    const key = st.season + "|" + team; if (tv.cache[key]) return tv.cache[key];
+    const T = st.data.meta.teams[team], base = `data/v3/wowy/${st.season}/`;
+    const adj = await fetch(base + `adj/${team}.json`).then(r => r.json()).catch(() => ({ e: {} }));
+    const games = T.games, E = [];
+    let i = 0;
+    const worker = async () => { while (i < games.length) { const gi = i++; const g = games[gi];
+      const d = await fetch(base + `g/${g[0]}.json`).then(r => r.ok ? r.json() : { e: [] }).catch(() => ({ e: [] }));
+      for (const [per, t, lu, lo, pl, vs] of d.e) {
+        if (t !== T.id) continue; const ids = lu.split("-"); if (ids.length !== 5) continue;
+        const ad = adj.e[`${g[0]}|${per}|${lu}`];
+        const all = {}; for (const c of Object.values(pl)) for (const k in c) all[k] = (all[k] || 0) + c[k];
+        const tvv = baseJS(lo, all), pv = {};
+        for (const p of ids) pv[p] = baseJS(lo, pl[p] || {});
+        if (ad) { [tvv, ...Object.values(pv)].forEach(v => ad.forEach((x, j) => v[C.t_offp + j] = x)); }
+        E.push({ gi, per, ids, tv: tvv, pv });
+      } } };
+    await Promise.all(Array.from({ length: 8 }, worker));
+    return tv.cache[key] = { team, games, E };
+  }
+  const nm = p => st.data.meta.players[p] || p;
+  const groupName = () => tv.sel.map(p => nm(p).split(" ").slice(-1)[0]).join(" + ");
+  function tvEntries() {
+    const D = tv.data;
+    return D.E.filter(e => { const g = D.games[e.gi]; return (!tv.from || g[1] >= tv.from) && (!tv.to || g[1] <= tv.to) && (!tv.opp || g[2] === tv.opp) && tv.q.has(Math.min(e.per, 5)); });
+  }
+  function tvRows() {
+    const E = tvEntries(), G = tv.sel, D = tv.data;
+    const state = e => { const n = G.filter(p => e.ids.includes(p)).length; return n === G.length ? "on" : n === 0 ? "off" : "part"; };
+    const mk = () => ({ on: zeros(), off: zeros(), tot: zeros(), gon: new Set(), goff: new Set() });
+    const team = mk(), four = { both: zeros(), a: zeros(), b: zeros(), none: zeros() }, fourG = { both: new Set(), a: new Set(), b: new Set(), none: new Set() };
+    const R = {};
+    for (const e of E) {
+      const s_ = state(e); addTo(team.tot, e.tv);
+      if (s_ === "on") { addTo(team.on, e.tv); team.gon.add(e.gi); } else if (s_ === "off") { addTo(team.off, e.tv); team.goff.add(e.gi); }
+      if (G.length === 2) { const a = e.ids.includes(G[0]), b = e.ids.includes(G[1]); const k = a && b ? "both" : a ? "a" : b ? "b" : "none"; addTo(four[k], e.tv); fourG[k].add(e.gi); }
+      if (tv.dir === "mates") {
+        for (const p of e.ids) { if (G.includes(p)) continue; const r = R[p] || (R[p] = mk()); addTo(r.tot, e.pv[p]);
+          if (s_ === "on") { addTo(r.on, e.pv[p]); r.gon.add(e.gi); } else if (s_ === "off") { addTo(r.off, e.pv[p]); r.goff.add(e.gi); } }
+      } else if (s_ === "on") {       // selected direction: the group's numbers, split by each teammate on or off
+        for (const p of e.ids) { if (G.includes(p)) continue; const r = R[p] || (R[p] = mk()); G.forEach(m => addTo(r.on, e.pv[m])); r.gon.add(e.gi); }
+      }
+    }
+    if (tv.dir === "sel") {
+      const onE = E.filter(e => state(e) === "on"), gvOn = zeros();
+      onE.forEach(e => G.forEach(m => addTo(gvOn, e.pv[m])));
+      for (const p in R) { const r = R[p]; r.tot = gvOn.slice(); r.off = gvOn.slice(); for (let i = 0; i < r.off.length; i++) r.off[i] -= r.on[i];
+        onE.forEach(e => { if (!e.ids.includes(p)) r.goff.add(e.gi); }); }
+    }
+    const pack = (name, r, kind, extra = {}) => ({ x: { team: D.team, nb: name, na: groupName(), on: Array.from(r.on), off: Array.from(r.off), tot: Array.from(r.tot), g: [r.gon.size, r.goff.size], pon: poss(r.on), poff: poss(r.off), ...extra }, kind });
+    const out = { team: [], rows: [] };
+    if (G.length === 2 && tv.split === "four") {
+      const lab = { both: `Both on`, a: `${nm(G[0]).split(" ").slice(-1)[0]} only`, b: `${nm(G[1]).split(" ").slice(-1)[0]} only`, none: `Neither` };
+      for (const k of ["both", "a", "b", "none"]) out.team.push({ x: { team: D.team, nb: `${D.team} · ${lab[k]}`, na: groupName(), on: Array.from(four[k]), off: Array.from(four.none), tot: Array.from(team.tot), g: [fourG[k].size, fourG.none.size], pon: poss(four[k]), poff: poss(four.none), four: k }, kind: "team" });
+    } else out.team.push(pack(`${D.team} (team)`, team, "team"));
+    for (const p in R) { const r = R[p]; if (poss(r.on) + poss(r.off) <= 0) continue;
+      out.rows.push(tv.dir === "mates" ? pack(nm(p), r, "p") : { ...pack(groupName(), r, "p"), x: { ...pack(groupName(), r, "p").x, nb: groupName(), na: nm(p) } }); }
+    return out;
+  }
+  function renderTV() {
+    if (!tv.data) return;
+    const D = tv.data;
+    if (!tv.sel.length) { $("tvth").innerHTML = ""; $("tvtb").innerHTML = `<tr><td class="empty">Pick one or more players above.</td></tr>`; $("tvcount").textContent = ""; return; }
+    const ks = cols();
+    if (!ks.includes(tv.sort) && tv.sort !== "pon" && tv.sort !== "poff") { tv.sort = "pon"; tv.sdir = "desc"; }
+    const R = tvRows();
+    const withV = o => ({ ...o, v: Object.fromEntries(ks.map(k => [k, stat(k, o.x.on, o.x.off, o.x.tot, o.x.g)])) });
+    const teamRows = R.team.map(withV); let rows = R.rows.map(withV);
+    const val = o => tv.sort === "pon" ? o.x.pon : tv.sort === "poff" ? o.x.poff : o.v[tv.sort] && isFinite(o.v[tv.sort].chg) ? o.v[tv.sort][tv.show === "chg" ? "chg" : tv.show] : null;
+    const key = o => { const v = val(o); return v == null ? -Infinity : tv.sdir === "size" ? Math.abs(v) : tv.sdir === "asc" ? -v : v; };
+    rows.sort((a, b) => key(b) - key(a));
+    tv.view = [...teamRows, ...rows];
+    const four = tv.sel.length === 2 && tv.split === "four";
+    const sortAttr = k => k === tv.sort ? ` aria-sort="${tv.sdir === "asc" ? "ascending" : "descending"}"` : "";
+    const sizeTag = k => k === tv.sort && tv.sdir === "size" ? `<span class="th-size">size</span>` : "";
+    const who = tv.dir === "mates" ? "Teammate" : "With / without";
+    $("tvth").innerHTML = `<tr><th class="l">${who}</th><th data-k="pon"${sortAttr("pon")}>Poss with</th><th data-k="poff" class="opt"${sortAttr("poff")}>Poss without</th>${ks.map(k => `<th data-k="${k}"${sortAttr(k)} title="${esc(label(k))}">${esc(short(k))}${sizeTag(k)}${tag(k)}</th>`).join("")}</tr>`;
+    const cellTV = (k, r, o) => {
+      if (!r) return `<td>–</td>`;
+      if (four && o.kind === "team") return `<td title="${esc(label(k))}">${fmt(r.on, 1, false)}</td>`;
+      if (tv.show === "chg") return cell(k, r);
+      return `<td title="${esc(label(k))}: ${fmt(r.on, 1, false)} with, ${fmt(r.off, 1, false)} without">${fmt(r[tv.show], 1, false)}</td>`;
+    };
+    const rowName = o => o.kind === "team" ? esc(o.x.nb) : tv.dir === "mates" ? esc(o.x.nb) : `${esc(o.x.na)}`;
+    $("tvtb").innerHTML = tv.view.map((o, i) => `<tr class="row${o.kind === "team" ? " teamrow" : ""}${Math.min(o.x.pon, o.x.poff) < TVMIN && !(four && o.kind === "team") ? " thin" : ""}" tabindex="0" data-i="${i}"><td class="l name">${rowName(o)}</td><td>${Math.round(o.x.pon).toLocaleString()}</td><td class="opt">${four && o.kind === "team" ? "–" : Math.round(o.x.poff).toLocaleString()}</td>${ks.map(k => cellTV(k, o.v[k], o)).join("")}</tr>`).join("");
+    const desc = tv.dir === "mates" ? `How ${groupName()} change${tv.sel.length > 1 ? "" : "s"} each teammate: the teammate's numbers with ${groupName()} on the floor vs off` : `How each teammate changes ${groupName()}: ${groupName()}'s numbers with the teammate on the floor vs off`;
+    const fl = [tv.from || tv.to ? `${tv.from || "start"} to ${tv.to || "today"}` : "", tv.opp ? "vs " + tv.opp : "", tv.q.size < 5 ? "quarters " + [...tv.q].map(q => q === 5 ? "OT" : "Q" + q).join(", ") : ""].filter(Boolean).join(" · ");
+    $("tvcount").textContent = `${D.team} · ${st.season} · ${desc}${four ? " (team rows show each on/off state's own numbers, not changes)" : ""}${fl ? " · " + fl : ""} · greyed: under ${TVMIN} possessions on a side`;
+    tsV();
+  }
+  const tsV = TT.topScroll(document.querySelector("#teamv .scroll"));
+  function tvChips() {
+    const D = tv.data, P = {};
+    D.E.forEach(e => e.ids.forEach(p => { P[p] = (P[p] || 0) + (e.pv[p][C.offp] + e.pv[p][C.defp]) / 2; }));
+    const order = Object.keys(P).sort((a, b) => P[b] - P[a]);
+    if (!tv.sel.length || tv.sel.some(p => !P[p])) tv.sel = [order[0]];
+    $("tvp").innerHTML = order.map(p => `<button class="chip" type="button" data-p="${p}" aria-pressed="${tv.sel.includes(p)}">${esc(nm(p))}</button>`).join("");
+    $("tvsplitw").hidden = tv.sel.length !== 2;
+    const opps = [...new Set(D.games.map(g => g[2]))].sort();
+    $("tvopp").innerHTML = `<option value="">All</option>` + opps.map(o => `<option${o === tv.opp ? " selected" : ""}>${o}</option>`).join("");
+  }
+  async function openTeam() {
+    const teams = Object.keys(st.data.meta.teams).sort();
+    const team = st.team && teams.includes(st.team) ? st.team : (tv.team && teams.includes(tv.team) ? tv.team : teams[0]);
+    if (team !== tv.team) { tv.team = team; tv.sel = []; tv.opp = ""; }
+    $("team").value = team;
+    $("tvcount").textContent = "Loading the team's games…"; $("tvtb").innerHTML = `<tr><td class="empty">Loading…</td></tr>`;
+    tv.data = await loadTeam(team);
+    tvChips(); renderTV();
+    track("wowy-team-view", team);
+  }
+  $("tvp").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (!b) return; const p = b.dataset.p;
+    tv.sel = tv.sel.includes(p) ? tv.sel.filter(x => x !== p) : [...tv.sel, p]; b.setAttribute("aria-pressed", tv.sel.includes(p)); $("tvsplitw").hidden = tv.sel.length !== 2; renderTV(); });
+  const segTV = (id, attr, fn) => $(id).addEventListener("click", e => { const b = e.target.closest(`button[data-${attr}]`); if (!b) return; [...$(id).children].forEach(x => x.setAttribute("aria-pressed", x === b)); fn(b.dataset[attr]); renderTV(); });
+  segTV("tvdir", "d", v => tv.dir = v); segTV("tvshow", "s", v => tv.show = v); segTV("tvsplit", "s", v => tv.split = v);
+  $("tvq").addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if (!b) return; const q = +b.dataset.q;
+    if (tv.q.has(q) && tv.q.size > 1) tv.q.delete(q); else tv.q.add(q); b.setAttribute("aria-pressed", tv.q.has(q)); renderTV(); });
+  $("tvfrom").addEventListener("change", () => { tv.from = $("tvfrom").value; renderTV(); });
+  $("tvto").addEventListener("change", () => { tv.to = $("tvto").value; renderTV(); });
+  $("tvopp").addEventListener("change", () => { tv.opp = $("tvopp").value; renderTV(); });
+  $("tvth").addEventListener("click", e => {
+    if (e.target.closest("[data-pop]")) return;
+    const th = e.target.closest("th[data-k]"); if (!th) return; const k = th.dataset.k;
+    if (tv.sort === k) tv.sdir = k === "pon" || k === "poff" ? (tv.sdir === "desc" ? "asc" : "desc") : { desc: "asc", asc: "size", size: "desc" }[tv.sdir];
+    else { tv.sort = k; tv.sdir = "desc"; }
+    renderTV();
+  });
+  const openTVRow = tr => { const o = tv.view[+tr.dataset.i]; if (o) pairDetail(o); };
+  $("tvtb").addEventListener("click", e => { const tr = e.target.closest("tr.row"); if (tr) openTVRow(tr); });
+  $("tvtb").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest("tr.row"); if (tr) { e.preventDefault(); openTVRow(tr); } });
+
   async function start() {
     $("count").textContent = "Loading…";
-    try { const d = await load(st.season); st.data.meta = d.meta; st.data.league = d.league; build(); render(); }
+    try { const d = await load(st.season); st.data.meta = d.meta; st.data.league = d.league; build(); render(); if (st.tab === "team") { tv.team = ""; await openTeam(); } }
     catch (e) { $("tb").innerHTML = `<tr><td class="empty">Couldn't load the WOWY data for ${esc(st.season)}.</td></tr>`; $("count").textContent = ""; }
   }
   const SITE_URL = "impactnba.com";
@@ -578,7 +776,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
             const st_ = !head && cst ? cst[i] : "";
             ctx.font = (st_ === "lr" ? "700 " : head || bold ? "600 " : "") + (head ? "12px" : "13px") + " Inter, sans-serif";
             if (head && t.sortCol === i) ctx.font = "700 12px Inter, sans-serif";
-            const cs = t.color[i] && sign ? t.color[i] * sign : t.color[i];
+            const cs = sign === "none" ? 0 : t.color[i] && sign ? t.color[i] * sign : t.color[i];
             ctx.fillStyle = head ? (t.sortCol === i ? "#06222e" : "#4c6873") : spanRow ? "#4c6873" : st_ === "nz" ? "#8aa4ae" : cs && typeof v === "number" ? ((cs > 0 ? v > 0 : v < 0) ? "#0b6f8f" : "#ff2e7e") : "#06222e";
             if (st_ === "te") ctx.globalAlpha = 0.45;
             let tx0 = right ? x + g.widths[i] - 10 : x + (i ? 10 : 0);
