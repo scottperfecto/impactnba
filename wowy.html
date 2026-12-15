@@ -237,7 +237,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   // unit: "pp" percentage points, "100" per 100 possessions (or per 36 minutes), "rtg" per 100 possessions always
   const S = {
     pts_per100: ["Points", "PTS", x => x[C.pts], x => x[C.offp], "r", "100"],
-    usage_per100: ["Plays used (FGA + 0.44 FTA + TOV)", "Usage", x => x[C.fga] + 0.44 * x[C.fta] + x[C.tov], x => x[C.offp], "r", "100"],
+    usage_per100: ["Usage (FGA + 0.44 FTA + TOV)", "USG", x => x[C.fga] + 0.44 * x[C.fta] + x[C.tov], x => x[C.offp], "r", "100"],
     ts_pct: ["True shooting %", "TS%", x => x[C.pts] / 2, x => x[C.fga] + 0.44 * x[C.fta], "p", "pp"],
     efg_pct: ["Effective FG %", "eFG%", x => x[C.fgm] + 0.5 * x[C.fg3m], x => x[C.fga], "p", "pp"],
     fg3_pct: ["3-point %", "3P%", x => x[C.fg3m], x => x[C.fg3a], "p", "pp"],
