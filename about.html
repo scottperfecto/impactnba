@@ -85,6 +85,7 @@ html{scroll-padding-top:72px}
     <button role="tab" id="tab-v30" aria-controls="v30" aria-selected="true">v3.0<small>live now</small></button>
     <button role="tab" id="tab-v12" aria-controls="v12" aria-selected="false" tabindex="-1">v1.2<small>previous model</small></button>
     <button role="tab" id="tab-v20" aria-controls="v20" aria-selected="false" tabindex="-1">v2.0<small>tested, not shipped</small></button>
+    <button role="tab" id="tab-wowy" aria-controls="wowy" aria-selected="false" tabindex="-1">WOWY Viewer<small>new</small></button>
     <a href="models.html">Model versions<small>history and downloads &rarr;</small></a>
   </div>
   <div class="vpanel" id="v30" role="tabpanel" aria-labelledby="tab-v30">
@@ -415,6 +416,70 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
   <h2 id="v20-next">What replaces it</h2>
   <p>The next version starts from raw on/off and tests one fix for each common criticism of on/off: shooting luck, opponents, schedule, game situation, tired legs, teammates and sample size. A fix stays only if it improves accuracy, steadiness or prediction without hurting the others. The test plan was written down before any results, four seasons are locked away for a single final test, and results will be posted on the <a href="blog/">blog</a> as they come in. v1.2 stays live until then.</p>
   </div>
+  <div class="vpanel" id="wowy" role="tabpanel" aria-labelledby="tab-wowy" hidden>
+  <div class="box hook"><p style="margin:0"><strong>The <a href="wowy.html">WOWY Viewer</a> shows how one player changes a teammate's game.</strong> WOWY stands for "with or without you": a player's numbers with a teammate on the floor, next to his numbers without him. It's built on the same possession data as IMPACT, and every split is pulled toward the player's own season by an amount I tested before showing a single result.</p></div>
+
+  <nav class="scroll" aria-label="Sections"><a href="#wowy-what">What it shows</a><a href="#wowy-data">Data</a><a href="#wowy-stats">Stats</a><a href="#wowy-shrunk">Shrunk</a><a href="#wowy-test">The test</a><a href="#wowy-labels">Confidence</a><a href="#wowy-limits">Limits</a><a href="#wowy-credits">Credits</a></nav>
+
+  <h2 id="wowy-what">What it shows</h2>
+  <p>Every split compares the same player in two sets of minutes: with the teammate on the floor and without him. The change is with minus without.</p>
+  <ul>
+    <li><strong>League View</strong> lists every pair in the league with at least 100 possessions each way, sortable by any stat. It opens sorted by the size of the Adj NetRtg change, so the pairings that move team results the most come first.</li>
+    <li><strong>Team View</strong> lets you pick one or more players on a team and see each teammate's splits with them on and off the floor. "Show stats of" flips the direction: how your picks change their teammates, or how each teammate changes your picks. With two picks you can also split the team's minutes four ways (both on, one or the other, neither). Filters narrow it to a date range, opponents or quarters.</li>
+    <li><strong>The team row</strong> shows what the whole team did in those minutes, so a player's change sits next to the team's.</li>
+  </ul>
+
+  <h2 id="wowy-data">Where the numbers come from</h2>
+  <p>pbpstats credits every shot, free throw, assist, rebound, turnover and foul in NBA.com play-by-play to the five players on the floor when it happened. I keep those counts for every lineup stint, game by game, and add them up for any split. It's the same attribution IMPACT v3.0 uses, so the splits and IMPACT come from one source. When I checked each player's points against the box scores, all but a handful of games matched exactly; the rest come from a few possessions pbpstats can't rebuild (about 1 in 500).</p>
+  <p>The viewer covers 2025-26 and the current season, and refreshes every morning with the rest of the site.</p>
+
+  <h2 id="wowy-stats">The stats</h2>
+  <ul>
+    <li><strong>Counts</strong> (points, plays used, shot attempts, assists, turnovers, fouls drawn and so on) can be shown per 100 possessions, per 36 minutes, per game or as totals.</li>
+    <li><strong>Plays used</strong> = FGA + 0.44 × FTA + turnovers: how many of the team's possessions he finished. <strong>USG%</strong> is the same thing as a share of the team's plays while he's on the floor, so the team's own USG% is always 100.</li>
+    <li><strong>Frequencies</strong> are shares of his shot attempts (rim, paint, mid-range, corner 3, above-the-break 3, all 3s), plus the share of his makes that were assisted. Changes are in percentage points.</li>
+    <li><strong>NetRtg, ORtg and DRtg</strong> are the team's ratings in his minutes, per 100 possessions. <strong>Adj NetRtg, Adj ORtg and Adj DRtg</strong> are the same with IMPACT's two Actual adjustments: shooting luck taken out and opposing lineups accounted for (see <a href="#v3-actual" onclick="document.getElementById('tab-v30').click();">How Actual IMPACT is built</a>). They describe the team, not the player: "Wembanyama → Vassell, Adj NetRtg +7.8" means the Spurs are about 8 points per 100 better in Vassell's minutes when Wembanyama is out there too.</li>
+  </ul>
+
+  <h2 id="wowy-shrunk">Shrunk or raw</h2>
+  <p>A split of a few hundred possessions is a small sample, so raw changes come out big and then mostly fade over the rest of the season. The viewer opens on <strong>Shrunk</strong>, which pulls each side of a split toward the player's season rate:</p>
+  <div class="box"><p style="margin:0">shrunk rate = (count + K × his season rate) ÷ (chances + K)</p></div>
+  <p>K is a cushion of extra chances at his season rate, set separately for each stat. Steady stats get a small one (usage: 400 possessions); stats that bounce around get a big one (turnovers: 3,200). The Adj ratings are pulled toward zero instead, by n ÷ (n + 1,600), where n is the smaller of the possessions with and without. For Adj NetRtg, a raw +10 with 400 possessions each way shows as +2.</p>
+  <p>Why his own season and not the league average or his past seasons? A target that differs from his current level would invent a gap whenever his minutes with and without a teammate are uneven: the small side gets pulled toward the old level and the big side doesn't. His own season is his current level, so the pull can only narrow a gap. <strong>Raw</strong> is one click away when you want exactly what happened.</p>
+
+  <h2 id="wowy-test">How it was tested</h2>
+  <p>On December 14, 2026 I wrote down the cushions to try, how to pick them and how to judge them, before computing any results. Each season is cut into alternating two-week blocks, giving two halves with the same mix of opponents. For every pair with at least 100 possessions each way in both halves, I compared one half's shrunk change with the other half's raw change: about 21,000 player-teammate splits. Cushions were picked on 2021-22 to 2023-24 (2020-21 left out: shortened season, few fans) and checked on 2024-25 and 2025-26, which I didn't look at until the picks were fixed.</p>
+  <p><strong>Shrinking won for every stat</strong>: shrunk changes predicted the other half better than raw ones, with the margin of error clear of zero. That's why the page opens on Shrunk.</p>
+  <p><strong>The bigger finding: a teammate changes <em>what</em> a player does, not how well he shoots.</strong> Changes in volume, shot diet and role repeat from one half of a season to the other. Changes in shooting percentages don't:</p>
+  <div style="overflow-x:auto"><table class="vtbl">
+    <tr><th>Stat</th><th>Held-out correlation</th><th>Status</th></tr>
+    <tr><td>Plays used per 100, USG%</td><td>0.55</td><td>Signal</td></tr>
+    <tr><td>Shot attempts per 100 (all, each zone, 3PA, FTA)</td><td>0.15 to 0.46</td><td>Signal</td></tr>
+    <tr><td>Points per 100</td><td>0.30</td><td>Signal</td></tr>
+    <tr><td>Fouls drawn, assists per 100</td><td>0.25 to 0.26</td><td>Signal</td></tr>
+    <tr><td>Corner 3, 3PA, rim, paint, above-the-break 3 and mid-range frequency; assisted frequency</td><td>0.12 to 0.25</td><td>Signal</td></tr>
+    <tr><td>Adj NetRtg (the default sort)</td><td>0.20</td><td>Signal</td></tr>
+    <tr><td>Turnovers, defensive rebounds per 100; ORtg; defensive rebound %</td><td>0.14 to 0.18</td><td>Signal</td></tr>
+    <tr><td>Free-throw rate, DRtg, fouls, offensive rebound %, turnover %</td><td>0.05 to 0.09</td><td>Weak</td></tr>
+    <tr><td>TS%, eFG%, 3P%, FT%, FG% in every zone, steals, blocks, offensive rebounds per 100</td><td>under 0.05</td><td>Noisy</td></tr>
+  </table></div>
+  <p>So "he shoots better next to X" can't be told apart from luck within a season, but "X gets him more corner 3s" can. Noisy stats are still shown, in grey, with no confidence labels, and they can't be used to sort League View. Weak stats carry a tag: their "likely real" changes kept their direction only 54% to 60% of the time, against 60% to 88% (mostly over 64%) for the signal stats (50% is a coin flip).</p>
+  <p>The full plan, the results for every stat and every change made since are in the <a href="wowy-test-plan.html">WOWY Viewer test plan</a>. The code is in <a href="https://github.com/scottperfecto/impactnba/tree/main/research/wowy">research/wowy</a>.</p>
+
+  <h2 id="wowy-labels">How sure is each change?</h2>
+  <p>Each change is compared with its margin of error, worked out from the chances on each side: <strong>likely real</strong> when it's at least twice the margin (shown bold), <strong>maybe</strong> at one to two times, and <strong>too early</strong> under once (faded). Under 100 possessions on either side, a change gets <strong>too few</strong> instead of a label: date, quarter and opponent filters can cut a split down to a handful of possessions, where the margin-of-error formula stops being trustworthy. The margins are approximations, binomial for frequencies and Poisson for per-100 counts.</p>
+
+  <h2 id="wowy-limits">Limits, honestly</h2>
+  <ul>
+    <li><strong>With and without aren't random.</strong> A teammate's minutes without a star are often against bench units, in blowouts or in a different role. The Adj ratings account for opposing lineups and shooting luck; the player stats don't. A split describes what happened, not what would happen if you moved the minutes around.</li>
+    <li><strong>No tracking stats.</strong> Touches, drives, passes and closest-defender data aren't in play-by-play, and no source I found splits them by lineup for current seasons.</li>
+    <li><strong>Two seasons for now.</strong> The test used 2020s data back to 2021-22, but the page shows 2025-26 and 2026-27.</li>
+    <li><strong>Pairs, not causes.</strong> When two teammates always play together, their effects can't be pulled apart. That's what IMPACT is for.</li>
+  </ul>
+
+  <h2 id="wowy-credits">Credits</h2>
+  <p>Data: <a href="https://www.pbpstats.com">pbpstats</a> (Darryl Blackport), from NBA.com play-by-play. With-or-without tools came before this one, and I looked closely at each: the <a href="https://www.pbpstats.com/wowy/nba">pbpstats WOWY tool</a>, <a href="https://databallr.com/wowy_legacy/leaders">DataBallr's WOWY combos</a> (with padding and a three-point luck slider), and HoopologyViz's teammate on/off view, which shaped Team View. What this one adds is the league-wide list, both directions for every pair, IMPACT's adjustments on the team ratings, and shrinking tested on past seasons.</p>
+  </div>
   <h2 id="author">About the author</h2>
   <div class="bio"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg>
   <p style="margin:0"><strong style="color:var(--ink)">Scott Perfecto</strong> is an economist and operations executive based in Hawaii and a longtime NBA analytics junkie. Follow him on X at <a href="https://x.com/beermonkey">@beermonkey</a>.</p></div>
@@ -492,7 +557,7 @@ w_D(P,T) = DefPoss(P &amp; T on) × max( |DRtg(team) − DRtg(team, T off)| , 2 
   const show=id=>{tabs.forEach(t=>{const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});};
   tabs.forEach(t=>t.addEventListener('click',()=>{const id=t.getAttribute('aria-controls');show(id);history.replaceState(null,'',id==='v30'?location.pathname:'#'+id);scrollTo({top:document.querySelector('.vtabs').offsetTop-12});}));
   tabs.forEach((t,i)=>t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();n.click();}}));
-  if(location.hash==='#v20')show('v20'); else if(location.hash==='#v12')show('v12');
+  if(location.hash==='#v20')show('v20'); else if(location.hash==='#v12')show('v12'); else if(location.hash.startsWith('#wowy'))show('wowy');
 }
 </script>
 </body>
