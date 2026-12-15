@@ -205,7 +205,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   <div class="key" id="key">
     <p><b>Shrunk</b> pulls each side of a split toward the player's own season: more for small samples, and more for stats that bounce around. How much is set for each stat by a test on past seasons. <b>Raw</b> shows exactly what happened. <a href="#how">More</a></p>
     <p class="kl">How sure is each change? <span><b class="lrk">Bold</b>: likely real, at least twice its margin of error</span><span>Regular: maybe, 1 to 2 times</span><span class="tek">Faded: too early, under 1 time</span><span class="nzk">Grey: noisy stat, no label</span></p>
-    <p class="kl"><span><button class="tag noisy" type="button" data-pop="noisy">noisy</button> <button class="tag weak" type="button" data-pop="weak">weak</button> tap a tag for what it means</span><span>Change = with minus without; shares and percentages in percentage points; hover a cell for both sides</span></p>
+    <p class="kl"><span><button class="tag noisy" type="button" data-pop="noisy">noisy</button> <button class="tag weak" type="button" data-pop="weak">weak</button> tap a tag for what it means</span><span>Change = with minus without; frequencies and percentages in percentage points; hover a cell for both sides</span></p>
   </div>
   <p class="msg" id="xmsg" role="status"></p>
   <div class="meta"><span id="count">Loading…</span><span>Tap a pair for every split</span></div>
@@ -243,8 +243,8 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     fg3_pct: ["3-point %", "3P%", x => x[C.fg3m], x => x[C.fg3a], "p", "pp"],
     ft_pct: ["Free-throw %", "FT%", x => x[C.ftm], x => x[C.fta], "p", "pp"],
     ft_rate: ["Free throws per 100 shots", "FT rate", x => x[C.fta], x => x[C.fga], "r", "pp"],
-    fg3a_share: ["Share of shots that are 3s", "3PA share", x => x[C.fg3a], x => x[C.fga], "p", "pp"],
-    assisted_share: ["Share of makes assisted", "Assisted", x => x[C.astd], x => x[C.fgm], "p", "pp"],
+    fg3a_share: ["3PA frequency (share of shots that are 3s)", "3PA freq", x => x[C.fg3a], x => x[C.fga], "p", "pp"],
+    assisted_share: ["Assisted frequency (share of makes assisted)", "Assisted freq", x => x[C.astd], x => x[C.fgm], "p", "pp"],
     ast_per100: ["Assists", "AST", x => x[C.ast], x => x[C.offp], "r", "100"],
     tov_per100: ["Turnovers", "TOV", x => x[C.tov], x => x[C.offp], "r", "100"],
     tov_pct: ["Turnover % of plays", "TOV%", x => x[C.tov], x => x[C.fga] + 0.44 * x[C.fta] + x[C.tov], "p", "pp"],
@@ -266,7 +266,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   });
   ZN.forEach(z => {
     S[z + "_fga_per100"] = [`Shot attempts: ${ZL[z]}`, `${ZL[z]} FGA`, x => x[C[z + "_a"]], x => x[C.offp], "r", "100"];
-    S[z + "_share"] = [`Share of shots: ${ZL[z]}`, `${ZL[z]} share`, x => x[C[z + "_a"]], x => x[C.fga], "p", "pp"];
+    S[z + "_share"] = [`${ZL[z]} frequency (share of shots)`, `${ZL[z]} freq`, x => x[C[z + "_a"]], x => x[C.fga], "p", "pp"];
     S[z + "_fg_pct"] = [`FG% ${ZL[z]}`, `${ZL[z]} FG%`, x => x[C[z + "_m"]], x => x[C[z + "_a"]], "p", "pp"];
   });
   const PAIR = "pair_actual_net";
@@ -280,7 +280,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     // Overview holds only stats whose changes repeated in the shrinkage test (no noisy or weak stats)
     overview: ["Overview", [PAIR, "pts_per100", "usage_per100", "fga_per100", "rim_share", "corner3_share", "fg3a_share", "assisted_share", "ast_per100", "tov_per100", "fouls_drawn_per100"]],
     scoring: ["Scoring", ["pts_per100", "usage_per100", "ts_pct", "efg_pct", "fg3_pct", "ft_pct", "ft_rate", "fouls_drawn_per100"]],
-    zones: ["Shot shares", ["rim_share", "paint_share", "mid_share", "corner3_share", "above3_share", "fg3a_share", "assisted_share", "rim_fg_pct", "paint_fg_pct", "mid_fg_pct", "corner3_fg_pct", "above3_fg_pct"]],
+    zones: ["Shot frequency", ["rim_share", "paint_share", "mid_share", "corner3_share", "above3_share", "fg3a_share", "assisted_share", "rim_fg_pct", "paint_fg_pct", "mid_fg_pct", "corner3_fg_pct", "above3_fg_pct"]],
     counts: ["Shot counts", ["fga_per100", "rim_fga_per100", "paint_fga_per100", "mid_fga_per100", "corner3_fga_per100", "above3_fga_per100", "fg3a_per100", "fta_per100"]],
     box: ["Box score", ["pts_per100", "ast_per100", "tov_per100", "oreb_per100", "dreb_per100", "stl_per100", "blk_per100", "pf_per100", "fouls_drawn_per100", "tov_pct", "oreb_pct", "dreb_pct"]],
     advanced: ["Advanced", [PAIR, "pair_actual_o", "pair_actual_d", "on_net_raw", "on_ortg_raw", "on_drtg_raw"]],
@@ -403,7 +403,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 
   // ---- pair detail ----
   function pairDetail(o) {
-    const x = o.x, groups = [["Overview", PRESETS.overview[1]], ["Scoring", ["efg_pct", "fg3_pct", "ft_pct", "ft_rate"]], ["Shot shares", PRESETS.zones[1]], ["Shot counts", PRESETS.counts[1]], ["Box score", PRESETS.box[1]], ["Advanced", ["pair_actual_o", "pair_actual_d", "on_net_raw", "on_ortg_raw", "on_drtg_raw"]]];
+    const x = o.x, groups = [["Overview", PRESETS.overview[1]], ["Scoring", ["efg_pct", "fg3_pct", "ft_pct", "ft_rate"]], ["Shot frequency", PRESETS.zones[1]], ["Shot counts", PRESETS.counts[1]], ["Box score", PRESETS.box[1]], ["Advanced", ["pair_actual_o", "pair_actual_d", "on_net_raw", "on_ortg_raw", "on_drtg_raw"]]];
     const seen = new Set(); const secs = [];
     let html = "";
     for (const [g, ks] of groups) {
@@ -419,7 +419,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
         cellStyle: rr.map(([k, v]) => { const s_ = status(k), l = zlab(v); const c3 = s_ === "noisy" ? "nz" : l === "likely real" ? "lr" : l === "too early" ? "te" : ""; return ["", "", "", c3, ""]; }) });
     }
     st.pair = { title: `${x.nb} with and without ${x.na}`, sub: `${x.team} · ${st.season} · ${Math.round(x.pon)} possessions with, ${Math.round(x.poff)} without · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}`, sections: secs,
-      after: `Change = with minus without. Shares and percentages in percentage points. Noisy stats show no labels; weak stats' labels are less reliable. NET-IMPACT: team's adjusted net rating, both on, minus the player on and the teammate off.${st.mode === "shrunk" ? " For NET-, O- and D-IMPACT the with and without columns are unshrunk and only the change is pulled toward zero; for the other stats both sides are pulled toward his season." : ""}` };
+      after: `Change = with minus without. Frequencies and percentages in percentage points. Noisy stats show no labels; weak stats' labels are less reliable. NET-IMPACT: team's adjusted net rating, both on, minus the player on and the teammate off.${st.mode === "shrunk" ? " For NET-, O- and D-IMPACT the with and without columns are unshrunk and only the change is pulled toward zero; for the other stats both sides are pulled toward his season." : ""}` };
     $("dlg").innerHTML = `<div class="hd"><div><h3 id="pd-h">${esc(x.nb)} with and without ${esc(x.na)}</h3>
       <p class="cs">${esc(x.team)} · ${st.season} · ${Math.round(x.pon).toLocaleString()} possessions with ${esc(x.na)} (${x.g[0]} games), ${Math.round(x.poff).toLocaleString()} without (${x.g[1]} games) · ${st.mode === "shrunk" ? "shrunk toward his season" : "raw"} · counts ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}</p></div>
       <button class="btn" id="pdx" type="button" aria-label="Close">Close</button></div>
@@ -448,7 +448,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       sortCol: sc, sortMark: st.sdir === "asc" ? " ▲" : st.sdir === "size" ? " ▼ size" : " ▼",
       tags: [, , , , ...ks.map(k => status(k) === "signal" ? "" : status(k))],
       cellStyle: st.view.slice(0, 15).map(o => ["", "", "", "", ...ks.map(k => styleOf(k, o.v[k]))]),
-      after: "Change = with minus without, shares and percentages in percentage points. Bold: likely real (at least twice its margin of error). Regular: maybe. Faded: too early. Grey: noisy stat, no label. WEAK: labels less reliable.",
+      after: "Change = with minus without, frequencies and percentages in percentage points. Bold: likely real (at least twice its margin of error). Regular: maybe. Faded: too early. Grey: noisy stat, no label. WEAK: labels less reliable.",
       rows: st.view.map(o => [`${o.x.na} → ${o.x.nb}`, o.x.team, Math.round(o.x.pon), Math.round(o.x.poff), ...ks.map(k => o.v[k] ? o.v[k].chg : null)]) };
   }
 
