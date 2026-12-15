@@ -1,0 +1,26 @@
+{
+"season": "2026-27",
+"fails": {},
+"repairs": {
+"0022600085": [
+"events sorted by NBA.com order number"
+],
+"0022600009": [
+"period 2 starters for team 1610612759 set from substitution events",
+"period 2 starters for team 1610612745 set from substitution events"
+],
+"0022600186": [
+"period 5 starters for team 1610612748 set from substitution events"
+],
+"0022600193": [
+"period 5 starters for team 1610612753 set from substitution events"
+],
+"0022600272": [
+"events sorted by NBA.com order number",
+"period start moved ahead of pre-tip events"
+],
+"0022600299": [
+"period 4 starters for team 1610612741 set from substitution events"
+]
+}
+}
