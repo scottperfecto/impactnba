@@ -38,14 +38,20 @@ if __name__ == "__main__":
     abbr, games = {}, collections.defaultdict(list)
     tot = collections.defaultdict(lambda: np.zeros(len(W.COLS))); on = collections.defaultdict(lambda: np.zeros(len(W.COLS)))
     adj_out = collections.defaultdict(dict)
+    gp, gon, gmix = collections.Counter(), collections.Counter(), collections.Counter()
     for g in G:
         f = f"{out}/g/{g[0]}.json"
         if not os.path.exists(f): continue
         E = json.load(open(f))["e"]; tids = sorted({e[1] for e in E})
         if len(tids) != 2: continue
         # team id -> abbreviation, from the boxscore pairing of the two teams in this game
+        U, I = collections.defaultdict(set), {}
         for e in E:
             per, t, lu, lo, pl, vs = e
+            ids_ = lu.split("-")
+            if len(ids_) == 5 and lo.get("OffPoss", 0) + lo.get("DefPoss", 0) > 0:
+                for b in ids_:
+                    U[(t, b)] |= set(ids_); I[(t, b)] = I[(t, b)] & set(ids_) if (t, b) in I else set(ids_)
             ad = adj.get(f"{g[0]}|{per}|{t}|{lu}")
             if ad: adj_out[t][f"{g[0]}|{per}|{lu}"] = ad
             ids = lu.split("-")
@@ -57,6 +63,10 @@ if __name__ == "__main__":
                 for x in ids:
                     if x != b: on[(t, b, x)] += v
         for t in tids: games[t].append(g)
+        for (t, b), u in U.items():          # games each pair played together, and games he played without the teammate
+            gp[(t, b)] += 1
+            for x in u - {b}: gon[(t, b, x)] += 1
+            for x in u - I[(t, b)]: gmix[(t, b, x)] += 1
     for t, gl in games.items():
         common = None
         for g in gl: common = {g[2], g[3]} if common is None else common & {g[2], g[3]}
@@ -74,9 +84,12 @@ if __name__ == "__main__":
     json.dump(meta, open(f"{out}/meta.json", "w"), separators=(",", ":"))
     r = lambda v: [round(float(x), 2) for x in v]
     poss = lambda v: (v[W.C["offp"]] + v[W.C["defp"]]) / 2
-    league = {"season": s, "cols": W.COLS, "tot": {f"{abbr[t]}|{b}": r(v) for (t, b), v in tot.items()}, "on": {}}
+    league = {"season": s, "cols": W.COLS, "tot": {f"{abbr[t]}|{b}": r(v) for (t, b), v in tot.items()}, "on": {}, "g": {}}
     for (t, b, x), v in on.items():
-        if poss(v) >= MIN_POSS and poss(tot[(t, b)] - v) >= MIN_POSS: league["on"][f"{abbr[t]}|{b}|{x}"] = r(v)
+        if poss(v) >= MIN_POSS and poss(tot[(t, b)] - v) >= MIN_POSS:
+            k = f"{abbr[t]}|{b}|{x}"; league["on"][k] = r(v)
+            # games with the teammate on at some point; games with some time without him (he missed it, or sat)
+            league["g"][k] = [gon[(t, b, x)], gp[(t, b)] - gon[(t, b, x)] + gmix[(t, b, x)]]
     json.dump(league, open(f"{out}/league.json", "w"), separators=(",", ":"))
     n = len(glob.glob(f"{out}/g/*.json"))
     print(s, "games", n, "teams", len(games), "players", len(tot), "League View pairs", len(league["on"]),

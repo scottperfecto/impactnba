@@ -171,7 +171,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
 .tscroll{overflow-x:auto;overflow-y:hidden;height:14px;margin:0 0 4px;scrollbar-color:var(--mut) transparent}.tscroll::-webkit-scrollbar{height:10px}.tscroll::-webkit-scrollbar-thumb{background:var(--mut);border-radius:5px}.tscroll::-webkit-scrollbar-track{background:var(--line);border-radius:5px}.tscroll>div{height:1px}.pager{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:13px;color:var(--mut);margin:8px 2px}.pager .btn{min-height:36px}.pager .btn:disabled{opacity:.4;cursor:default}
 .tag{font:600 10px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-left:4px;background:var(--bg);color:var(--mut);cursor:pointer;vertical-align:1px}
 .tag.weak{color:#b07400;border-color:#e3c27a}
-td.lr{font-weight:700}td.te{opacity:.55}td.nz{color:var(--mut)!important}.nzk{color:var(--mut)}
+td.lr{font-weight:700}td.te{opacity:.55}td.nz{color:var(--mut)!important}.nzk{color:var(--mut)}.key{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0 0;font-size:13px;color:var(--mut)}.key p{margin:0}.key b{color:var(--ink)}.kl{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px!important}.lrk{font-weight:700}.tek{opacity:.55}.th-size{font-size:10px;color:var(--mut);margin-left:2px}
 .arr{color:var(--mut);font-weight:400}
 .pop{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:10px 12px;border-radius:8px;box-shadow:0 8px 24px rgba(6,34,46,.25)}
 #t th[data-k]{cursor:pointer}
@@ -186,7 +186,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 <section class="band"><div class="wrap">
   <div class="top"><a class="brand" href="./" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="./">IMPACT</a><a href="wowy.html" aria-current="page">WOWY<span class="lg"> Viewer</span></a><a href="about.html">Methodology</a><a href="blog/">Blog</a><button class="thm" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></nav></div>
   <h1>WOWY Viewer</h1>
-  <p class="sub">How one player changes a teammate's game, with him on the floor and without him, next to what the team did in those minutes. Every split is pulled toward the player's own season so small samples can't fake a big change.</p>
+  <p class="sub">How one player changes a teammate's game, with him on the floor and without him, next to what the team did in those minutes.</p>
 
   <div class="ctrl">
     <label>Season<select id="season"><option value="2026-27">2026-27</option><option value="2025-26">2025-26</option></select></label>
@@ -194,7 +194,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     <label class="grow">Player<input id="q" type="search" placeholder="Find a player" autocomplete="off"></label>
     <label>Min. possessions<select id="minp" title="Possessions each side, with and without the teammate. The default grows with the season."></select></label>
     <div class="ms"><span class="mslab" id="modelab">Values</span><div class="seg" id="mode" role="group" aria-labelledby="modelab"><button type="button" data-m="shrunk" aria-pressed="true">Shrunk</button><button type="button" data-m="raw" aria-pressed="false">Raw</button></div></div>
-    <div class="ms"><span class="mslab" id="ratelab">Counts</span><div class="seg" id="rate" role="group" aria-labelledby="ratelab"><button type="button" data-r="100" aria-pressed="true"><span class="lg">Per </span>100</button><button type="button" data-r="36" aria-pressed="false"><span class="lg">Per </span>36</button></div></div>
+    <div class="ms"><span class="mslab" id="ratelab">Counts</span><div class="seg" id="rate" role="group" aria-labelledby="ratelab"><button type="button" data-r="100" aria-pressed="true"><span class="lg">Per </span>100</button><button type="button" data-r="36" aria-pressed="false"><span class="lg">Per </span>36</button><button type="button" data-r="game" aria-pressed="false"><span class="lg">Per </span>game</button><button type="button" data-r="tot" aria-pressed="false">Total<span class="lg">s</span></button></div></div>
   </div>
 
   <div class="tabs">
@@ -202,15 +202,18 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     <div class="seg" id="preset" role="group" aria-label="Columns"></div>
     <div class="acts" aria-label="Snapshot"><button class="btn" data-x="copyimg" data-s="view" type="button">Copy<span class="sm"> image</span></button><button class="btn" data-x="copy" data-s="view" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="view" type="button" hidden>CSV</button><button class="btn dl" data-x="png" data-s="view" type="button" hidden>Image</button></div>
   </div>
+  <div class="key" id="key">
+    <p><b>Shrunk</b> pulls each side of a split toward the player's own season: more for small samples, and more for stats that bounce around. How much is set for each stat by a test on past seasons. <b>Raw</b> shows exactly what happened. <a href="#how">More</a></p>
+    <p class="kl"><span><b class="lrk">+2.0</b> likely real</span><span>+2.0 maybe</span><span class="tek">+2.0 too early</span><span class="nzk">+2.0 noisy stat, no labels</span><span><button class="tag noisy" type="button" data-pop="noisy">noisy</button> <button class="tag weak" type="button" data-pop="weak">weak</button> tap a tag for what it means</span><span>Change = with minus without; shares in percentage points; hover a cell for both sides</span></p>
+  </div>
   <p class="msg" id="xmsg" role="status"></p>
   <div class="meta"><span id="count">Loading…</span><span>Tap a pair for every split</span></div>
   <div id="league"><div class="pager" id="pgt" hidden></div><div class="scroll"><table id="t"><thead id="th"></thead><tbody id="tb"><tr><td class="empty">Loading…</td></tr></tbody></table></div><div class="pager" id="pgb" hidden></div></div>
   <div id="teamv" hidden><div class="scroll"><div class="empty">Team View is next: pick one or more players on a team and see their splits with each teammate, with the team as the top row.</div></div></div>
-  <p class="mnote" id="legend"></p>
 </div></section>
 
 <section class="band"><div class="wrap notes">
-  <div><h2>How to read it</h2><p>Each row is a pair: the first name is the teammate, the second is the player whose numbers change. Change = the player's number with the teammate on the floor minus without him. NET-IMPACT change is the team's adjusted net rating with both on minus with the player on and the teammate off (per 100; shooting luck and opposing lineups adjusted, as in Actual IMPACT).</p></div>
+  <div id="how"><h2>How to read it</h2><p>Each row is a pair: the first name is the teammate, the second is the player whose numbers change. Change = the player's number with the teammate on the floor minus without him. NET-IMPACT change is the team's adjusted net rating with both on minus with the player on and the teammate off (per 100; shooting luck and opposing lineups adjusted, as in Actual IMPACT).</p></div>
   <div><h2>Shrunk or raw</h2><p>Shrunk pulls each side toward the player's own season, by an amount set for each stat by a split-half test on past seasons. Raw shows exactly what happened. Bold changes are likely real (at least twice their margin of error), faded ones are too early to tell.</p></div>
   <div><h2>Weak and noisy stats</h2><p>Shooting percentages, steals and blocks change with a teammate in ways that don't repeat from one half of a season to the other, so they show no confidence labels. Weak stats repeat a little; read their labels with care. <a href="about.html">Methodology</a></p></div>
 </div></section>
@@ -224,7 +227,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const track = (name, title) => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: name, title: title || name, event: true }); } catch (e) {} };
   const PG = 50;   // rows per page
-  const st = { season: "2026-27", team: "", q: "", minp: 100, minAuto: true, page: 0, mode: "shrunk", rate: "100", preset: "overview", sort: "pair_actual_net", dir: -1, data: {} };
+  const st = { season: "2026-27", team: "", q: "", minp: 100, minAuto: true, page: 0, mode: "shrunk", rate: "100", preset: "overview", sort: "pair_actual_net", sdir: "size", data: {} };
 
   // ---- stats (same definitions as the shrinkage test; research/wowy/shrink_test.py) ----
   let C = {};
@@ -281,7 +284,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   const sub = (a, b) => a.map((x, i) => x - b[i]);
 
   // one stat for one pair: {on, off, chg, se} in display units (shrunk or raw)
-  function stat(k, on, off, tot) {
+  function stat(k, on, off, tot, g) {
     const shrunk = st.mode === "shrunk";
     if (k === PAIR || k === "pair_actual_o" || k === "pair_actual_d") {
       if (on[C.t_offp] <= 0 || on[C.t_defp] <= 0 || off[C.t_offp] <= 0 || off[C.t_defp] <= 0) return null;
@@ -292,7 +295,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       return { on: a[0], off: a[1], chg: (a[0] - a[1]) * f, se };
     }
     if (k === "on_net_raw") {
-      const o = stat("on_ortg_raw", on, off, tot), d = stat("on_drtg_raw", on, off, tot);
+      const o = stat("on_ortg_raw", on, off, tot, g), d = stat("on_drtg_raw", on, off, tot, g);
       if (!o || !d) return null;
       return { on: o.on - d.on, off: o.off - d.off, chg: o.chg - d.chg, se: Math.hypot(o.se, d.se) };
     }
@@ -304,11 +307,13 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     const v = kind === "p" ? p * (1 - p) : Math.max(p, 1e-9);
     let se = Math.sqrt(v / no * (no / (no + K)) ** 2 + v / nf * (nf / (nf + K)) ** 2);
     // display scale: shares and ratings per 100; per-possession counts per 100 possessions or per 36 minutes
-    const per = vec => unit === "100" && st.rate === "36" && vec[C.sec] > 0 ? 2160 * (S[k][3](vec)) / vec[C.sec] : 100;
-    const mo = per(on), mf = per(off);
-    return { on: so * mo, off: sf * mf, chg: so * mo - sf * mf, se: se * (mo + mf) / 2 };
+    // per 36: chances (possessions) per 36 minutes; per game: per game played that way; totals: all of them
+    const per = (vec, games) => unit !== "100" || st.rate === "100" ? 100 : st.rate === "36" ? (vec[C.sec] > 0 ? 2160 * ch(vec) / vec[C.sec] : NaN) : st.rate === "game" ? (games > 0 ? ch(vec) / games : NaN) : ch(vec);
+    const mo = per(on, g && g[0]), mf = per(off, g && g[1]);
+    // the label comes from the per-chance rates, so it doesn't depend on per 36, per game or totals
+    return { on: so * mo, off: sf * mf, chg: so * mo - sf * mf, se: se * (mo + mf) / 2, z: (so - sf) / Math.max(se, 1e-12) };
   }
-  const zlab = r => { if (!r) return ""; const z = Math.abs(r.chg) / Math.max(r.se, 1e-9); return z >= 2 ? "likely real" : z >= 1 ? "maybe" : "too early"; };
+  const zlab = r => { if (!r) return ""; const z = Math.abs(r.z != null ? r.z : r.chg / Math.max(r.se, 1e-9)); return z >= 2 ? "likely real" : z >= 1 ? "maybe" : "too early"; };
   const fmt = (v, d = 1, sign = true) => v == null || !isFinite(v) ? "–" : (sign && v > 0 ? "+" : "") + v.toFixed(d);
   const good = (k, v) => LOWER_BETTER.has(k) ? v < 0 : v > 0;
 
@@ -326,13 +331,13 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     C = {}; meta.cols.forEach((c, i) => C[c] = i);
     rows = Object.entries(league.on).map(([key, on]) => {
       const [team, b, a] = key.split("|"); const tot = league.tot[`${team}|${b}`]; const off = sub(tot, on);
-      return { team, b, a, on, off, tot, pon: poss(on), poff: poss(off), nb: meta.players[b] || b, na: meta.players[a] || a };
+      return { team, b, a, on, off, tot, g: (league.g || {})[key] || [0, 0], pon: poss(on), poff: poss(off), nb: meta.players[b] || b, na: meta.players[a] || a };
     });
-    // default minimum: 6 possessions per team game played, in steps of 50, between 100 and 500
+    // default minimum: 20 possessions per team game played, in steps of 50, between 100 and 1,000
     const gp = Math.max(0, ...Object.values(meta.teams).map(t => t.games.length));
-    const auto = Math.max(100, Math.min(500, Math.round(6 * gp / 50) * 50));
+    const auto = Math.max(100, Math.min(1000, Math.round(20 * gp / 50) * 50));
     if (st.minAuto) st.minp = auto;
-    const opts = [...new Set([100, 200, 300, 500, 800, auto, st.minp])].sort((a, b) => a - b);
+    const opts = [...new Set([100, 200, 300, 500, 800, 1000, auto, st.minp])].sort((a, b) => a - b);
     $("minp").innerHTML = opts.map(v => `<option value="${v}"${v === st.minp ? " selected" : ""}>${v}${v === auto ? " (default)" : ""}</option>`).join("");
     const teams = Object.keys(meta.teams).sort();
     $("team").innerHTML = `<option value="">All teams</option>` + teams.map(t => `<option${t === st.team ? " selected" : ""}>${t}</option>`).join("");
@@ -359,24 +364,27 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     if (!st.data.meta) return;
     $("preset").innerHTML = Object.entries(PRESETS).map(([k, [n]]) => `<button type="button" data-p="${k}" aria-pressed="${k === st.preset}">${n}</button>`).join("");
     const ks = cols();
-    if (!ks.includes(st.sort) && st.sort !== "pon" && st.sort !== "poff") st.sort = ks[0];
-    let r = filtered().map(x => ({ x, v: Object.fromEntries(ks.map(k => [k, stat(k, x.on, x.off, x.tot)])) }));
-    const key = o => st.sort === "pon" ? o.x.pon : st.sort === "poff" ? o.x.poff : o.v[st.sort] ? Math.abs(o.v[st.sort].chg) : -1;
+    if (!ks.includes(st.sort) && st.sort !== "pon" && st.sort !== "poff") { st.sort = ks[0]; st.sdir = "size"; }
+    let r = filtered().map(x => ({ x, v: Object.fromEntries(ks.map(k => [k, stat(k, x.on, x.off, x.tot, x.g)])) }));
+    const val = o => st.sort === "pon" ? o.x.pon : st.sort === "poff" ? o.x.poff : o.v[st.sort] && isFinite(o.v[st.sort].chg) ? o.v[st.sort].chg : null;
+    const key = o => { const v = val(o); return v == null ? -Infinity : st.sdir === "size" ? Math.abs(v) : st.sdir === "asc" ? -v : v; };
     r.sort((a, b) => key(b) - key(a));
     st.view = r;
-    const sortAttr = k => k === st.sort ? ` aria-sort="descending"` : "";
-    $("th").innerHTML = `<tr><th class="l">#</th><th class="l">Teammate → player</th><th class="l opt">Team</th><th data-k="pon"${sortAttr("pon")}>Poss with</th><th data-k="poff" class="opt"${sortAttr("poff")}>Poss without</th>${ks.map(k => `<th data-k="${k}"${sortAttr(k)} title="${esc(label(k))}">${esc(short(k))}${tag(k)}</th>`).join("")}</tr>`;
-    const sig = [st.season, st.team, st.q, st.minp, st.preset, st.sort, r.length].join("|");
+    const sortAttr = k => k === st.sort ? ` aria-sort="${st.sdir === "asc" ? "ascending" : "descending"}"` : "";
+    const sizeTag = k => k === st.sort && st.sdir === "size" ? `<span class="th-size">size</span>` : "";
+    $("th").innerHTML = `<tr><th class="l">#</th><th class="l">Teammate → player</th><th class="l opt">Team</th><th data-k="pon"${sortAttr("pon")}>Poss with</th><th data-k="poff" class="opt"${sortAttr("poff")}>Poss without</th>${ks.map(k => `<th data-k="${k}"${sortAttr(k)} title="${esc(label(k))}: click to sort high to low, again for low to high, again by size of change">${esc(short(k))}${sizeTag(k)}${tag(k)}</th>`).join("")}</tr>`;
+    const sig = [st.season, st.team, st.q, st.minp, st.preset, st.sort, st.sdir, r.length].join("|");
     if (sig !== st.sig) { st.sig = sig; st.page = 0; }
     const pgf = bottom => p => { st.page = p; render(); if (bottom) $("league").scrollIntoView({ block: "start" }); };
     st.page = TT.pager($("pgt"), r.length, st.page, PG, pgf(false)); TT.pager($("pgb"), r.length, st.page, PG, pgf(true));
     const off = st.page * PG, shown = r.slice(off, off + PG);
     $("tb").innerHTML = shown.length ? shown.map((o, i) => `<tr class="row" tabindex="0" data-i="${off + i}"><td class="l rk">${off + i + 1}</td><td class="l name">${esc(o.x.na)} <span class="arr">→</span> ${esc(o.x.nb)}</td><td class="l opt">${o.x.team}</td><td>${Math.round(o.x.pon).toLocaleString()}</td><td class="opt">${Math.round(o.x.poff).toLocaleString()}</td>${ks.map(k => cell(k, o.v[k])).join("")}</tr>`).join("")
       : `<tr><td colspan="${5 + ks.length}" class="empty">No pairs match these filters.</td></tr>`;
-    const unit = st.rate === "36" ? "counts per 36 minutes" : "counts per 100 possessions";
-    $("count").textContent = `${r.length.toLocaleString()} pairs · ${st.season} · ${st.mode === "shrunk" ? "shrunk" : "raw"} · ${unit} · sorted by size of change`;
+    const unit = { "100": "counts per 100 possessions", "36": "counts per 36 minutes", game: "counts per game", tot: "count totals" }[st.rate];
+    const sname = st.sort === "pon" ? "possessions with" : st.sort === "poff" ? "possessions without" : short(st.sort);
+    const how = st.sort === "pon" || st.sort === "poff" ? (st.sdir === "asc" ? "fewest first" : "most first") : st.sdir === "size" ? "biggest change either way" : st.sdir === "asc" ? "lowest first" : "highest first";
+    $("count").textContent = `${r.length.toLocaleString()} pairs · ${st.season} · ${st.mode === "shrunk" ? "shrunk" : "raw"} · ${unit} · sorted by ${sname}, ${how}`;
     tsT();
-    $("legend").innerHTML = `<b>Bold</b> = likely real · normal = maybe · faded = too early · <span class="nzk">grey</span> = noisy stat (no labels). Shares and percentages are in percentage points. Hover a cell for the with and without values.`;
   }
 
   // ---- pair detail ----
@@ -386,7 +394,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     let html = "";
     for (const [g, ks] of groups) {
       const list = ks.filter(k => !seen.has(k)); list.forEach(k => seen.add(k));
-      const rr = list.map(k => [k, stat(k, x.on, x.off, x.tot)]).filter(([, v]) => v);
+      const rr = list.map(k => [k, stat(k, x.on, x.off, x.tot, x.g)]).filter(([, v]) => v);
       html += `<tr class="sec"><td class="l" colspan="5">${g}</td></tr>` + rr.map(([k, v]) => {
         const s = status(k), lab = s === "noisy" ? "noisy" : zlab(v);
         return `<tr><td class="l">${esc(label(k))}${tag(k)}</td><td>${fmt(v.on, 1, false)}</td><td>${fmt(v.off, 1, false)}</td><td class="${good(k, v.chg) ? "p" : "n"}${lab === "likely real" ? " lr" : ""}">${fmt(v.chg)}</td><td class="l cs0">${lab}</td></tr>`;
@@ -394,10 +402,10 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       secs.push({ title: g, headers: [g, "With", "Without", "Change", "Label"], align: "lrrrl", color: [0, 0, 0, 1, 0], dec: [, 1, 1, 1, ],
         rows: rr.map(([k, v]) => [label(k), v.on, v.off, v.chg, status(k) === "noisy" ? "noisy" : zlab(v)]), rowSign: rr.map(([k]) => LOWER_BETTER.has(k) ? -1 : 1) });
     }
-    st.pair = { title: `${x.nb} with and without ${x.na}`, sub: `${x.team} · ${st.season} · ${Math.round(x.pon)} possessions with, ${Math.round(x.poff)} without · ${st.mode} · ${st.rate === "36" ? "per 36 minutes" : "per 100 possessions"}`, sections: secs,
+    st.pair = { title: `${x.nb} with and without ${x.na}`, sub: `${x.team} · ${st.season} · ${Math.round(x.pon)} possessions with, ${Math.round(x.poff)} without · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}`, sections: secs,
       after: `Change = with minus without. Shares and percentages in percentage points. Noisy stats show no labels; weak stats' labels are less reliable. NET-IMPACT: team's adjusted net rating, both on, minus the player on and the teammate off.${st.mode === "shrunk" ? " For NET-, O- and D-IMPACT the with and without columns are unshrunk and only the change is pulled toward zero; for the other stats both sides are pulled toward his season." : ""}` };
     $("dlg").innerHTML = `<div class="hd"><div><h3 id="pd-h">${esc(x.nb)} with and without ${esc(x.na)}</h3>
-      <p class="cs">${esc(x.team)} · ${st.season} · ${Math.round(x.pon).toLocaleString()} possessions with ${esc(x.na)}, ${Math.round(x.poff).toLocaleString()} without · ${st.mode === "shrunk" ? "shrunk toward his season" : "raw"} · counts ${st.rate === "36" ? "per 36 minutes" : "per 100 possessions"}</p></div>
+      <p class="cs">${esc(x.team)} · ${st.season} · ${Math.round(x.pon).toLocaleString()} possessions with ${esc(x.na)} (${x.g[0]} games), ${Math.round(x.poff).toLocaleString()} without (${x.g[1]} games) · ${st.mode === "shrunk" ? "shrunk toward his season" : "raw"} · counts ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}</p></div>
       <button class="btn" id="pdx" type="button" aria-label="Close">Close</button></div>
       <div class="acts" style="margin:0"><button class="btn" data-x="copyimg" data-s="pair" type="button">Copy<span class="sm"> image</span></button><button class="btn" data-x="copy" data-s="pair" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="pair" type="button" ${dlr ? "" : "hidden"}>CSV</button><button class="btn dl" data-x="png" data-s="pair" type="button" ${dlr ? "" : "hidden"}>Image</button></div><p class="msg" id="pmsg" role="status" style="margin:4px 0 8px"></p>
       <div class="scroll"><table class="sumt rec"><thead><tr><th class="l">${esc(x.nb)}</th><th>With</th><th>Without</th><th>Change</th><th class="l">Label</th></tr></thead><tbody>${html}</tbody></table></div>
@@ -414,7 +422,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     if (scope === "pair") return st.pair;
     if (!st.view) return null;
     const ks = cols();
-    return { title: `WOWY Viewer: biggest teammate effects (${PRESETS[st.preset][0]})`, sub: `${st.season} · ${st.team || "all teams"} · ${st.mode} · ${st.rate === "36" ? "per 36 minutes" : "per 100 possessions"} · min ${st.minp} possessions each side`, max: 15,
+    return { title: `WOWY Viewer: biggest teammate effects (${PRESETS[st.preset][0]})`, sub: `${st.season} · ${st.team || "all teams"} · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]} · min ${st.minp} possessions each side`, max: 15,
       headers: ["Teammate → player", "Team", "Poss with", "Poss without", ...ks.map(short)], align: "llrr" + "r".repeat(ks.length),
       color: [0, 0, 0, 0, ...ks.map(k => LOWER_BETTER.has(k) ? -1 : 1)], dec: [, , 0, 0, ...ks.map(() => 1)],
       rows: st.view.map(o => [`${o.x.na} → ${o.x.nb}`, o.x.team, Math.round(o.x.pon), Math.round(o.x.poff), ...ks.map(k => o.v[k] ? o.v[k].chg : null)]) };
@@ -434,7 +442,9 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     const th = e.target.closest("th[data-k]"); if (!th) return;
     const k = th.dataset.k;
     if (status(k) === "noisy") { $("xmsg").textContent = "Noisy stats can't be used to sort the league list."; setTimeout(() => $("xmsg").textContent = "", 3500); return; }
-    st.sort = k; st.dir = -1; render();
+    if (st.sort === k) st.sdir = k === "pon" || k === "poff" ? (st.sdir === "desc" ? "asc" : "desc") : { desc: "asc", asc: "size", size: "desc" }[st.sdir];
+    else { st.sort = k; st.sdir = "desc"; }
+    render();
   });
   $("tb").addEventListener("click", e => { const tr = e.target.closest("tr.row"); if (tr) pairDetail(st.view[+tr.dataset.i]); });
   $("tb").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest("tr.row"); if (tr) { e.preventDefault(); pairDetail(st.view[+tr.dataset.i]); } });
