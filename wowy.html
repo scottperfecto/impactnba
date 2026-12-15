@@ -252,7 +252,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   // unit: "pp" percentage points, "100" per 100 possessions (or per 36 minutes), "rtg" per 100 possessions always
   const S = {
     pts_per100: ["Points", "PTS", x => x[C.pts], x => x[C.offp], "r", "100"],
-    usage_per100: ["Usage (FGA + 0.44 FTA + TOV)", "USG", x => x[C.fga] + 0.44 * x[C.fta] + x[C.tov], x => x[C.offp], "r", "100"],
+    usage_per100: ["Plays used (FGA + 0.44 FTA + TOV)", "Plays", x => x[C.fga] + 0.44 * x[C.fta] + x[C.tov], x => x[C.offp], "r", "100"],
     ts_pct: ["True shooting %", "TS%", x => x[C.pts] / 2, x => x[C.fga] + 0.44 * x[C.fta], "p", "pp"],
     efg_pct: ["Effective FG %", "eFG%", x => x[C.fgm] + 0.5 * x[C.fg3m], x => x[C.fga], "p", "pp"],
     fg3_pct: ["3-point %", "3P%", x => x[C.fg3m], x => x[C.fg3a], "p", "pp"],
@@ -273,6 +273,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     on_drtg_raw: ["Team defensive rating in his minutes (unadjusted; lower is better)", "DRtg", x => x[C.t_ptsa], x => x[C.t_defp], "r", "rtg"],
   };
   Object.assign(S, {
+    usg_pct: ["Usage % (his plays as a share of the team's plays while he's on)", "USG%", x => x[C.fga] + 0.44 * x[C.fta] + x[C.tov], x => x[C.t_fga] + 0.44 * x[C.t_fta] + x[C.t_tov], "p", "pp"],
     fga_per100: ["Shot attempts (FGA)", "FGA", x => x[C.fga], x => x[C.offp], "r", "100"],
     fg3a_per100: ["3-point attempts", "3PA", x => x[C.fg3a], x => x[C.offp], "r", "100"],
     fta_per100: ["Free-throw attempts", "FTA", x => x[C.fta], x => x[C.offp], "r", "100"],
@@ -293,8 +294,8 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   };
   const PRESETS = {
     // Overview holds only stats whose changes repeated in the shrinkage test (no noisy or weak stats)
-    overview: ["Overview", [PAIR, "pts_per100", "usage_per100", "fga_per100", "rim_share", "corner3_share", "fg3a_share", "assisted_share", "ast_per100", "tov_per100", "fouls_drawn_per100"]],
-    scoring: ["Scoring", ["pts_per100", "usage_per100", "ts_pct", "efg_pct", "fg3_pct", "ft_pct", "ft_rate", "fouls_drawn_per100"]],
+    overview: ["Overview", [PAIR, "pts_per100", "usage_per100", "usg_pct", "fga_per100", "rim_share", "corner3_share", "fg3a_share", "assisted_share", "ast_per100", "tov_per100", "fouls_drawn_per100"]],
+    scoring: ["Scoring", ["pts_per100", "usage_per100", "usg_pct", "ts_pct", "efg_pct", "fg3_pct", "ft_pct", "ft_rate", "fouls_drawn_per100"]],
     zones: ["Shot frequency", ["rim_share", "paint_share", "mid_share", "corner3_share", "above3_share", "fg3a_share", "assisted_share", "rim_fg_pct", "paint_fg_pct", "mid_fg_pct", "corner3_fg_pct", "above3_fg_pct"]],
     counts: ["Shot counts", ["fga_per100", "rim_fga_per100", "paint_fga_per100", "mid_fga_per100", "corner3_fga_per100", "above3_fga_per100", "fg3a_per100", "fta_per100"]],
     box: ["Box score", ["pts_per100", "ast_per100", "tov_per100", "oreb_per100", "dreb_per100", "stl_per100", "blk_per100", "pf_per100", "fouls_drawn_per100", "tov_pct", "oreb_pct", "dreb_pct"]],
@@ -370,8 +371,8 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   }
 
   // ---- render ----
-  // usage is a rate of plays used, not a count to add up, so it's left out of per game and totals
-  const RATE_ONLY = new Set(["usage_per100"]);
+  // (columns that make no sense as per game or totals would go here)
+  const RATE_ONLY = new Set([]);
   const shownCol = k => !(RATE_ONLY.has(k) && (st.rate === "game" || st.rate === "tot"));
   const cols = () => PRESETS[st.preset][1].filter(shownCol);
   function tag(k) {
@@ -562,7 +563,8 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
         const ad = adj.e[`${g[0]}|${per}|${lu}`];
         const all = {}; for (const c of Object.values(pl)) for (const k in c) all[k] = (all[k] || 0) + c[k];
         const tvv = baseJS(lo, all), pv = {};
-        for (const p of ids) pv[p] = baseJS(lo, pl[p] || {});
+        for (const p of ids) { pv[p] = baseJS(lo, pl[p] || {}); pv[p][C.t_fga] = tvv[C.fga]; pv[p][C.t_fta] = tvv[C.fta]; pv[p][C.t_tov] = tvv[C.tov]; }
+        tvv[C.t_fga] = tvv[C.fga]; tvv[C.t_fta] = tvv[C.fta]; tvv[C.t_tov] = tvv[C.tov];
         if (ad) { [tvv, ...Object.values(pv)].forEach(v => ad.forEach((x, j) => v[C.t_offp + j] = x)); }
         E.push({ gi, per, ids, tv: tvv, pv });
       } } };

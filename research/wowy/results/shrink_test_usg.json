@@ -1,0 +1,31 @@
+{
+ "note": "USG% added Dec 15, 2026, run through the frozen test unchanged",
+ "stats": {
+  "usg_pct": {
+   "K": 400,
+   "hold_improvement": 0.00027621,
+   "hold_interval90": [
+    0.00025459,
+    0.00029674
+   ],
+   "pass": true,
+   "hold_corr": 0.548,
+   "noisy": false,
+   "labels": {
+    "likely real": {
+     "n": 2752,
+     "sign_kept": 0.856
+    },
+    "maybe": {
+     "n": 5787,
+     "sign_kept": 0.689
+    },
+    "too early": {
+     "n": 9773,
+     "sign_kept": 0.562
+    }
+   },
+   "n_hold": 18312
+  }
+ }
+}

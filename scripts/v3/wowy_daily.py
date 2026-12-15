@@ -57,9 +57,13 @@ if __name__ == "__main__":
             if ad: adj_out[t][f"{g[0]}|{per}|{lu}"] = ad
             ids = lu.split("-")
             if len(ids) != 5: continue
+            merged = collections.Counter()
+            for c in pl.values(): merged.update(c)
+            tvec = W.base(lo, merged)          # the whole team's counts in this entry, for USG%
             for b in ids:
                 v = W.base(lo, pl.get(b, {}))
                 if ad: v[W.ADJ] = ad
+                v[W.C["t_fga"]], v[W.C["t_fta"]], v[W.C["t_tov"]] = tvec[W.C["fga"]], tvec[W.C["fta"]], tvec[W.C["tov"]]
                 tot[(t, b)] += v
                 for x in ids:
                     if x != b: on[(t, b, x)] += v

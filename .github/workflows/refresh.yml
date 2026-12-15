@@ -58,7 +58,7 @@ jobs:
         run: |
           S=$(ls /tmp/out/*_rs_games.json | sort | tail -1 | xargs basename | cut -c1-7)
           python3 scripts/v3/wowy_build.py --games /tmp/out/${S}_rs_games.json --out /tmp/out/v3/wowy/$S --pbp /tmp/pbp
-          python3 scripts/v3/wowy_daily.py --season $S --data /tmp/out --test research/wowy/results/shrink_test.json research/wowy/results/shrink_test_add.json
+          python3 scripts/v3/wowy_daily.py --season $S --data /tmp/out --test research/wowy/results/shrink_test.json research/wowy/results/shrink_test_add.json research/wowy/results/shrink_test_usg.json
 
       - name: Publish
         run: scripts/publish.sh /tmp/out "Data refresh $(date -u +%Y-%m-%d)"

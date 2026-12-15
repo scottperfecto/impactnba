@@ -1,12 +1,13 @@
 """Shared WOWY Viewer stat columns: the per-player numbers summed over lineup entries (same definitions as the
-shrinkage test, research/wowy/shrink_test.py, plus on-floor seconds for per-36 and totals)."""
+shrinkage test, research/wowy/shrink_test.py, plus on-floor seconds for per-36 and totals, and the team's FGA, FTA and
+turnovers while the player is on, for USG%; those three are filled in by the caller from the whole lineup's counts)."""
 import numpy as np
 
 Z = ("AtRim", "ShortMidRange", "LongMidRange", "Corner3", "Arc3")
 ZN = ("rim", "paint", "mid", "corner3", "above3")
 COLS = ["offp", "defp", "orebch", "drebch", "pts", "fga", "fgm", "fg3a", "fg3m", "fta", "ftm", "ast", "tov", "stl", "blk",
         "oreb", "dreb", "pf", "pfd", "astd"] + [f"{z}_a" for z in ZN] + [f"{z}_m" for z in ZN] + \
-       ["t_offp", "t_defp", "t_ptsf", "t_ptsa", "t_actf", "t_acta", "t_projf", "t_proja", "sec"]
+       ["t_offp", "t_defp", "t_ptsf", "t_ptsa", "t_actf", "t_acta", "t_projf", "t_proja", "sec", "t_fga", "t_fta", "t_tov"]
 C = {k: i for i, k in enumerate(COLS)}
 ADJ = slice(C["t_offp"], C["t_proja"] + 1)
 
