@@ -19,15 +19,11 @@ from build import load_summary, prev
 
 COLS = ["off_poss", "def_poss", "pts_for", "pts_against", "act_for", "act_against", "proj_for", "proj_against"]
 
-if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--pp", required=True); ap.add_argument("--summaries", required=True)
-    ap.add_argument("--season", required=True); ap.add_argument("--out", required=True); a = ap.parse_args()
-    R = json.load(gzip.open(a.pp, "rt")); rows = R["rows"] if isinstance(R, dict) else R
+def entries(rows, priors):
+    """possession rows + the three previous seasons' summaries -> {"gid|period|team|lineup": [8 numbers]}"""
     L = lambda x: x if isinstance(x, list) else str(x).split("-")
     keep = [r for r in rows if len(L(r[5])) == 5 and len(L(r[6])) == 5]     # the same filter as v3.arrays
     d = v3.arrays(rows); assert len(keep) == len(d["pts"])
-    out_dir = os.path.dirname(os.path.abspath(a.summaries))
-    priors = [load_summary(out_dir, prev(a.season, k)) for k in (1, 2, 3)]
     hist3 = v3.history_3p(priors)
     aO, aD = v3.adjusted_points(d, hist3, use_b=False)
     bO, bD = v3.adjusted_points(d, hist3, use_b=True)
@@ -37,6 +33,15 @@ if __name__ == "__main__":
         g, per = r[0], r[1]
         o = E[f"{g}|{per}|{int(r[3])}|{lu(d['off5'][k])}"]; o[0] += w[k]; o[2] += pts[k]; o[4] += bO[k]; o[6] += aO[k]
         q = E[f"{g}|{per}|{int(r[4])}|{lu(d['def5'][k])}"]; q[1] += w[k]; q[3] += pts[k]; q[5] += bD[k]; q[7] += aD[k]
-    E = {k: [round(float(x), 3) for x in v] for k, v in E.items()}
+    return {k: [round(float(x), 3) for x in v] for k, v in E.items()}
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--pp", required=True); ap.add_argument("--summaries", required=True)
+    ap.add_argument("--season", required=True); ap.add_argument("--out", required=True); a = ap.parse_args()
+    R = json.load(gzip.open(a.pp, "rt")); rows = R["rows"] if isinstance(R, dict) else R
+    out_dir = os.path.dirname(os.path.abspath(a.summaries))
+    priors = [load_summary(out_dir, prev(a.season, k)) for k in (1, 2, 3)]
+    E = entries(rows, priors)
     with gzip.open(a.out, "wt") as f: json.dump({"season": a.season, "cols": COLS, "e": E}, f, separators=(",", ":"))
-    print(a.season, "entries", len(E), "possessions", round(float(w.sum())))
+    print(a.season, "entries", len(E))
