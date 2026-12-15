@@ -204,7 +204,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   </div>
   <div class="key" id="key">
     <p><b>Shrunk</b> pulls each side of a split toward the player's own season: more for small samples, and more for stats that bounce around. How much is set for each stat by a test on past seasons. <b>Raw</b> shows exactly what happened. <a href="#how">More</a></p>
-    <p class="kl">How sure is each change? <span><b class="lrk">Bold</b>: likely real, at least twice its margin of error</span><span>Regular: maybe, 1 to 2 times</span><span class="tek">Faded: too early, under 1 time</span><span class="nzk">Grey: noisy stat, no label</span></p>
+    <p class="kl">How sure is each change? <span><b class="lrk">Bold</b>: likely real, at least twice its margin of error</span><span>Regular: maybe, 1 to 2 times</span><span class="tek">Faded: too early, under 1 time, or too few (under 100 possessions on a side)</span><span class="nzk">Grey: noisy stat, no label</span></p>
     <p><b>Adj NetRtg, Adj ORtg, Adj DRtg</b> are about the team, not the player: the team's net, offensive and defensive rating in the player's minutes with the teammate on minus without, per 100, with IMPACT's shooting-luck and opposing-lineup adjustments. NetRtg, ORtg and DRtg (Advanced tab) are the same without the adjustments. For DRtg, lower is better.</p>
     <p class="kl"><span><button class="tag noisy" type="button" data-pop="noisy">noisy</button> <button class="tag weak" type="button" data-pop="weak">weak</button> tap a tag for what it means</span><span>Change = with minus without; frequencies and percentages in percentage points; hover a cell for both sides</span></p>
   </div>
@@ -311,7 +311,9 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   const sub = (a, b) => a.map((x, i) => x - b[i]);
 
   // one stat for one pair: {on, off, chg, se} in display units (shrunk or raw)
-  function stat(k, on, off, tot, g) {
+  // under TVMIN possessions on either side there's too little to say: the change shows faded with "too few" (test plan change log)
+  function stat(k, on, off, tot, g) { const r = stat0(k, on, off, tot, g); if (r) r.n = Math.min(poss(on), poss(off)); return r; }
+  function stat0(k, on, off, tot, g) {
     const shrunk = st.mode === "shrunk";
     if (k === PAIR || k === "pair_actual_o" || k === "pair_actual_d") {
       if (on[C.t_offp] <= 0 || on[C.t_defp] <= 0 || off[C.t_offp] <= 0 || off[C.t_defp] <= 0) return null;
@@ -340,7 +342,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     // the label comes from the per-chance rates, so it doesn't depend on per 36, per game or totals
     return { on: so * mo, off: sf * mf, chg: so * mo - sf * mf, se: se * (mo + mf) / 2, z: (so - sf) / Math.max(se, 1e-12) };
   }
-  const zlab = r => { if (!r) return ""; const z = Math.abs(r.z != null ? r.z : r.chg / Math.max(r.se, 1e-9)); return z >= 2 ? "likely real" : z >= 1 ? "maybe" : "too early"; };
+  const zlab = r => { if (!r) return ""; if (r.n != null && r.n < TVMIN) return "too few"; const z = Math.abs(r.z != null ? r.z : r.chg / Math.max(r.se, 1e-9)); return z >= 2 ? "likely real" : z >= 1 ? "maybe" : "too early"; };
   const fmt = (v, d = 1, sign = true) => v == null || !isFinite(v) ? "–" : (sign && v > 0 ? "+" : "") + v.toFixed(d);
   const good = (k, v) => LOWER_BETTER.has(k) ? v < 0 : v > 0;
 
@@ -382,7 +384,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   function cell(k, r) {
     if (!r) return `<td>–</td>`;
     const s = status(k), lab = s === "noisy" ? "" : zlab(r);
-    const cls = (good(k, r.chg) ? "p" : r.chg === 0 ? "" : "n") + (lab === "likely real" ? " lr" : lab === "too early" ? " te" : "") + (s === "noisy" ? " nz" : "");
+    const cls = (good(k, r.chg) ? "p" : r.chg === 0 ? "" : "n") + (lab === "likely real" ? " lr" : (lab === "too early" || lab === "too few") ? " te" : "") + (s === "noisy" ? " nz" : "");
     const d = S[k] && S[k][5] === "pp" ? 1 : 1;
     return `<td class="${cls}" title="${esc(label(k))}: ${fmt(r.on, d, false)} with, ${fmt(r.off, d, false)} without${lab ? " (" + lab + ")" : ""}">${fmt(r.chg, d)}</td>`;
   }
@@ -430,10 +432,10 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
         const s = status(k), lab = s === "noisy" ? "noisy" : zlab(v);
         return `<tr><td class="l">${esc(label(k))}${tag(k)}</td><td>${fmt(v.on, 1, false)}</td><td>${fmt(v.off, 1, false)}</td><td class="${good(k, v.chg) ? "p" : "n"}${lab === "likely real" ? " lr" : ""}">${fmt(v.chg)}</td><td class="l cs0">${lab}</td></tr>`;
       }).join("");
-      secs.push({ title: g, headers: [g, "With", "Without", "Change", "Label"], align: "lrrrl", color: [0, 0, 0, 1, 0], dec: [, 1, 1, 1, ],
+      secs.push({ title: g, headers: [g, "With", "Without", "Change", "Confidence"], align: "lrrrl", color: [0, 0, 0, 1, 0], dec: [, 1, 1, 1, ],
         rows: rr.map(([k, v]) => [label(k), v.on, v.off, v.chg, status(k) === "noisy" ? "noisy" : zlab(v)]), rowSign: rr.map(([k]) => LOWER_BETTER.has(k) ? -1 : 1),
         rowTags: rr.map(([k]) => status(k) === "signal" ? "" : status(k)),
-        cellStyle: rr.map(([k, v]) => { const s_ = status(k), l = zlab(v); const c3 = s_ === "noisy" ? "nz" : l === "likely real" ? "lr" : l === "too early" ? "te" : ""; return ["", "", "", c3, ""]; }) });
+        cellStyle: rr.map(([k, v]) => { const s_ = status(k), l = zlab(v); const c3 = s_ === "noisy" ? "nz" : l === "likely real" ? "lr" : (l === "too early" || l === "too few") ? "te" : ""; return ["", "", "", c3, ""]; }) });
     }
     st.pair = { title: `${x.nb} with and without ${x.na}`, sub: `${x.team} · ${st.season} · ${Math.round(x.pon)} possessions with, ${Math.round(x.poff)} without · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}`, note: fl ? "Filters: " + fl : "", sections: secs,
       after: `Change = with minus without. Frequencies and percentages in percentage points. Noisy stats show no labels; weak stats' labels are less reliable. Adj NetRtg: the team's net rating in his minutes with the teammate on minus without (shooting luck and opposing lineups adjusted); NetRtg, ORtg and DRtg are unadjusted.${st.mode === "shrunk" ? " For the adjusted ratings the with and without columns are unshrunk and only the change is pulled toward zero; for the other stats both sides are pulled toward his season." : ""}` };
@@ -441,7 +443,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       <p class="cs">${esc(x.team)} · ${st.season} · ${Math.round(x.pon).toLocaleString()} possessions with ${esc(x.na)} (${x.g[0]} game${x.g[0] === 1 ? "" : "s"}), ${Math.round(x.poff).toLocaleString()} without (${x.g[1]} game${x.g[1] === 1 ? "" : "s"}) · ${st.mode === "shrunk" ? "shrunk toward his season" : "raw"} · counts ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}${fl ? ` · <b>filters: ${esc(fl)}</b>` : ""}</p></div>
       <button class="btn" id="pdx" type="button" aria-label="Close">Close</button></div>
       <div class="acts" style="margin:0"><button class="btn" data-x="copyimg" data-s="pair" type="button">Copy<span class="sm"> image</span></button><button class="btn" data-x="copy" data-s="pair" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="pair" type="button" ${dlr ? "" : "hidden"}>CSV</button><button class="btn dl" data-x="png" data-s="pair" type="button" ${dlr ? "" : "hidden"}>Image</button></div><p class="msg" id="pmsg" role="status" style="margin:4px 0 8px"></p>
-      <div class="scroll"><table class="sumt rec"><thead><tr><th class="l">${esc(x.nb)}</th><th>With</th><th>Without</th><th>Change</th><th class="l">Label</th></tr></thead><tbody>${html}</tbody></table></div>
+      <div class="scroll"><table class="sumt rec"><thead><tr><th class="l">${esc(x.nb)}</th><th>With</th><th>Without</th><th>Change</th><th class="l">Confidence</th></tr></thead><tbody>${html}</tbody></table></div>
       <p class="cs" style="margin-top:8px">${esc(st.pair.after)}</p>`;
     $("ov").classList.add("on"); $("pdx").focus();
     track("wowy-open-pair", `${x.na} → ${x.nb}`);
@@ -459,14 +461,14 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     const sname = st.sort === "pon" ? "possessions with" : st.sort === "poff" ? "possessions without" : label(st.sort);
     const how = st.sort === "pon" || st.sort === "poff" ? (st.sdir === "asc" ? "fewest first" : "most first") : st.sdir === "size" ? "biggest change either way" : st.sdir === "asc" ? "lowest first" : "highest first";
     const sc = st.sort === "pon" ? 2 : st.sort === "poff" ? 3 : 4 + ks.indexOf(st.sort);
-    const styleOf = (k, r) => { if (!r) return ""; const s_ = status(k); if (s_ === "noisy") return "nz"; const l = zlab(r); return l === "likely real" ? "lr" : l === "too early" ? "te" : ""; };
+    const styleOf = (k, r) => { if (!r) return ""; const s_ = status(k); if (s_ === "noisy") return "nz"; const l = zlab(r); return l === "likely real" ? "lr" : (l === "too early" || l === "too few") ? "te" : ""; };
     return { title: `WOWY Viewer: biggest teammate effects (${PRESETS[st.preset][0]})`, sub: `${st.season} · ${st.team || "all teams"} · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]} · min ${st.minp} possessions each side · sorted by ${sname}, ${how}`, note: st.q.trim() ? `Filter: player search "${st.q.trim()}"` : "", max: 15,
       headers: ["Teammate → player", "Team", "Poss with", "Poss without", ...ks.map(short)], align: "llrr" + "r".repeat(ks.length),
       color: [0, 0, 0, 0, ...ks.map(k => LOWER_BETTER.has(k) ? -1 : 1)], dec: [, , 0, 0, ...ks.map(() => 1)], dash: true,
       sortCol: sc, sortMark: st.sdir === "asc" ? " ▲" : st.sdir === "size" ? " ▼ size" : " ▼",
       tags: [, , , , ...ks.map(k => status(k) === "signal" ? "" : status(k))],
       cellStyle: st.view.slice(0, 15).map(o => ["", "", "", "", ...ks.map(k => styleOf(k, o.v[k]))]),
-      after: "Change = with minus without, frequencies and percentages in percentage points. Bold: likely real (at least twice its margin of error). Regular: maybe. Faded: too early. Grey: noisy stat, no label. WEAK: labels less reliable.",
+      after: "Change = with minus without, frequencies and percentages in percentage points. Bold: likely real (at least twice its margin of error). Regular: maybe. Faded: too early, or too few possessions (under 100 on a side). Grey: noisy stat, no label. WEAK: labels less reliable.",
       rows: st.view.map(o => [`${o.x.na} → ${o.x.nb}`, o.x.team, Math.round(o.x.pon), Math.round(o.x.poff), ...ks.map(k => o.v[k] ? o.v[k].chg : null)]) };
   }
 
@@ -481,7 +483,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   function snapTV() {
     if (!tv.view || !tv.view.length) return null;
     const ks = cols(), four = tv.sel.length === 2 && tv.split === "four";
-    const styleOf = (k, r, o) => { if (!r || tv.show !== "chg" || (four && o.kind === "team")) return ""; const s_ = status(k); if (s_ === "noisy") return "nz"; const l = zlab(r); return l === "likely real" ? "lr" : l === "too early" ? "te" : ""; };
+    const styleOf = (k, r, o) => { if (!r || tv.show !== "chg" || (four && o.kind === "team")) return ""; const s_ = status(k); if (s_ === "noisy") return "nz"; const l = zlab(r); return l === "likely real" ? "lr" : (l === "too early" || l === "too few") ? "te" : ""; };
     const v = (k, r, o) => !r ? null : four && o.kind === "team" ? r.on : tv.show === "chg" ? r.chg : r[tv.show];
     const sc = tv.sort === "pon" ? 1 : tv.sort === "poff" ? 2 : 3 + ks.indexOf(tv.sort);
     return { title: `${tv.data.team}: ${tv.dir === "mates" ? `how ${groupName()} change${tv.sel.length > 1 ? "" : "s"} teammates` : `how teammates change ${groupName()}`} (${PRESETS[st.preset][0]})`,
@@ -492,7 +494,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       bold: tv.view.map((o, i) => o.kind === "team" ? i : -1).filter(i => i >= 0), grey: tv.view.map((o, i) => Math.min(o.x.pon, o.x.poff) < TVMIN && !(four && o.kind === "team") ? i : -1).filter(i => i >= 0),
       cellStyle: tv.view.slice(0, 20).map(o => ["", "", "", ...ks.map(k => styleOf(k, o.v[k], o))]),
       rowSign: tv.view.map(o => four && o.kind === "team" ? "none" : 1),
-      after: `Greyed rows: under ${TVMIN} possessions on a side. Bold: likely real. Faded: too early. Grey: noisy stat, no label.`,
+      after: `Greyed rows: under ${TVMIN} possessions on a side. Bold: likely real. Faded: too early or too few possessions. Grey: noisy stat, no label.`,
       rows: tv.view.map(o => [o.kind === "team" || tv.dir === "mates" ? o.x.nb : o.x.na, Math.round(o.x.pon), four && o.kind === "team" ? null : Math.round(o.x.poff), ...ks.map(k => v(k, o.v[k], o))]) };
   }
 
