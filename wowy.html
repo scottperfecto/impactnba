@@ -171,7 +171,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
 .tscroll{overflow-x:auto;overflow-y:hidden;height:14px;margin:0 0 4px;scrollbar-color:var(--mut) transparent}.tscroll::-webkit-scrollbar{height:10px}.tscroll::-webkit-scrollbar-thumb{background:var(--mut);border-radius:5px}.tscroll::-webkit-scrollbar-track{background:var(--line);border-radius:5px}.tscroll>div{height:1px}.pager{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:13px;color:var(--mut);margin:8px 2px}.pager .btn{min-height:36px}.pager .btn:disabled{opacity:.4;cursor:default}
 .tag{font:600 10px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-left:4px;background:var(--bg);color:var(--mut);cursor:pointer;vertical-align:1px}
 .tag.weak{color:#b07400;border-color:#e3c27a}
-td.lr{font-weight:700}td.te{opacity:.55}td.nz{color:var(--mut)!important}.nzk{color:var(--mut)}.key{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0 0;font-size:13px;color:var(--mut)}.key p{margin:10px 0 0;line-height:1.5}.key summary{cursor:pointer;font-weight:600;color:var(--ink);list-style-position:outside;margin-left:14px}.key:not([open]){padding:8px 16px}.khint{font-weight:500;font-size:12px;color:var(--pos);margin-left:6px}.khint::after{content:"· click to open"}.key[open] .khint::after{content:"· click to collapse"}.key b{color:var(--ink)}.kl{display:flex;flex-wrap:wrap;gap:6px 20px}.lrk{font-weight:700}.tek{opacity:.55}.th-size{font-size:10px;color:var(--mut);margin-left:2px}
+td.lr{font-weight:700}td.te{opacity:.55}td.nz{color:var(--mut)!important}.nzk{color:var(--mut)}.key{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0 0;font-size:13px;color:var(--mut)}.key p{margin:10px 0 0;line-height:1.5}.key summary{cursor:pointer;font-weight:600;color:var(--ink);list-style-position:outside;margin-left:14px}.key:not([open]){padding:8px 16px}select.pickme{outline:3px solid var(--neg);outline-offset:2px}.khint{font-weight:500;font-size:12px;color:var(--pos);margin-left:6px}.khint::after{content:"· click to open"}.key[open] .khint::after{content:"· click to collapse"}.key b{color:var(--ink)}.kl{display:flex;flex-wrap:wrap;gap:6px 20px}.lrk{font-weight:700}.tek{opacity:.55}.th-size{font-size:10px;color:var(--mut);margin-left:2px}
 .arr{color:var(--mut);font-weight:400}
 .pop{position:absolute;z-index:20;max-width:300px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:10px 12px;border-radius:8px;box-shadow:0 8px 24px rgba(6,34,46,.25)}
 #t th[data-k]{cursor:pointer}
@@ -530,7 +530,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     st.tab = b.dataset.t; const lg = st.tab === "league";
     $("league").hidden = !lg; $("teamv").hidden = lg; $("leaguemeta").hidden = !lg;
     $("q").closest("label").hidden = !lg; $("minp").closest("label").hidden = !lg;
-    $("team").options[0].hidden = !lg;
+    $("team").options[0].textContent = lg ? "All teams" : "Pick a team"; if (lg) $("team").classList.remove("pickme");
     keyState(); if (lg) render(); else openTeam(); });
   // the key starts open on League View and folded on Team View; a viewer's own choice per tab is remembered
   let keySync = false;
@@ -673,7 +673,10 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   }
   async function openTeam() {
     const teams = Object.keys(st.data.meta.teams).sort();
-    const team = st.team && teams.includes(st.team) ? st.team : (tv.team && teams.includes(tv.team) ? tv.team : teams[0]);
+    const team = st.team && teams.includes(st.team) ? st.team : "";
+    // no team yet: ask for one, so nobody mistakes the first team on the list for the whole view
+    $("team").classList.toggle("pickme", !team); $("teamv").querySelector(".tvc").hidden = !team;
+    if (!team) { tv.team = ""; tv.data = null; tv.view = []; $("tvth").innerHTML = ""; $("tvtb").innerHTML = `<tr><td class="empty">Pick a team in the <b>Team</b> menu above to see how its players change each other.</td></tr>`; $("tvcount").textContent = ""; return; }
     if (team !== tv.team) { tv.team = team; tv.sel = []; tv.opp = new Set(); }
     $("team").value = team;
     $("tvcount").textContent = "Loading the team's games…"; $("tvtb").innerHTML = `<tr><td class="empty">Loading…</td></tr>`;
