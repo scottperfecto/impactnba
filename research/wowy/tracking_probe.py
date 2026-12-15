@@ -40,3 +40,9 @@ show("track full", players(get("boxscoreplayertrackv3", **base)), TF)
 show("track Q1 (period)", players(get("boxscoreplayertrackv3", **{**base, "StartPeriod": 1, "EndPeriod": 1})), TF)
 show("track first 6 min (range)", players(get("boxscoreplayertrackv3", **{**base, "RangeType": 2, "StartRange": 0, "EndRange": 3600})), TF)
 show("track 6-12 min (range)", players(get("boxscoreplayertrackv3", **{**base, "RangeType": 2, "StartRange": 3600, "EndRange": 7200})), TF)
+
+# Result (Dec 14, 2026): stats.nba.com timed out on every request from GitHub Actions (cloud addresses are blocked).
+# Run instead from a home connection (a browser on nba.com), game 0022600300: boxscoretraditionalv3 honors the time
+# range (first 6 minutes: 23 points of 230) and the period with RangeType=1 (Q1: 53 points). boxscoreplayertrackv3
+# ignores both and always returns the whole game (731 touches, 540 passes, 78 contested shots in every version).
+# So NBA.com tracking can't be split by the lineups on the floor; only by whole games played or missed.

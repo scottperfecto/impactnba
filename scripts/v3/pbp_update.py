@@ -109,15 +109,16 @@ def repair(gid, d, step, err):
         json.dump(O, open(of, "w")); return f"period {per} starters for team {team} set from substitution events"
     json.dump(raw, open(f, "w")); return label
 
-def build_game(gid, d, web=True):
-    """returns (rows, repairs applied); raises the last error if the game can't be repaired"""
+def build_game(gid, d, web=True, fn=None):
+    """returns (rows, repairs applied); raises the last error if the game can't be repaired. fn(client, gid) builds
+    something else from the same parsed game (e.g. WOWY Viewer lineup stats) instead of possession rows"""
     from pbpstats.client import Client
     if web: download(gid, d)
     fixes, step, err = [], 0, None
     for attempt in range(10):
         try:
             client = Client({"dir": d, "Possessions": {"source": "file", "data_provider": "live"}})
-            return game_rows(client, gid), fixes
+            return (fn or game_rows)(client, gid), fixes
         except Exception as ex:
             err = repr(ex)
             starters_err = "InvalidNumberOfStarters" in err
