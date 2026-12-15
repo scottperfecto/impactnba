@@ -214,7 +214,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 </div></section>
 
 <section class="band"><div class="wrap notes">
-  <div id="how"><h2>How to read it</h2><p>Each row is a pair: the first name is the teammate, the second is the player whose numbers change. Change = the player's number with the teammate on the floor minus without him. NET-IMPACT change is the team's adjusted net rating with both on minus with the player on and the teammate off (per 100; shooting luck and opposing lineups adjusted, as in Actual IMPACT).</p></div>
+  <div id="how"><h2>How to read it</h2><p>Each row is a pair: the first name is the teammate, the second is the player whose numbers change. Change = the player's number with the teammate on the floor minus without him. The team columns are about the team, not the player: Adj NetRtg is the team's net rating in the player's minutes with the teammate on minus without him, per 100, with IMPACT's shooting-luck and opposing-lineup adjustments. NetRtg, ORtg and DRtg are the same without the adjustments. So "Wembanyama → Vassell, Adj NetRtg +7.8" means the Spurs are about 8 points per 100 better in Vassell's minutes when Wembanyama is out there too.</p></div>
   <div><h2>Shrunk or raw</h2><p>Shrunk pulls each side toward the player's own season, by an amount set for each stat by a split-half test on past seasons. Raw shows exactly what happened. Bold changes are likely real (at least twice their margin of error), faded ones are too early to tell.</p></div>
   <div><h2>Weak and noisy stats</h2><p>Shooting percentages, steals and blocks change with a teammate in ways that don't repeat from one half of a season to the other, so they show no confidence labels. Weak stats repeat a little; read their labels with care. <a href="about.html">Methodology</a></p></div>
 </div></section>
@@ -254,8 +254,8 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     blk_per100: ["Blocks", "BLK", x => x[C.blk], x => x[C.defp], "r", "100"],
     pf_per100: ["Fouls", "PF", x => x[C.pf], x => x[C.defp], "r", "100"],
     fouls_drawn_per100: ["Fouls drawn", "Fouls drawn", x => x[C.pfd], x => x[C.offp], "r", "100"],
-    on_ortg_raw: ["Team offensive rating (raw)", "ORtg", x => x[C.t_ptsf], x => x[C.t_offp], "r", "rtg"],
-    on_drtg_raw: ["Team defensive rating (raw)", "DRtg", x => x[C.t_ptsa], x => x[C.t_defp], "r", "rtg"],
+    on_ortg_raw: ["Team offensive rating in his minutes (unadjusted)", "ORtg", x => x[C.t_ptsf], x => x[C.t_offp], "r", "rtg"],
+    on_drtg_raw: ["Team defensive rating in his minutes (unadjusted; lower is better)", "DRtg", x => x[C.t_ptsa], x => x[C.t_defp], "r", "rtg"],
   };
   Object.assign(S, {
     fga_per100: ["Shot attempts (FGA)", "FGA", x => x[C.fga], x => x[C.offp], "r", "100"],
@@ -271,10 +271,10 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   });
   const PAIR = "pair_actual_net";
   const SPECIAL = {
-    pair_actual_net: ["NET-IMPACT change (Actual)", "NET-IMPACT"],
-    pair_actual_o: ["O-IMPACT change (Actual)", "O-IMPACT"],
-    pair_actual_d: ["D-IMPACT change (Actual; lower is better)", "D-IMPACT"],
-    on_net_raw: ["Team net rating change (raw)", "Net (raw)"],
+    pair_actual_net: ["Team adjusted net rating in his minutes (shooting luck and opposing lineups adjusted)", "Adj NetRtg"],
+    pair_actual_o: ["Team adjusted offensive rating in his minutes", "Adj ORtg"],
+    pair_actual_d: ["Team adjusted defensive rating in his minutes (lower is better)", "Adj DRtg"],
+    on_net_raw: ["Team net rating in his minutes (unadjusted)", "NetRtg"],
   };
   const PRESETS = {
     // Overview holds only stats whose changes repeated in the shrinkage test (no noisy or weak stats)
@@ -419,7 +419,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
         cellStyle: rr.map(([k, v]) => { const s_ = status(k), l = zlab(v); const c3 = s_ === "noisy" ? "nz" : l === "likely real" ? "lr" : l === "too early" ? "te" : ""; return ["", "", "", c3, ""]; }) });
     }
     st.pair = { title: `${x.nb} with and without ${x.na}`, sub: `${x.team} · ${st.season} · ${Math.round(x.pon)} possessions with, ${Math.round(x.poff)} without · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}`, sections: secs,
-      after: `Change = with minus without. Frequencies and percentages in percentage points. Noisy stats show no labels; weak stats' labels are less reliable. NET-IMPACT: team's adjusted net rating, both on, minus the player on and the teammate off.${st.mode === "shrunk" ? " For NET-, O- and D-IMPACT the with and without columns are unshrunk and only the change is pulled toward zero; for the other stats both sides are pulled toward his season." : ""}` };
+      after: `Change = with minus without. Frequencies and percentages in percentage points. Noisy stats show no labels; weak stats' labels are less reliable. Adj NetRtg: the team's net rating in his minutes with the teammate on minus without (shooting luck and opposing lineups adjusted); NetRtg, ORtg and DRtg are unadjusted.${st.mode === "shrunk" ? " For the adjusted ratings the with and without columns are unshrunk and only the change is pulled toward zero; for the other stats both sides are pulled toward his season." : ""}` };
     $("dlg").innerHTML = `<div class="hd"><div><h3 id="pd-h">${esc(x.nb)} with and without ${esc(x.na)}</h3>
       <p class="cs">${esc(x.team)} · ${st.season} · ${Math.round(x.pon).toLocaleString()} possessions with ${esc(x.na)} (${x.g[0]} games), ${Math.round(x.poff).toLocaleString()} without (${x.g[1]} games) · ${st.mode === "shrunk" ? "shrunk toward his season" : "raw"} · counts ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}</p></div>
       <button class="btn" id="pdx" type="button" aria-label="Close">Close</button></div>
