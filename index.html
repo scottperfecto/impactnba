@@ -283,8 +283,10 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
   const st = { view: "100", sort: "net", dir: -1, tab: "board", data: null, games: null, rows: [], open: null, model: "v3", v3: null };
   const PG = 50;   // rows per page
   const tsB0 = TT.topScroll(document.querySelector("#v-board .scroll")), tsC0 = TT.topScroll(document.querySelector("#v-career .scroll"));
-  const shB = TT.stickyHead(document.querySelector("#v-board .scroll")), shC = TT.stickyHead(document.querySelector("#v-career .scroll"));
-  const tsB = () => { tsB0(); shB(); }, tsC = () => { tsC0(); shC(); };
+  const shB = TT.stickyHead(document.querySelector("#v-board .scroll"), { hide: TT.cardAtTop("#v-board .cardrow") }), shC = TT.stickyHead(document.querySelector("#v-career .scroll"), { hide: TT.cardAtTop("#v-career .cardrow") });
+  // each table inside an open player card pins its own header while the card scrolls past
+  const cardHeads = () => document.querySelectorAll(".cardrow .scroll:not(.fhead)").forEach(el => TT.stickyHead(el));
+  const tsB = () => { tsB0(); shB(); cardHeads(); }, tsC = () => { tsC0(); shC(); cardHeads(); };
   // IMPACT v3.0: precomputed per season (regular seasons from 2000-01); v1.2 is computed here in the browser
   const v3On = () => st.model === "v3" && !st.career && !!st.v3 && !!st.v3.meta.published;
   const careerV3 = () => st.model === "v3" && $("stype").value === "rs";   // career and progression views
@@ -618,7 +620,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       <div class="scroll"><table><thead><tr><th class="opt">Game</th><th class="l">Date</th><th class="l">Opponent</th><th>Impact</th><th>On Net</th><th>Off Net</th><th>On Min</th><th>Off Min</th></tr></thead>
       <tbody>${body || `<tr><td colspan="8" class="empty">No games in this range.</td></tr>`}</tbody>
       <tfoot><tr><td class="opt"></td><td class="l" colspan="2">Total</td><td class="${cls(tImp, 1)}">${fmtp(tImp)}</td><td>${fmtp(tOn)}</td><td>${fmtp(tOff)}</td><td>${Math.round(tot.on[4] / 60)}</td><td>${Math.round(tot.off[4] / 60)}</td></tr></tfoot></table></div>`;
-    $("ov").classList.add("on"); $("glx").focus();
+    $("ov").classList.add("on"); $("dlg").querySelectorAll(".scroll:not(.fhead)").forEach(el => TT.stickyHead(el, { root: $("ov") })); $("glx").focus();
   }
   const closeLog = () => $("ov").classList.remove("on");
   $("ov").addEventListener("click", e => { if (e.target.id === "ov" || e.target.id === "glx") closeLog(); });
@@ -665,7 +667,7 @@ legend{font:600 13px Inter,sans-serif;color:var(--ink);padding:0;margin-bottom:6
       ${L(w == null ? "Projected IMPACT piece" : "Projected IMPACT piece (this season's part)", projP[0], projP[1], "tot", 2)}
       </tbody></table></div>
       <p class="cs" style="margin-top:8px">${afterTxt}</p>`;
-    $("ov").classList.add("on"); $("glx").focus();
+    $("ov").classList.add("on"); $("dlg").querySelectorAll(".scroll:not(.fhead)").forEach(el => TT.stickyHead(el, { root: $("ov") })); $("glx").focus();
   }
   const openPair = el => {
     if (v3On()) { track("open-pair-recon", el.dataset.team); return recon(el.dataset.p, el.dataset.t, el.dataset.team); }

@@ -23,34 +23,45 @@ window.TT = (() => {
     el.onclick = e => { const btn = e.target.closest("button[data-pg]"); if (btn && !btn.disabled) onPage(+btn.dataset.pg); };
     return page;
   }
-  function stickyHead(el) {
+  // Pinned headers. One shared listener drives every instance; instances whose table has left the page are dropped.
+  // opts.root: the element that scrolls (default: the window), opts.hide(): true while another header should own the top.
+  const heads = [];
+  const syncAll = () => { for (let k = heads.length - 1; k >= 0; k--) { if (!heads[k].el.isConnected) { heads[k].box.remove(); heads.splice(k, 1); } else heads[k].sync(); } };
+  window.addEventListener("scroll", syncAll, { passive: true }); window.addEventListener("resize", () => heads.forEach(h => h.update()));
+  function stickyHead(el, opts = {}) {
+    if (!el) return () => {};
+    const old = heads.find(h => h.el === el); if (old) { old.update(); return old.update; }
     const box = document.createElement("div"); box.className = "scroll fhead"; box.setAttribute("aria-hidden", "true"); box.hidden = true;
     el.parentNode.insertBefore(box, el);
     let real = null, copy = null;
-    const sync = () => {
+    const h = { el, box, opts };
+    h.top = () => { const r = opts.root; return r ? Math.max(0, r.getBoundingClientRect().top) : 0; };
+    h.sync = () => {
       const t = el.querySelector("table"); real = t && t.tHead;
-      if (!real || !real.rows.length) { box.hidden = true; return; }
-      const r = el.getBoundingClientRect(), h = real.getBoundingClientRect().height;
-      const show = r.top < 0 && r.bottom > h + 40;
+      if (!real || !real.rows.length || (opts.hide && opts.hide())) { box.hidden = true; return; }
+      const r = el.getBoundingClientRect(), hh = real.getBoundingClientRect().height, top = h.top();
+      const show = r.top < top && r.bottom > top + hh + 40;
       box.hidden = !show; if (!show) return;
-      box.style.left = r.left + "px"; box.style.width = el.clientWidth + "px";
+      box.style.top = top + "px"; box.style.left = r.left + "px"; box.style.width = el.clientWidth + "px";
       if (copy) copy.style.transform = `translateX(${-el.scrollLeft}px)`;
     };
-    const update = () => {
+    h.update = () => {
       const t = el.querySelector("table"); real = t && t.tHead; box.innerHTML = ""; copy = null;
-      if (!real) return sync();
+      if (!real) return h.sync();
       copy = document.createElement("table"); copy.className = t.className; copy.style.width = t.getBoundingClientRect().width + "px"; copy.style.tableLayout = "fixed";
       const head = real.cloneNode(true); head.removeAttribute("id"); head.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
       const src = [...real.querySelectorAll("th,td")], dst = [...head.querySelectorAll("th,td")];
       dst.forEach((c, i) => { if (src[i]) { const w = src[i].getBoundingClientRect().width; c.style.width = w + "px"; c.style.minWidth = w + "px"; c.style.maxWidth = w + "px"; } c.removeAttribute("tabindex"); });
       copy.append(head); box.append(copy);
       box.onclick = e => { const c = e.target.closest("th,td"); const i = dst.indexOf(c); if (i >= 0 && src[i]) src[i].click(); };
-      sync();
+      h.sync();
     };
-    window.addEventListener("scroll", sync, { passive: true }); window.addEventListener("resize", update);
-    el.addEventListener("scroll", sync, { passive: true });
-    if (window.ResizeObserver) new ResizeObserver(update).observe(el);
-    update(); return update;
+    el.addEventListener("scroll", h.sync, { passive: true });
+    if (opts.root) opts.root.addEventListener("scroll", h.sync, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(() => h.update()).observe(el);
+    heads.push(h); h.update(); return h.update;
   }
-  return { topScroll, pager, stickyHead };
+  // true while an open card (an element matching sel) covers the top of the window: its own headers take the top then
+  const cardAtTop = sel => () => [...document.querySelectorAll(sel)].some(c => { const r = c.getBoundingClientRect(); return r.top < 60 && r.bottom > 60; });
+  return { topScroll, pager, stickyHead, cardAtTop };
 })();

@@ -455,7 +455,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       <div class="acts" style="margin:0"><button class="btn" data-x="copyimg" data-s="pair" type="button" title="Copy as image" aria-label="Copy as image"><svg class="cam" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><button class="btn" data-x="copy" data-s="pair" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="pair" type="button" ${dlr ? "" : "hidden"}>CSV</button><button class="btn dl" data-x="png" data-s="pair" type="button" ${dlr ? "" : "hidden"}>Image</button></div><p class="msg" id="pmsg" role="status" style="margin:4px 0 8px"></p>
       <div class="scroll"><table class="sumt rec"><thead><tr><th class="l">${esc(x.nb)}</th><th>With</th><th>Without</th><th>Change</th>${RC ? `<th title="The change before shrinking: with minus without, as it happened">Raw change</th>` : ""}<th class="l">Confidence</th></tr></thead><tbody>${html}</tbody></table></div>
       <p class="cs" style="margin-top:8px">${esc(st.pair.after)}</p>`;
-    $("ov").classList.add("on"); $("pdx").focus();
+    $("ov").classList.add("on"); $("dlg").querySelectorAll(".scroll:not(.fhead)").forEach(el => TT.stickyHead(el, { root: $("ov") })); $("pdx").focus();
     track("wowy-open-pair", `${x.na} → ${x.nb}`);
   }
   const closeDlg = () => $("ov").classList.remove("on");
