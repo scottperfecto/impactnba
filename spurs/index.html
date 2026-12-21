@@ -68,33 +68,16 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <details><summary>Show the numbers</summary><div class="row" style="justify-content:flex-end"><button class="btn" data-copy="tnet">Copy table</button><button class="btn snap" data-snap="tnet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Snapshot</span></button></div><div class="scroll"><table id="tnet"></table></div></details></section>
 </div>
 
-<style>
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px}
-.col{display:grid;gap:8px;align-content:start;border:1px solid var(--line);border-radius:10px;padding:12px}
-input[type=range]{width:min(260px,60vw);min-height:44px;accent-color:var(--pos)}select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
-</style>
-<div id="combos" role="tabpanel" hidden>
- <div class="panel">
-  <div class="row"><span class="lab">Start from</span><div class="chips" id="presets"></div></div>
-  <div><div class="lab">Down the side: players to combine (up to 4)</div><div class="chips" id="rp" style="margin:6px 0 10px"></div>
-   <div class="row"><div class="seg" id="rkind"><button data-k="all">All minutes</button><button data-k="only">Only this combo</button><button data-k="both">Both</button></div><span class="mut" id="rkn"></span></div></div>
-  <div><div class="lab" style="margin-bottom:6px">Across the top: tap a player once for on the floor, twice for off the floor, three times to clear</div><div class="cols" id="cols"></div></div>
-  <p class="mut" id="overlap"></p>
- </div>
- <div class="row sp" style="margin-top:22px"><p class="mut">One image with both tables below.</p><button class="btn snap primary" data-snap="combos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Snapshot both tables</span></button></div>
- <section class="t"><div class="row sp"><h2 id="c1t"></h2><div class="row"><label class="mut">Through <select id="thru"></select></label><button class="btn" data-copy="tc1">Copy table</button><button class="btn snap" data-snap="tc1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Snapshot</span></button></div></div><div class="scroll"><table id="tc1"></table></div></section>
- <section class="t"><div class="row sp"><h2 id="c2t"></h2><div class="row"><input type="range" id="lastn" min="1" value="5" aria-label="Number of recent games"><button class="btn" data-copy="tc2">Copy table</button><button class="btn snap" data-snap="tc2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Snapshot</span></button></div></div><div class="scroll"><table id="tc2"></table></div></section>
- <p class="mut" style="margin-top:12px">Shift is the first column minus the second. For DRTG, a negative shift means a better defense with the first group. Faded numbers come from under 50 possessions.</p>
-</div>
+<div id="combos" role="tabpanel" hidden></div>
 <div id="usage" role="tabpanel" hidden>
  <div class="panel"><div><div class="lab">Players (up to 6)</div><div class="chips" id="up" style="margin-top:6px"></div></div>
   <div class="row"><div class="seg" id="um"><button data-u="usg">USG%</button><button data-u="pm">+/-</button></div><div class="row" id="ur"></div></div></div>
  <section class="t"><div class="row sp"><div><h2 id="u1t"></h2><p class="mut" id="u1n"></p></div><div class="row"><button class="btn snap" data-snap="uchart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Snapshot</span></button><button class="btn snap primary" data-snap="usage"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Snapshot chart and table</span></button></div></div><div class="fig" id="ufig"></div></section>
  <section class="t"><div class="row sp"><h2>Game by game</h2><div class="row"><button class="btn" data-copy="tusg">Copy table</button><button class="btn snap" data-snap="tusg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Snapshot</span></button></div></div><div class="scroll"><table id="tusg"></table></div></section>
 </div>
-<p class="mut" id="foot" style="margin-top:26px;max-width:85ch">Built from the same NBA.com play-by-play files that run the WOWY Viewer, and updated with them each morning. ORTG, DRTG and NETRTG are the team's rating with the player on the floor. TOV% is per possession. USG% uses Basketball-Reference's formula. BPM est. is our own estimate from the published BPM 2.0 method, so it won't equal Basketball-Reference's number. Garbage time follows Cleaning the Glass's rule: fourth quarter, a lead of 25 or more with 12 to 9 minutes left, 20 with 9 to 6 or 10 after that, and no more than two starters on the floor. Single games can still be wild in a few minutes of floor time.</p>
+<p class="mut" id="foot" style="margin-top:26px;max-width:85ch">Built from the same NBA.com play-by-play files that run the WOWY Viewer, and updated with them each morning. ORTG, DRTG and NETRTG are the team's rating with the player on the floor. TOV% is per possession. USG% uses Basketball-Reference's formula. BPM est. is our own estimate from the published BPM 2.0 method, so it won't equal Basketball-Reference's number. Garbage time follows Cleaning the Glass's rule: fourth quarter, a lead of 25 or more with 12 to 9 minutes left, 20 with 9 to 6 or 10 after that, and no more than two starters on the floor. Everything here describes what happened; none of it is a forecast. Single games can still be wild in a few minutes of floor time.</p>
 </main>
-<script src="calc.js"></script><script src="../assets/snap.js"></script>
+<script src="../assets/teamdata.js"></script><script src="../assets/snap.js"></script><script src="../assets/combos.js"></script>
 <script>
 {
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -253,62 +236,27 @@ const txt = i => $(i).textContent, BPMN = "BPM is IMPACT's estimate from the pub
 function shot(k) {
   const sub = `${NICK[X.team]} · ${SEASON} regular season through game ${N}`, note = X.ng ? "Garbage time excluded" : "", o = (title, sections, after, s = sub) => ({ title, sub: s, note, sections, after });
   const last = Math.max(...S.games), who = join(S.lp, "and"), lsub = `${NICK[X.team]} · ${SEASON} regular season · ${who}`, up = join(S.up.filter(p => p != null), "and");
-  const thin = "Faded numbers come from under 50 possessions. Shift is the first group minus the second; for DRTG, negative is better.";
-  const g1 = S.games.length > 1 ? `${lsub} · ${txt("h1n")}` : lsub, csub = `${NICK[X.team]} · ${SEASON} regular season`;
+  const g1 = S.games.length > 1 ? `${lsub} · ${txt("h1n")}` : lsub;
   if (k === "log") return o(txt("h1t"), [{ table: $("tbox") }, ...($("seasec").hidden ? [] : [{ h: txt("h2t"), table: $("tsea") }]), { h: txt("h3t"), table: $("tonoff") }], BPMN, g1);
   if (k === "tbox") return o(txt("h1t"), [{ table: $("tbox") }], BPMN, g1);
   if (k === "tsea") return o(txt("h2t"), [{ table: $("tsea") }], BPMN, lsub);
   if (k === "tonoff") return o(txt("h3t"), [{ table: $("tonoff") }], "", S.oscope === "sel" ? g1 : lsub);
   if (k === "net") return o("Net Rating Progression", [chartSec("nfig")], "", lsub);
   if (k === "tnet") return o("Net Rating Progression", [{ table: $("tnet") }], "", lsub);
-  if (k === "combos") return o(`${NICK[X.team]} combos`, [{ h: txt("c1t"), table: $("tc1") }, { h: txt("c2t"), table: $("tc2") }], thin, csub);
-  if (k === "tc1" || k === "tc2") return o(`${NICK[X.team]} combos: ${txt(k === "tc1" ? "c1t" : "c2t").replace(/^\w/, c => c.toLowerCase())}`, [{ table: $(k) }], thin, csub);
   const t = `${NICK[X.team]} ${txt("u1t")}`, us = `${SEASON} regular season · ${up}`;
   return k === "uchart" ? o(t, [chartSec("ufig")], "", us) : k === "tusg" ? o(t, [{ table: $("tusg") }], "", us) : o(t, [chartSec("ufig"), { h: "Game by game", table: $("tusg") }], "", us);
 }
 
-// ---------- combos ----------
+// ---------- combos (shared with the WOWY Viewer's Combos tab: assets/combos.js) ----------
 const chipsFor = on => D.order.map(p => `<button class="chip" data-p="${p}" aria-pressed="${on(p)}">${nm(p)}</button>`).join("");
-function comboRows() {
-  const r = S.rp, k = r.length, sets = []; for (let m = 1; m < 1 << k; m++) sets.push(r.filter((_, i) => m >> i & 1));
-  sets.sort((a, b) => (b.length === k) - (a.length === k) || a.length - b.length);
-  const out = [], full = sets.shift(); if (!full) return out;
-  out.push([k === 1 ? `All ${nm(full[0])}` : k === 2 ? full.map(nm).join("/") : `All ${k}`, { on: full, off: [] }]);
-  if (S.rkind !== "only") for (const s of sets) out.push([`All ${s.map(nm).join("/")}`, { on: s, off: [] }]);
-  if (S.rkind !== "all") for (const s of [...sets].sort((a, b) => b.length - a.length)) out.push([s.length > 1 ? `${s.map(nm).join("/")} only` : `${nm(s[0])} solo`, { on: s, off: r.filter(p => !s.includes(p)) }, 1]);
-  return out;
-}
-const cname = c => (c.on.length ? join(c.on, c.any ? "or" : "and") : c.off.length ? "" : "Everyone") + (c.off.length ? `${c.on.length ? ", " : ""}no ${join(c.off, "or")}` : "");
-function comboTable(gs) {
-  const C = S.cols; let h = `<thead><tr class="g"><th class="l"></th>${C.map(c => `<th colspan="4" class="b">${cname(c)}</th>`).join("")}${C.length > 1 ? `<th colspan="3" class="b">Shift</th><th class="b">2nd group</th>` : ""}</tr><tr><th class="l"></th>${C.map(() => `<th class="b">MIN</th><th>ORTG</th><th>DRTG</th><th>NETRTG</th>`).join("")}${C.length > 1 ? `<th class="b">ORTG</th><th>DRTG</th><th>NETRTG</th><th class="b">% of min</th>` : ""}</tr></thead><tbody>`, was = 0;
-  for (const [name, r, only] of comboRows()) {
-    const L = C.map(c => teamLine(D, gs, l => passes(r, l) && passes(c, l)));
-    h += `<tr class="${only && !was ? "sep" : ""}"><td class="l">${name}</td>`; was = only;
-    for (const t of L) { const z = t.poss < 50 ? "thin" : ""; h += `<td class="b ${z}">${Math.round(t.min)}</td><td class="${z}">${f1(t.o)}</td><td class="${z}">${f1(t.d)}</td><td class="net ${z} ${cls(t.net)}">${sg(t.net)}</td>`; }
-    if (C.length > 1) { const [a, b] = L, z = a.poss < 50 || b.poss < 50 ? "thin" : "", d = k => a[k] == null || b[k] == null ? null : a[k] - b[k];
-      h += `<td class="b ${z} ${cls(d("o"))}">${sg(d("o"))}</td><td class="${z} ${cls(d("d"), 1)}">${sg(d("d"))}</td><td class="net ${z} ${cls(d("net"))}">${sg(d("net"))}</td><td class="b">${a.min + b.min ? Math.round(100 * b.min / (a.min + b.min)) + "%" : "–"}</td>`; }
-    h += "</tr>";
-  }
-  return h + "</tbody>";
-}
-const PRE = {};
-function drawCombos() {
-  $("presets").innerHTML = Object.keys(PRE).map(k => `<button class="btn" data-pre="${esc(k)}">${esc(k)}</button>`).join("");
-  $("rp").innerHTML = chipsFor(p => S.rp.includes(p)); press($("rkind"), "k", S.rkind);
-  $("rkn").textContent = S.rkind === "all" ? "Each row counts every minute they shared, whoever else was on." : S.rkind === "only" ? "Each row leaves out minutes with the other players you picked." : "All rows first, then the rows without the other players you picked.";
-  $("cols").innerHTML = S.cols.map((c, i) => `<div class="col"><div class="row sp"><strong>${cname(c)}</strong><div class="row"><div class="seg"><button data-c="${i}" data-any="1" aria-pressed="${!!c.any}">Any of them</button><button data-c="${i}" data-any="" aria-pressed="${!c.any}">All of them</button></div>${S.cols.length > 1 ? `<button class="btn" data-rm="${i}">Remove</button>` : ""}</div></div><div class="chips">${D.order.map(p => { const s = c.on.includes(p) ? "on" : c.off.includes(p) ? "off" : ""; return `<button class="chip ${s}" data-c="${i}" data-p="${p}" aria-label="${nm(p)}${s ? ", " + s + " the floor" : ""}">${nm(p)}</button>`; }).join("")}</div></div>`).join("") + (S.cols.length < 4 ? `<button class="btn" id="addcol">Add a group</button>` : "");
-  const thru = Math.min(S.thru || N, N), n = Math.min(S.lastn, thru); $("thru").value = thru === N ? "" : thru; $("lastn").max = thru; $("lastn").value = n;
-  const sea = range(0, thru - 1);
-  $("c1t").textContent = thru === N ? `Full season, ${N} games` : `Through game ${thru}`; $("tc1").innerHTML = comboTable(sea);
-  $("c2t").textContent = `Last ${n} game${n > 1 ? "s" : ""} (${thru - n + 1}–${thru})`; $("tc2").innerHTML = comboTable(range(thru - n, thru - 1));
-  let o = ""; if (S.cols.length > 1) { const m = teamLine(D, sea, l => passes(S.cols[0], l) && passes(S.cols[1], l)).min; if (m > .5) o = `The first two groups share ${Math.round(m)} minutes, which count in both. Mark a player off the floor in one group to separate them.`; }
-  $("overlap").textContent = o;
-}
+const CB = COMBOS.mount($("combos"), { thin: 50, title: () => NICK[X.team], sub: () => `${NICK[X.team]} · ${SEASON} regular season`, changed: () => save() });
+const drawCombos = () => CB.draw(D, S, X.ng);
 const TABS = { log: drawLog, combos: drawCombos, usage: drawUsage };
 const draw = () => { const t = X.tab; for (const k in TABS) { $(k).hidden = k !== t; $("t-" + k).setAttribute("aria-selected", k === t); } TABS[t](); save(); };
 const flip = (a, p) => a.includes(p) ? a.filter(x => x !== p) : [...a, p];
 
 document.addEventListener("click", async e => {
+  if (e.target.closest("#combos")) return;     // combos.js handles its own
   const b = e.target.closest("button"); if (!b || !D) return; const d = b.dataset, box = b.parentElement.id;
   if (d.snap) {
     const s = b.querySelector("span"), was = s.textContent; if (b.disabled) return; b.disabled = true; s.textContent = "Working…";
@@ -321,16 +269,9 @@ document.addEventListener("click", async e => {
   else if (d.g) { const g = +d.g; if (S.mode === "one") S.games = [g]; else { const n = flip(S.games, g); if (n.length) S.games = n; } }
   else if (d.o) S.oscope = d.o;
   else if (box === "lp") { const n = flip(S.lp, +d.p); if (n.length && n.length < 9) S.lp = n; }
-  else if (box === "rp") { const n = flip(S.rp, +d.p); if (n.length && n.length < 5) S.rp = n; }
   else if (box === "up") { const p = +d.p, k = S.up.indexOf(p), n = S.up.filter(x => x != null).length; if (k >= 0) { if (n > 1) S.up[k] = null; } else if (n < 6) { const f = S.up.indexOf(null); if (f >= 0) S.up[f] = p; else S.up.push(p); } }
   else if (d.u) S.um = d.u;
   else if (d.st) S[d.st] = +d.n ? { last: +d.n } : {};
-  else if (d.k) S.rkind = d.k;
-  else if (d.pre) Object.assign(S, structuredClone(PRE[d.pre]));
-  else if (d.any != null) S.cols[+d.c].any = !!d.any;
-  else if (d.c) { const c = S.cols[+d.c], p = +d.p; if (c.on.includes(p)) { c.on = c.on.filter(x => x !== p); c.off.push(p); } else if (c.off.includes(p)) c.off = c.off.filter(x => x !== p); else c.on.push(p); }
-  else if (d.rm) S.cols.splice(+d.rm, 1);
-  else if (b.id === "addcol") S.cols.push({ on: [], off: [], any: false });
   else if (d.copy) {
     const t = $(d.copy), c = t.cloneNode(true); c.querySelectorAll("*").forEach(x => { x.removeAttribute("class"); }); c.border = 1;
     const txt = [...t.rows].map(r => [...r.cells].map(x => x.textContent + "\t".repeat(x.colSpan - 1)).join("\t")).join("\n");
@@ -341,8 +282,6 @@ document.addEventListener("click", async e => {
   const key = Object.keys(d).map(k => `[data-${k}="${CSS.escape(d[k])}"]`).join(""), par = b.closest("[id]").id; draw();
   if (!b.isConnected && key) { const n = $(par)?.querySelector(key); n && n.focus({ preventScroll: true }); }
 });
-$("thru").onchange = e => { S.thru = +e.target.value || 0; draw(); };
-$("lastn").oninput = e => { S.lastn = +e.target.value; draw(); };
 $("ng").onchange = e => { X.ng = e.target.checked; D = V[X.ng ? "ng" : "all"]; draw(); };
 $("team").onchange = e => openTeam(e.target.value);
 document.addEventListener("change", e => { const d = e.target.dataset; if (!d.r) return; let [a, b] = stretch(d.r); d.e === "from" ? a = +e.target.value : b = +e.target.value; if (a > b) d.e === "from" ? b = a : a = b; S[d.r] = { from: a, to: b === N ? 0 : b }; const id = e.target.id; draw(); $(id)?.focus({ preventScroll: true }); });
@@ -351,18 +290,8 @@ let RW = innerWidth; addEventListener("resize", () => { if (D && innerWidth !== 
 
 function setup(saved) {
   const mins = playerLines(V.all, range(0, N - 1)); V.all.order = V.ng.order = D.players.map((_, i) => i).sort((a, b) => mins[b].sec - mins[a].sec);
-  for (const k in PRE) delete PRE[k];
-  let g3;
-  if (X.team === "SAS") {
-    const [fox, har, cas, wem, kor, reed] = ["1628368", "1642844", "1642264", "1641705", "1628436", "1643542"].map(nid); g3 = [fox, har, cas];
-    PRE["Wembanyama vs Kornet or Reed"] = { rp: g3, rkind: "both", cols: [{ on: [wem], off: [], any: true }, { on: [kor, reed], off: [wem], any: true }] };
-    PRE["Wembanyama vs Kornet"] = { rp: g3, rkind: "both", cols: [{ on: [wem], off: [], any: true }, { on: [kor], off: [], any: true }] };
-    PRE["Wembanyama on vs off"] = { rp: g3, rkind: "both", cols: [{ on: [wem], off: [], any: true }, { on: [], off: [wem], any: true }] };
-  } else {
-    const [a, b, c, d] = D.order; g3 = [b, c, d];
-    PRE[`${D.players[a].s} on vs off`] = { rp: g3, rkind: "both", cols: [{ on: [a], off: [], any: true }, { on: [], off: [a], any: true }] };
-  }
-  S = { v: D.players.map(p => p.id).join(), mode: "one", games: [N - 1], lp: g3, up: [...g3], um: "usg", nr: {}, ur: {}, oscope: "season", lastn: 5, thru: 0, ...structuredClone(Object.values(PRE)[0]) };
+  const PRE = COMBOS.defaults(D), first = Object.values(PRE)[0], g3 = first.rp;
+  S = { v: D.players.map(p => p.id).join(), mode: "one", games: [N - 1], lp: g3, up: [...g3], um: "usg", nr: {}, ur: {}, oscope: "season", ...structuredClone(first) };
   // saved players are kept by id, since the list can grow
   if (saved && saved.v) { const old = saved.v.split(","), m = p => p == null ? null : nid(old[p]), ok = a => Array.isArray(a) && a.every(p => p == null || m(p) >= 0);
     if (ok(saved.lp) && ok(saved.rp) && ok(saved.up) && (saved.cols || []).every(c => ok(c.on) && ok(c.off))) Object.assign(S, saved, { v: S.v, mode: "one", games: [N - 1], thru: 0, lp: saved.lp.map(m), rp: saved.rp.map(m), up: saved.up.map(m), cols: saved.cols.map(c => ({ ...c, on: c.on.map(m), off: c.off.map(m) })) }); }
@@ -370,13 +299,12 @@ function setup(saved) {
 const J = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 async function openTeam(t, saved) {
   $("asof").textContent = `Loading ${NICK[t]} games…`; if (S) STATES[X.team] = S;
-  if (!CACHE[t]) { const G = META.teams[t].games, F = []; let i = 0; await Promise.all(Array.from({ length: 8 }, async () => { while (i < G.length) { const k = i++; F[k] = await J(BASE + `g/${G[k][0]}.json`); $("asof").textContent = `Loading ${NICK[t]} games, ${F.filter(Boolean).length} of ${G.length}`; } })); CACHE[t] = buildTeam(META, DAYS, POS, t, F); }
+  if (!CACHE[t]) { const G = META.teams[t].games, F = []; let i = 0; await Promise.all(Array.from({ length: 8 }, async () => { while (i < G.length) { const k = i++; F[k] = await J(BASE + `g/${G[k][0]}.json`); $("asof").textContent = `Loading ${NICK[t]} games, ${F.filter(Boolean).length} of ${G.length}`; } })); CACHE[t] = buildTeam(META, DAYS, POS, t, F, await J(BASE + `adj/${t}.json`)); }
   if (saved === undefined && $("team").value !== t) return;     // another team was picked while this one loaded
   X.team = t; V = CACHE[t]; D = V[X.ng ? "ng" : "all"]; N = D.games.length; const old = STATES[t]; setup(old ? null : saved); if (old) S = old;
   const g = D.games[N - 1], w = D.games.filter(x => x.us > x.th).length; $("h1").textContent = `${NICK[t]} log`; document.title = `${NICK[t]} log · IMPACT`; $("team").value = t;
   $("asof").textContent = `${SEASON}, ${w}–${N - w} through ${new Date(g.d + "T12:00").toLocaleDateString("en-US", { month: "long", day: "numeric" })}`;
   $("quick").innerHTML = Object.entries(quick).map(([k, v]) => `<button class="btn" data-q="${k}">${v[0]}</button>`).join("");
-  $("thru").innerHTML = `<option value="">latest game</option>` + D.games.map((x, i) => `<option value="${i + 1}">game ${i + 1} (${x.h ? "" : "@"}${esc(x.o)})</option>`).slice(0, -1).reverse().join("");
   draw();
 }
 (async () => {

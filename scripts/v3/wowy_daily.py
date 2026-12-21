@@ -7,13 +7,14 @@ Reads  <data>/<season>_rs_games.json, <data>/<season>_rs.json (names), <data>/v3
 Writes <data>/v3/wowy/<season>/
   meta.json        teams, each team's games [gid, date, opponent, home], player names, stat columns, the shrinkage test's
                    cushion and status per stat, the minimum possessions
-  adj/<TEAM>.json  raw and IMPACT-adjusted points per "gid|period|lineup" (refit daily as games are added)
+  adj/<TEAM>.json  raw and IMPACT-adjusted points per "gid|period|lineup" (refit daily as games are added); "gt" holds
+                   the garbage-time part
   days.json        league totals through each date (cols in the file), all possessions and without garbage time, for
                    the league-average rows on /spurs
   league.json      League View: each player's season vector per team ("TEAM|pid") and each pair's vector with the
                    teammate on ("TEAM|B|A"), for pairs with 100+ possessions both with and without; off = season - on
 Vectors use the columns in wowy_stats.py.
-(Dec 14, 2026: first version. Dec 21, 2026: days.json.)
+(Dec 14, 2026: first version. Dec 21, 2026: days.json, garbage time in adj.)
 """
 import sys, os, json, gzip, glob, argparse, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -34,13 +35,21 @@ if __name__ == "__main__":
     names = {str(pid): p[0] for t in S["teams"] for pid, p in t["players"].items()}
     P = json.load(gzip.open(a.pp or f"{D}/v3/pp/pp_{s}.json.gz", "rt")); rows = P["rows"] if isinstance(P, dict) else P
     priors = [load_summary(f"{D}/v3", prev(s, k)) for k in (1, 2, 3)]
-    adj = wowy_adjust.entries(rows, priors)
+    gtc = {}
+    for g in G:
+        f = f"{out}/g/{g[0]}.json"
+        if os.path.exists(f):
+            c = json.load(open(f)).get("gtc")
+            if c is not None: gtc[g[0]] = c
+    adj, adj_gt = wowy_adjust.entries(rows, priors, gtc)
     T = {}
     for f in a.test: T.update(json.load(open(f))["stats"])
 
     abbr, games = {}, collections.defaultdict(list)
     tot = collections.defaultdict(lambda: np.zeros(len(W.COLS))); on = collections.defaultdict(lambda: np.zeros(len(W.COLS)))
     adj_out = collections.defaultdict(dict)
+    gt_out = collections.defaultdict(dict)
+    for k, v in adj_gt.items(): g_, per_, t_, lu_ = k.split("|"); gt_out[int(t_)][f"{g_}|{per_}|{lu_}"] = v
     gp, gon, gmix = collections.Counter(), collections.Counter(), collections.Counter()
     DC = ["pts", "offp", "fga", "fta", "tov", "oreb", "orebch"]; days = {}; run = [np.zeros(len(DC)), np.zeros(len(DC))]
     def totals(entries):
@@ -92,7 +101,7 @@ if __name__ == "__main__":
 
     os.makedirs(f"{out}/adj", exist_ok=True)
     for t, A in adj_out.items():
-        json.dump({"team": abbr[t], "cols": wowy_adjust.COLS, "e": A}, open(f"{out}/adj/{abbr[t]}.json", "w"), separators=(",", ":"))
+        json.dump({"team": abbr[t], "cols": wowy_adjust.COLS, "e": A, "gt": gt_out[t]}, open(f"{out}/adj/{abbr[t]}.json", "w"), separators=(",", ":"))
     json.dump({"cols": DC, "days": days}, open(f"{out}/days.json", "w"), separators=(",", ":"))
     status = {k: ("noisy" if v["noisy"] else "weak" if v["hold_corr"] < 0.10 else "signal") for k, v in T.items()}
     meta = {"season": s, "cols": W.COLS, "min_poss": MIN_POSS,

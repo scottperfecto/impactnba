@@ -19,21 +19,25 @@ from build import load_summary, prev
 
 COLS = ["off_poss", "def_poss", "pts_for", "pts_against", "act_for", "act_against", "proj_for", "proj_against"]
 
-def entries(rows, priors):
-    """possession rows + the three previous seasons' summaries -> {"gid|period|team|lineup": [8 numbers]}"""
+def entries(rows, priors, garbage=None):
+    """possession rows + the three previous seasons' summaries -> {"gid|period|team|lineup": [8 numbers]}.
+    garbage: {gid: seconds left in the fourth when garbage time began}; if given, returns (all, garbage time only)"""
     L = lambda x: x if isinstance(x, list) else str(x).split("-")
     keep = [r for r in rows if len(L(r[5])) == 5 and len(L(r[6])) == 5]     # the same filter as v3.arrays
     d = v3.arrays(rows); assert len(keep) == len(d["pts"])
     hist3 = v3.history_3p(priors)
     aO, aD = v3.adjusted_points(d, hist3, use_b=False)
     bO, bD = v3.adjusted_points(d, hist3, use_b=True)
-    E = collections.defaultdict(lambda: [0.0] * 8); w = d["w"]; pts = d["pts"]
+    E, X = (collections.defaultdict(lambda: [0.0] * 8) for _ in range(2)); w = d["w"]; pts = d["pts"]
     lu = lambda five: "-".join(str(int(x)) for x in five)
     for k, r in enumerate(keep):
         g, per = r[0], r[1]
-        o = E[f"{g}|{per}|{int(r[3])}|{lu(d['off5'][k])}"]; o[0] += w[k]; o[2] += pts[k]; o[4] += bO[k]; o[6] += aO[k]
-        q = E[f"{g}|{per}|{int(r[4])}|{lu(d['def5'][k])}"]; q[1] += w[k]; q[3] += pts[k]; q[5] += bD[k]; q[7] += aD[k]
-    return {k: [round(float(x), 3) for x in v] for k, v in E.items()}
+        late = garbage and per == 4 and r[2] <= garbage.get(g, -1)
+        for T in (E, X) if late else (E,):
+            o = T[f"{g}|{per}|{int(r[3])}|{lu(d['off5'][k])}"]; o[0] += w[k]; o[2] += pts[k]; o[4] += bO[k]; o[6] += aO[k]
+            q = T[f"{g}|{per}|{int(r[4])}|{lu(d['def5'][k])}"]; q[1] += w[k]; q[3] += pts[k]; q[5] += bD[k]; q[7] += aD[k]
+    E, X = ({k: [round(float(x), 3) for x in v] for k, v in T.items()} for T in (E, X))
+    return E if garbage is None else (E, X)
 
 
 if __name__ == "__main__":

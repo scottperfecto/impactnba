@@ -29,6 +29,9 @@ def patch_pbpstats():
     # that follows is a placeholder, not a real rebound; without this the whole possession's stats failed
     real = LiveRebound.is_real_rebound.fget
     LiveRebound.is_real_rebound = property(lambda self: isinstance(self.missed_shot, (FieldGoal, FreeThrow)) and real(self))
+    # the feed's "Game End" line has no team on offense, so pbpstats credited both teams with a defensive possession
+    played = LiveEnhancedPbpItem._get_possessions_played_stats_items
+    LiveEnhancedPbpItem._get_possessions_played_stats_items = lambda self: played(self) if self.get_offense_team_id() in self.current_players else []
     # some violations carry no subType; pbpstats' possession stats read it
     LiveEnhancedPbpItem.stripped_sub_type = property(lambda self: str(getattr(self, "sub_type", "") or "").replace("-", "").replace(" ", ""))
 

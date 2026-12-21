@@ -186,7 +186,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 <section class="band"><div class="wrap">
   <div class="top"><a class="brand" href="./" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<span class="dl-ta">Δ</span>CT</span></a><nav><a href="./">IMPACT</a><a href="wowy.html" aria-current="page">WOWY<span class="lg"> Viewer</span></a><a href="about.html">Methodology</a><a href="blog/">Blog</a><button class="thm" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></nav></div>
   <h1>WOWY Viewer</h1>
-  <p class="sub">How one player changes a teammate's game, with him on the floor and without him, next to what the team did in those minutes.</p>
+  <p class="sub" id="sub">How one player changes a teammate's game, with him on the floor and without him, next to what the team did in those minutes.</p>
 
   <div class="ctrl">
     <label>Season<select id="season"><option value="2026-27">2026-27</option><option value="2025-26">2025-26</option></select></label>
@@ -198,7 +198,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   </div>
 
   <div class="tabs">
-    <div class="seg" id="tabs" role="tablist"><button role="tab" data-t="league" aria-selected="true">League View</button><button role="tab" data-t="team" aria-selected="false">Team View</button></div>
+    <div class="seg" id="tabs" role="tablist"><button role="tab" data-t="league" aria-selected="true">League View</button><button role="tab" data-t="team" aria-selected="false">Team View</button><button role="tab" data-t="combos" aria-selected="false">Combos</button></div>
     <div class="seg" id="preset" role="group" aria-label="Columns"></div>
     <div class="acts" aria-label="Snapshot"><button class="btn" data-x="copyimg" data-s="view" type="button" title="Copy as image" aria-label="Copy as image"><svg class="cam" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><button class="btn" data-x="copy" data-s="view" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="view" type="button" hidden>CSV</button><button class="btn dl" data-x="png" data-s="view" type="button" hidden>Image</button></div>
   </div>
@@ -207,6 +207,12 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     <p class="kl">How sure is each change? <span><b class="lrk">Bold</b>: likely real, at least twice its margin of error</span><span>Regular: maybe, 1 to 2 times</span><span class="tek">Faded: too early, under 1 time, or too few (under 100 possessions on a side)</span><span class="nzk">Grey: noisy stat, no label</span></p>
     <p><b>Adj NetRtg, Adj ORtg, Adj DRtg</b> are about the team, not the player: the team's net, offensive and defensive rating in the player's minutes with the teammate on minus without, per 100, with IMPACT's shooting-luck and opposing-lineup adjustments. NetRtg, ORtg and DRtg (Advanced tab) are the same without the adjustments. For DRtg, lower is better.</p>
     <p class="kl"><span><button class="tag noisy" type="button" data-pop="noisy">noisy</button> <button class="tag weak" type="button" data-pop="weak">weak</button> tap a tag for what it means</span><span>Change = with minus without; frequencies and percentages in percentage points; hover a cell for both sides</span></p>
+  </details>
+  <details class="key" id="ckey" open hidden><summary>How to read this table <span class="cs0">(what happened, Raw vs Adjusted, groups)</span> <span class="khint"></span></summary>
+    <p><b>This tab only describes what happened.</b> It adds up the minutes these players shared, and the minutes they didn't, and shows how the team did. League View and Team View shrink small samples and label how likely each change is to be real, based on a test on past seasons. Combos does neither. I didn't test whether these numbers carry over or predict anything, because that isn't what this tool is for. A big number here happened; it isn't a forecast.</p>
+    <p><b>Down the side</b> are the players you're combining. "All" rows count every minute those players shared; "only" and "solo" rows leave out minutes with the others you picked. <b>Across the top</b> are the groups to compare them with: any of them or all of them on the floor, and anyone you want off it. <b>Shift</b> is the first group minus the second.</p>
+    <p><b>Raw</b> is points per 100 possessions exactly as they happened. <b>Adjusted</b> takes out shooting luck and accounts for the opposing lineups, the same way as Adj NetRtg on the other tabs. It still describes only these minutes. For DRTG, lower is better.</p>
+    <p class="kl"><span class="tek">Faded: under 100 possessions</span><span>Garbage time: fourth quarter, up or down 25 with 12 to 9 minutes left, 20 with 9 to 6 or 10 after that, with two or fewer starters on the floor (Cleaning the Glass's rule)</span></p>
   </details>
   <p class="msg" id="xmsg" role="status"></p>
   <div class="meta" id="leaguemeta"><span id="count">Loading…</span><span>Tap a pair for every split</span></div>
@@ -228,9 +234,10 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     <div class="meta"><span id="tvcount"></span><span>Tap a row for every split</span></div>
     <div class="scroll"><table id="tvt"><thead id="tvth"></thead><tbody id="tvtb"></tbody></table></div>
   </div>
+  <div id="combosv" hidden><div class="meta"><span id="cbmsg"></span></div><div id="cbroot"></div></div>
 </div></section>
 
-<section class="band"><div class="wrap notes">
+<section class="band"><div class="wrap notes" id="notes">
   <div id="how"><h2>How to read it</h2><p>Each row is a pair: the first name is the teammate, the second is the player whose numbers change. Change = the player's number with the teammate on the floor minus without him. The team columns are about the team, not the player: Adj NetRtg is the team's net rating in the player's minutes with the teammate on minus without him, per 100, with IMPACT's shooting-luck and opposing-lineup adjustments. NetRtg, ORtg and DRtg are the same without the adjustments. So "Wembanyama → Vassell, Adj NetRtg +7.8" means the Spurs are about 8 points per 100 better in Vassell's minutes when Wembanyama is out there too.</p></div>
   <div><h2>Shrunk or raw</h2><p>Shrunk pulls each side toward the player's own season, by an amount set for each stat by a split-half test on past seasons. Raw shows exactly what happened. Bold changes are likely real (at least twice their margin of error), faded ones are too early to tell.</p><p>Why Shrunk is the default: a few hundred possessions is a small sample, so raw changes come out big and then mostly fade over the rest of the season. Shrinking scales each change to what it's likely worth. For Adj NetRtg, a raw +10 with 400 possessions on each side shows as +2, because gaps that size have tended to come in around there later on. When I tested it on past seasons, shrunk changes predicted the other half of the season better than raw ones for every stat on this page. Raw is there when you want to see exactly what happened.</p></div>
   <div><h2>Weak and noisy stats</h2><p>Shooting percentages, steals and blocks change with a teammate in ways that don't repeat from one half of a season to the other, so they show no confidence labels. Weak stats repeat a little; read their labels with care. <a href="about.html#wowy">How the WOWY Viewer works</a></p></div>
@@ -239,6 +246,9 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="pd-h"><div class="dlg" id="dlg"></div></div>
 <div class="pop" id="pop" role="tooltip" hidden></div>
 <script src="assets/table-tools.js"></script>
+<script src="assets/teamdata.js"></script>
+<script src="assets/snap.js"></script>
+<script src="assets/combos.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -528,21 +538,54 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   });
   $("tb").addEventListener("click", e => { const tr = e.target.closest("tr.row"); if (tr) pairDetail(st.view[+tr.dataset.i]); });
   $("tb").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest("tr.row"); if (tr) { e.preventDefault(); pairDetail(st.view[+tr.dataset.i]); } });
-  const rerender = () => st.tab === "team" ? (render(), renderTV()) : render();
+  const rerender = () => st.tab === "combos" ? render() : st.tab === "team" ? (render(), renderTV()) : render();
   $("preset").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) { st.preset = b.dataset.p; rerender(); } });
   $("mode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; st.mode = b.dataset.m; [...$("mode").children].forEach(x => x.setAttribute("aria-pressed", x === b)); rerender(); });
   $("rate").addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (!b) return; st.rate = b.dataset.r; [...$("rate").children].forEach(x => x.setAttribute("aria-pressed", x === b)); rerender(); });
-  $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (!b) return; [...$("tabs").children].forEach(x => x.setAttribute("aria-selected", x === b));
-    st.tab = b.dataset.t; const lg = st.tab === "league";
-    $("league").hidden = !lg; $("teamv").hidden = lg; $("leaguemeta").hidden = !lg;
-    $("q").closest("label").hidden = !lg; $("minp").closest("label").hidden = !lg;
+  const SUBS = { player: $("sub").textContent, combos: "How a team did with any group of players on the floor, next to any other group. Pick the players and see what happened." };
+  function setTab(t) {
+    st.tab = t; [...$("tabs").children].forEach(x => x.setAttribute("aria-selected", x.dataset.t === t));
+    const lg = t === "league", cb = t === "combos", hide = (el, h) => el.hidden = h;
+    hide($("league"), !lg); hide($("leaguemeta"), !lg); hide($("teamv"), t !== "team"); hide($("combosv"), !cb);
+    hide($("q").closest("label"), !lg); hide($("minp").closest("label"), !lg);
+    hide($("mode").closest(".ms"), cb); hide($("rate").closest(".ms"), cb); hide($("preset"), cb); hide($("key"), cb); hide($("ckey"), !cb); hide($("notes").parentElement, cb);
+    $("sub").textContent = cb ? SUBS.combos : SUBS.player;
     $("team").options[0].textContent = lg ? "All teams" : "Pick a team"; if (lg) $("team").classList.remove("pickme");
-    keyState(); if (lg) render(); else openTeam(); });
+    try { history.replaceState(null, "", cb ? "#combos" : location.pathname + location.search); } catch (e) {}
+    keyState(); if (lg) render(); else if (cb) openCombos(); else openTeam();
+  }
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) setTab(b.dataset.t); });
+  addEventListener("hashchange", () => { if (location.hash === "#combos" && st.tab !== "combos" && st.data.meta) setTab("combos"); });
+
+  // ---------- Combos: team results for any group of players (assets/combos.js) ----------
+  const cb = { cache: {}, S: {}, ng: false, last: "" };
+  const cbKey = () => st.season + "|" + st.team;
+  const CB = COMBOS.mount($("cbroot"), { thin: 100, garbage: true, title: () => st.team, sub: () => `${st.team} · ${st.season} regular season`, onGarbage: on => { cb.ng = on; drawCombos(); }, track: k => track("wowy-combos-" + k, st.team) });
+  const drawCombos = () => { const v = cb.cache[cbKey()]; if (v) CB.draw(v[cb.ng ? "ng" : "all"], cb.S[cbKey()], cb.ng); };
+  async function openCombos() {
+    const key = cbKey(), T = st.data.meta && st.data.meta.teams[st.team];
+    $("team").classList.toggle("pickme", !T); $("cbroot").hidden = true;
+    if (!T) { $("cbmsg").innerHTML = "Pick a team in the <b>Team</b> menu above to see how its players' groups did."; return; }
+    if (!cb.cache[key]) {
+      const base = `data/v3/wowy/${st.season}/`, J = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); }), meta = st.data.meta, F = []; let i = 0, done = 0;
+      const load = async () => { while (i < T.games.length) { const k = i++; F[k] = await J(base + `g/${T.games[k][0]}.json`); done++; if (cbKey() === key) $("cbmsg").textContent = `Loading ${st.team} games, ${done} of ${T.games.length}`; } };
+      try {
+        const [days, adj] = await Promise.all([J(base + "days.json"), J(base + `adj/${st.team}.json`), ...Array.from({ length: 8 }, load)]);
+        const v = buildTeam(meta, days, {}, T === meta.teams[st.team] ? st.team : key.split("|")[1], F, adj), N = v.all.games.length, mn = playerLines(v.all, new Set(v.all.games.map((_, k) => k)));
+        v.all.order = v.ng.order = v.all.players.map((_, k) => k).sort((a, b) => mn[b].sec - mn[a].sec);
+        cb.cache[key] = v; cb.S[key] = JSON.parse(JSON.stringify(Object.values(COMBOS.defaults(v.all))[0]));
+      } catch (e) { console.error(e); if (cbKey() === key) $("cbmsg").textContent = "Couldn't load this team's games. Pick the team again to retry."; return; }
+    }
+    if (cbKey() !== key || st.tab !== "combos") return;      // another team was picked while this one loaded
+    const v = cb.cache[key].all, g = v.games, w = g.filter(x => x.us > x.th).length;
+    $("cbmsg").textContent = `${st.team} · ${st.season} · ${w}–${g.length - w}, ${g.length} games`; $("cbroot").hidden = false; drawCombos();
+    track("wowy-combos-view", st.team);
+  }
   // the key starts open on League View and folded on Team View; a viewer's own choice per tab is remembered
   let keySync = false;
-  function keyState() { let v = null; try { v = localStorage.getItem("wowyKey_" + st.tab); } catch (e) {} const o = v ? v === "1" : st.tab === "league"; if ($("key").open !== o) { keySync = true; $("key").open = o; } }
+  function keyState() { let v = null; try { v = localStorage.getItem("wowyKey_" + st.tab); } catch (e) {} const o = v ? v === "1" : st.tab === "league"; if (st.tab === "combos") return; if ($("key").open !== o) { keySync = true; $("key").open = o; } }
   $("key").addEventListener("toggle", () => { if (keySync) { keySync = false; return; } try { localStorage.setItem("wowyKey_" + st.tab, $("key").open ? "1" : "0"); } catch (e) {} });
-  $("team").addEventListener("change", () => { st.team = $("team").value; if (st.tab === "team") openTeam(); else render(); });
+  $("team").addEventListener("change", () => { st.team = $("team").value; if (st.tab === "team") openTeam(); else if (st.tab === "combos") openCombos(); else render(); });
   $("minp").addEventListener("change", () => { st.minp = +$("minp").value; st.minAuto = false; render(); });
   let qt; $("q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { st.q = $("q").value; render(); }, 150); });
   $("season").addEventListener("change", async () => { st.season = $("season").value; await start(); });
@@ -723,7 +766,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 
   async function start() {
     keyState(); $("count").textContent = "Loading…";
-    try { const d = await load(st.season); st.data.meta = d.meta; st.data.league = d.league; build(); render(); if (st.tab === "team") { tv.team = ""; await openTeam(); } }
+    try { const d = await load(st.season); st.data.meta = d.meta; st.data.league = d.league; build(); render(); if (st.tab === "team") { tv.team = ""; await openTeam(); } else if (st.tab === "combos") await openCombos(); else if (!st.ready && location.hash === "#combos") setTab("combos"); st.ready = true; }
     catch (e) { $("tb").innerHTML = `<tr><td class="empty">Couldn't load the WOWY data for ${esc(st.season)}.</td></tr>`; $("count").textContent = ""; }
   }
   const SITE_URL = "impactnba.com";
@@ -846,7 +889,20 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     }
     return new Promise(res => c.toBlob(res, "image/png"));
   }
+  async function exportCombos(kind) {
+    const say = t => { $("xmsg").textContent = t; setTimeout(() => $("xmsg").textContent = "", 4000); };
+    if (!cb.cache[cbKey()] || $("cbroot").hidden) return say("Pick a team first.");
+    track(`wowy-export-${kind}-combos`);
+    try {
+      if (kind === "copyimg") return say(await SNAP.copy(CB.shot("both")) === "Copied" ? "Image copied. Paste it anywhere." : "Image saved.");
+      if (kind === "png") { await SNAP.save(CB.shot("both")); return say("Saved."); }
+      if (kind === "copy") { await navigator.clipboard.writeText(CB.text("\t") + "\n\n" + stamp()); return say("Data copied. Paste into a sheet."); }
+      if (!dlr) return say("Downloads aren't available here.");
+      await dlr.save({ filename: `${st.team}_combos_${st.season}.csv`, data: CB.text(",") + "\n\n" + stamp() }); say("Saved.");
+    } catch (e) { say("Couldn't export that."); }
+  }
   async function doExport(btn) {
+    if (btn.dataset.s === "view" && st.tab === "combos") return exportCombos(btn.dataset.x);
     const scope = btn.dataset.s, kind = btn.dataset.x, msg = $(scope === "pair" ? "pmsg" : "xmsg"), o = snapshot(scope);
     track(`wowy-export-${kind}-${scope}`);
     const say = t => { msg.textContent = t; clearTimeout(msg._t); msg._t = setTimeout(() => msg.textContent = "", 4000); };
