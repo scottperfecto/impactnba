@@ -2,7 +2,7 @@
 
   python3 scripts/v3/wowy_build.py --games data/2026-27_rs_games.json --out data/v3/wowy/2026-27 [--pbp /tmp/pbp] [--limit N]
 
-Writes one file per game, <out>/g/<gid>.json: {"e": [entries]} (entries: see wowy_rows.py), never rewritten once built,
+Writes one file per game, <out>/g/<gid>.json: {"e": [entries], "gt": [garbage-time entries, if any]} (see wowy_rows.py), never rewritten once built,
 so the daily refresh only adds new games. Failures and feed repairs go to <out>/build_log.json and are retried next run.
 Uses the same feed repairs as the possession builder (pbp_update.py).
 --raw <file.json.gz> instead converts a season file from the earlier one-file format ({"games": {gid: entries}}).
@@ -12,11 +12,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 def wowy(client, gid):
     import wowy_rows
-    out, failed = wowy_rows.game_entries(client.Game(gid))
-    return {"e": out, "skipped": failed}
+    game = client.Game(gid)
+    out, failed = wowy_rows.game_entries(game)
+    return {"e": out, "skipped": failed, "gt": wowy_rows.garbage_entries(game)}
 
-def write_game(out, gid, entries, skipped=0):
+def write_game(out, gid, entries, skipped=0, gt=None):
     d = {"e": entries}
+    if gt: d["gt"] = gt
     if skipped: d["skipped"] = skipped
     json.dump(d, open(f"{out}/g/{gid}.json", "w"), separators=(",", ":"))
 
@@ -44,7 +46,7 @@ if __name__ == "__main__":
             for gid in todo:
                 try:
                     res, fixes = u.build_game(gid, a.pbp, web=bool(a.web), fn=wowy)
-                    write_game(a.out, gid, res["e"], res["skipped"]); log["fails"].pop(gid, None)
+                    write_game(a.out, gid, res["e"], res["skipped"], res["gt"]); log["fails"].pop(gid, None)
                     if fixes: log["repairs"][gid] = fixes
                 except Exception as ex: log["fails"][gid] = repr(ex)[:200]
     log["fails"] = {k: v for k, v in log["fails"].items() if k in set(games)}

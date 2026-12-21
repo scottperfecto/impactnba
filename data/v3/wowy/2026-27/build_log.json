@@ -6,8 +6,7 @@
 "events sorted by NBA.com order number"
 ],
 "0022600009": [
-"period 2 starters for team 1610612759 set from substitution events",
-"period 2 starters for team 1610612745 set from substitution events"
+"14 late-logged plays put back in clock order"
 ],
 "0022600186": [
 "period 5 starters for team 1610612748 set from substitution events"
@@ -21,6 +20,9 @@
 ],
 "0022600299": [
 "period 4 starters for team 1610612741 set from substitution events"
+],
+"0022600346": [
+"period 3 starters for team 1610612756 set from substitution events"
 ]
 }
 }
