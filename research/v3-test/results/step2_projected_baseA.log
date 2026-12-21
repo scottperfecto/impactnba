@@ -1,33 +1,33 @@
 == pooled prediction by fixed K (info)
-  Kp   1500: 0.423
-  Kp   3000: 0.431
-  Kp   6000: 0.428
-  Kp  12000: 0.419
-  Kp  24000: 0.409
-  Actual: 0.378
+  Kp   1500: 0.426
+  Kp   3000: 0.434
+  Kp   6000: 0.431
+  Kp  12000: 0.421
+  Kp  24000: 0.411
+  Actual: 0.381
 == item 6: fixed K step-up
-  3000 vs 1500: 0.431 vs 0.423  diff +0.008 [-0.000, +0.016]  helped 13/17
+  3000 vs 1500: 0.434 vs 0.426  diff +0.007 [-0.000, +0.016]  helped 12/17
   fixed K chosen: 1500
 == item 7: fading K
-  K0 3000 fade 2500: 0.411
-  K0 3000 fade 4000: 0.419
-  K0 6000 fade 2500: 0.415
-  K0 6000 fade 4000: 0.426
-  fold-chosen fading vs best fixed: 0.426 vs 0.423  diff +0.003 [-0.006, +0.012]  helped 9/17 ['{"kind": "projected", "base": "A", "K": 400, "Kp": 6000, "fb": "AB", "fade": 4000}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 6000, "fb": "AB", "fade": 4000}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 6000, "fb": "AB", "fade": 4000}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 6000, "fb": "AB", "fade": 4000}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 6000, "fb": "AB", "fade": 4000}']
+  K0 3000 fade 2500: 0.414
+  K0 3000 fade 4000: 0.422
+  K0 6000 fade 2500: 0.417
+  K0 6000 fade 4000: 0.429
+  fold-chosen fading vs best fixed: 0.429 vs 0.426  diff +0.002 [-0.006, +0.011]  helped 8/17 ['{"kind": "projected", "base": "A", "K": 400, "Kp": 6000, "fb": "AB", "fade": 4000}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 6000, "fb": "AB", "fade": 4000}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 6000, "fb": "AB", "fade": 4000}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 6000, "fb": "AB", "fade": 4000}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 6000, "fb": "AB", "fade": 4000}']
 == item 8: multi-season history
-  hist (3, 2): 0.448
-  hist (3, 2, 1): 0.451
-  fold-chosen vs last season only: 0.451 vs 0.423  diff +0.027 [+0.020, +0.036]  helped 17/17 ['{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1]}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1]}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1]}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1]}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1]}']
+  hist (3, 2): 0.452
+  hist (3, 2, 1): 0.454
+  fold-chosen vs last season only: 0.454 vs 0.426  diff +0.028 [+0.020, +0.036]  helped 17/17 ['{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1]}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1]}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1]}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1]}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1]}']
   multi-season adopted: (3, 2, 1)
 == item 9: team changers
-  last season vs this season rating, changers: r = 0.257 (n=1461)
-  last season vs this season rating, stayers: r = 0.482 (n=3233)
-  tc 0.25: 0.443  (start at average: 0.417)
-  tc 0.5: 0.456  (start at average: 0.417)
-  tc 1.0: 0.467  (start at average: 0.417)
-  fold-chosen carry vs start at average (team-changer lineups): 0.467 vs 0.417  diff +0.050 [+0.030, +0.070]  helped 13/17 ['{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1], "tc": 1.0}']
+  last season vs this season rating, changers: r = 0.257 (n=1464)
+  last season vs this season rating, stayers: r = 0.482 (n=3234)
+  tc 0.25: 0.446  (start at average: 0.420)
+  tc 0.5: 0.459  (start at average: 0.420)
+  tc 1.0: 0.470  (start at average: 0.420)
+  fold-chosen carry vs start at average (team-changer lineups): 0.470 vs 0.420  diff +0.050 [+0.030, +0.069]  helped 13/17 ['{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 1500, "fb": "AB", "hist": [3, 2, 1], "tc": 1.0}']
   carry adopted at weight 1.0
 == item 10: Projected vs Actual (development seasons with a previous development season)
-  pred: 0.497 vs 0.378  diff +0.119 [+0.091, +0.148]  helped 17/17
-  stab (inflated, info only): 0.612 vs 0.556  diff +0.057 [+0.044, +0.070]  helped 15/17
-  vs raw on/off pred: 0.497 vs 0.229  diff +0.268 [+0.217, +0.320]  helped 17/17
+  pred: 0.500 vs 0.381  diff +0.119 [+0.091, +0.147]  helped 17/17
+  stab (inflated, info only): 0.612 vs 0.556  diff +0.056 [+0.044, +0.069]  helped 15/17
+  vs raw on/off pred: 0.500 vs 0.230  diff +0.269 [+0.219, +0.321]  helped 17/17

@@ -886,6 +886,48 @@ during the season.</td>
 numbers on a season no one has seen. Logged before any 2026-27
 results.</td>
 </tr>
+<tr class="odd">
+<td>Dec 21, 2026</td>
+<td>Bug fix, possession data, 2020-21 on: the possession builder took
+the offense from the possession's first event. NBA.com's feed sometimes
+lists between-quarter substitutions before the period starts; that event
+carries the other team, so the quarter's opening possession got no
+weight and its points were left out (2026-27 to date: 655 of 83,348
+possessions and 646 points; 2025-26: about 0.8% of points). A few
+jump-ball possessions were misread the same way. Fix: the offense is the
+team pbpstats credits with the possession. Possessions now equal
+pbpstats' own lineup counts exactly. The other 2020s seasons gained a
+similar number of possessions. Seasons to 2018-19 use a different feed:
+identical row counts in 15 of 19, one to five rows different in three,
+and 2009-10 gains one game (1,230 of 1,230). Published as v3.0.1; no
+formula or setting changes.</td>
+<td>Found while checking the WOWY Viewer's possession counts. The
+December 13 score check added both teams' points together, so a
+possession given to the wrong team still matched the final score.</td>
+</tr>
+<tr class="even">
+<td>Dec 21, 2026</td>
+<td>Re-run of steps 1 to 3 on the corrected data, settings and seeds
+unchanged (row written after the run). Data: 30,184 games in 25 seasons.
+(The December 13 row's 22,813 games for 2000-01 to 2018-19 undercounts
+that data; its season files hold 22,958.) Step 3, set-aside (stability /
+prediction / weekly / accuracy): raw 0.348 / 0.307 / 0.188 / 3.85; v1.2
+0.297 / 0.241 / 0.167 / 4.57; Dec 10 reference 0.644 / 0.451 / 0.305 /
+2.52; Actual 0.524 / 0.393 / 0.232 / 2.06; Projected 0.701 / 0.526 /
+0.323 / 2.15. Actual vs raw: stability +0.176 [+0.136, +0.216],
+prediction +0.085 [-0.032, +0.222], weekly +0.044 [+0.007, +0.087]; vs
+v1.2: +0.227 / +0.151 / +0.065, all intervals above zero. Projected vs
+Actual: prediction +0.133 [+0.058, +0.216], weekly +0.091 [+0.058,
++0.127]. Both ship rules still pass. Development seasons: same choices
+as the December 13 re-run, including the one near miss on Projected's K
+(3,000 vs 1,500 +0.007 [-0.000, +0.016]; pooled values still peak at
+3,000, 0.434 vs 0.426). K stays 3,000. Forward-check slopes refit on the
+corrected 2025-26. Not re-run: the playoff test, the skeptic checks and
+the WOWY shrinkage test.</td>
+<td>The set-aside seasons barely changed because their feed didn't have
+the problem; the re-run mainly checks the choices made on the 2020s
+development seasons.</td>
+</tr>
 </tbody>
 </table></div>
 <hr><h2 id="appendix-what-a-skeptic-would-say-added-dec-13-2026">Appendix:

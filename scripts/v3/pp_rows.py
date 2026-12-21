@@ -9,6 +9,7 @@ Row: [gid, period, start clock (s), offense team, defense team, offense five, de
 possession's start, offense points, defense points, shots, None, None, possession weight]
 shots: [[player, team, 3 or 1, made], ...]. Index 11-12 are kept free for builders that add stint data.
 (Dec 13, 2026: replaces crediting a whole possession to the lineups at its first event.)
+(Dec 21, 2026: takes the offense from the possession's own stats; see game_rows.)
 """
 import collections
 
@@ -54,7 +55,10 @@ def game_rows(game, gid, start_clock, fallbacks=None):
         except Exception:
             stats = _fallback_stats(p, running)
             if fallbacks is not None: fallbacks.append((gid, ev[0].period, start_clock(p)))
-        off = p.offense_team_id
+        # the offense is the team pbpstats credits with the possession. p.offense_team_id reads it from the first event, which
+        # is the other team's when between-quarter substitutions are logged before the period starts (Dec 21, 2026 fix)
+        had = {s["team_id"] for s in stats if s["stat_key"] == "OffPoss"}
+        off = p.offense_team_id if not had or p.offense_team_id in had else had.pop()
         teams = {s["team_id"] for s in stats} | set(ev[0].lineup_ids)
         defn = [t for t in teams if t != off]
         if len(defn) != 1: skipped += 1; continue

@@ -1,26 +1,26 @@
 == item 1: G1 on A+B
-  K     0: pred 0.333  stab 0.541
-  K   400: pred 0.392  stab 0.549
-  K  1000: pred 0.388  stab 0.556
-  K  3000: pred 0.384  stab 0.565
-  keep test (fold-chosen vs K 0), pred: 0.392 vs 0.333  diff +0.058 [+0.032, +0.088]  helped 18/21 ['{"kind": "actual", "base": "AB", "K": 400}', '{"kind": "actual", "base": "AB", "K": 400}', '{"kind": "actual", "base": "AB", "K": 400}', '{"kind": "actual", "base": "AB", "K": 400}', '{"kind": "actual", "base": "AB", "K": 400}']
-  (info) stab: 0.565 vs 0.541  diff +0.025 [+0.019, +0.030]  helped 21/21
+  K     0: pred 0.336  stab 0.541
+  K   400: pred 0.396  stab 0.548
+  K  1000: pred 0.392  stab 0.555
+  K  3000: pred 0.388  stab 0.565
+  keep test (fold-chosen vs K 0), pred: 0.396 vs 0.336  diff +0.060 [+0.034, +0.089]  helped 18/21 ['{"kind": "actual", "base": "AB", "K": 400}', '{"kind": "actual", "base": "AB", "K": 400}', '{"kind": "actual", "base": "AB", "K": 400}', '{"kind": "actual", "base": "AB", "K": 400}', '{"kind": "actual", "base": "AB", "K": 400}']
+  (info) stab: 0.565 vs 0.541  diff +0.024 [+0.018, +0.030]  helped 20/21
   G1 kept: True  K chosen: 400
 == item 2: fade G1 to zero at 1,000 poss
-  pred: 0.387 vs 0.392  diff -0.004 [-0.007, -0.002]  helped 5/21
-  stab: 0.541 vs 0.549  diff -0.008 [-0.009, -0.006]  helped 0/21
+  pred: 0.391 vs 0.396  diff -0.004 [-0.007, -0.002]  helped 5/21
+  stab: 0.541 vs 0.548  diff -0.008 [-0.009, -0.006]  helped 0/21
   fade adopted: False
 == item 3: C (opponent team strength) on top
-  pred: 0.391 vs 0.392  diff -0.000 [-0.005, +0.004]  helped 10/21
-  stab: 0.550 vs 0.549  diff +0.001 [-0.002, +0.005]  helped 14/21
+  pred: 0.395 vs 0.396  diff -0.001 [-0.005, +0.003]  helped 10/21
+  stab: 0.550 vs 0.548  diff +0.001 [-0.002, +0.005]  helped 14/21
   C kept: False
 == item 4: remove one kept fix
-  without A (B) pred: final 0.392 vs 0.356  diff +0.036 [+0.019, +0.053]  helped 16/21
-  without A (B) stab: final 0.549 vs 0.467  diff +0.082 [+0.069, +0.094]  helped 21/21
-  without B (A) pred: final 0.392 vs 0.378  diff +0.014 [-0.012, +0.039]  helped 14/21
-  without B (A) stab: final 0.549 vs 0.402  diff +0.147 [+0.133, +0.160]  helped 21/21
-  without G1 pred: final 0.392 vs 0.333  diff +0.058 [+0.031, +0.088]  helped 18/21
-  without G1 stab: final 0.549 vs 0.541  diff +0.008 [+0.006, +0.010]  helped 21/21
+  without A (B) pred: final 0.396 vs 0.360  diff +0.036 [+0.019, +0.053]  helped 16/21
+  without A (B) stab: final 0.548 vs 0.467  diff +0.081 [+0.069, +0.093]  helped 21/21
+  without B (A) pred: final 0.396 vs 0.382  diff +0.013 [-0.012, +0.040]  helped 14/21
+  without B (A) stab: final 0.548 vs 0.401  diff +0.147 [+0.133, +0.160]  helped 21/21
+  without G1 pred: final 0.396 vs 0.336  diff +0.060 [+0.032, +0.089]  helped 18/21
+  without G1 stab: final 0.548 vs 0.541  diff +0.008 [+0.006, +0.010]  helped 21/21
 == final vs raw on/off
-  pred: 0.392 vs 0.245  diff +0.147 [+0.106, +0.186]  helped 19/21
-  stab: 0.549 vs 0.317  diff +0.232 [+0.215, +0.250]  helped 21/21
+  pred: 0.396 vs 0.247  diff +0.149 [+0.108, +0.189]  helped 19/21
+  stab: 0.548 vs 0.318  diff +0.231 [+0.214, +0.250]  helped 21/21
