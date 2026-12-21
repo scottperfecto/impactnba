@@ -11,6 +11,7 @@ the lineups on the floor when it happened. For each game, period, team and five-
 Stat names are pbpstats' own keys. Keys that pbpstats splits further by context (Period*, Penalty*) are dropped;
 SecondChance* keys are kept for second-chance points. Entry: [period, team, "id-id-id-id-id", lo, pl, vs].
 (Dec 14, 2026: first version for the WOWY Viewer.)
+(Dec 21, 2026: garbage_entries, the same entries for garbage-time possessions only, so a page can subtract them.)
 """
 import collections, re
 
@@ -23,14 +24,48 @@ def _lu(lineup):
     return "-".join(str(x) for x in sorted(int(x) for x in str(lineup).split("-") if x))
 
 
-def game_entries(game):
-    """list of entries for one game; possessions whose pbpstats stats fail are skipped and counted"""
+def _secs(t):
+    if isinstance(t, (int, float)): return float(t)
+    m = re.match(r"PT(\d+)M([\d.]+)S", str(t))
+    if m: return int(m.group(1)) * 60 + float(m.group(2))
+    a, b = str(t).split(":"); return int(a) * 60 + float(b)
+
+
+def garbage_possessions(game):
+    """ids of the possessions in garbage time, by Cleaning the Glass's published rule: fourth quarter; a margin of 25+
+    with 12-9 minutes left, 20+ with 9-6, 10+ after that; two or fewer starters on the floor, both teams combined. Garbage
+    time runs to the end of the game: if the game leaves that state, the clock resets. None in games with overtime"""
+    P = list(game.possessions.items); out = set()
+    if not P or max(p.events[0].period for p in P) != 4: return out
+    starters = {int(x) for lu in P[0].events[0].lineup_ids.values() for x in str(lu).split("-") if x}
+    margins, run = [], collections.defaultdict(int)
+    for p in P:
+        v = list(run.values()); margins.append(abs(v[0] - v[1]) if len(v) == 2 else max(v, default=0))
+        for e in p.events:
+            for t, x in e.score.items(): run[t] = max(run[t], x)
+    for p, mg in zip(reversed(P), reversed(margins)):
+        left = _secs(p.start_time); need = 25 if left > 540 else 20 if left > 360 else 10
+        on = {int(x) for lu in p.events[0].lineup_ids.values() for x in str(lu).split("-") if x}
+        if p.events[0].period != 4 or mg < need or len(on & starters) > 2: break
+        out.add(id(p))
+    return out
+
+
+def garbage_entries(game):
+    ids = garbage_possessions(game)
+    return game_entries(game, ids)[0] if ids else []
+
+
+def game_entries(game, only=None):
+    """list of entries for one game (or for the possessions whose id() is in only); possessions whose pbpstats stats
+    fail are skipped and counted"""
     E = {}; failed = 0
     def ent(per, team, lu):
         k = (per, team, lu)
         if k not in E: E[k] = [collections.Counter(), collections.defaultdict(collections.Counter), collections.Counter()]
         return E[k]
     for p in game.possessions.items:
+        if only is not None and id(p) not in only: continue
         try: stats = p.possession_stats
         except Exception: failed += 1; continue
         per = p.events[0].period

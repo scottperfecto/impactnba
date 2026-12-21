@@ -8,10 +8,12 @@ Writes <data>/v3/wowy/<season>/
   meta.json        teams, each team's games [gid, date, opponent, home], player names, stat columns, the shrinkage test's
                    cushion and status per stat, the minimum possessions
   adj/<TEAM>.json  raw and IMPACT-adjusted points per "gid|period|lineup" (refit daily as games are added)
+  days.json        league totals through each date (cols in the file), all possessions and without garbage time, for
+                   the league-average rows on /spurs
   league.json      League View: each player's season vector per team ("TEAM|pid") and each pair's vector with the
                    teammate on ("TEAM|B|A"), for pairs with 100+ possessions both with and without; off = season - on
 Vectors use the columns in wowy_stats.py.
-(Dec 14, 2026: first version.)
+(Dec 14, 2026: first version. Dec 21, 2026: days.json.)
 """
 import sys, os, json, gzip, glob, argparse, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -40,10 +42,21 @@ if __name__ == "__main__":
     tot = collections.defaultdict(lambda: np.zeros(len(W.COLS))); on = collections.defaultdict(lambda: np.zeros(len(W.COLS)))
     adj_out = collections.defaultdict(dict)
     gp, gon, gmix = collections.Counter(), collections.Counter(), collections.Counter()
-    for g in G:
+    DC = ["pts", "offp", "fga", "fta", "tov", "oreb", "orebch"]; days = {}; run = [np.zeros(len(DC)), np.zeros(len(DC))]
+    def totals(entries):
+        z = np.zeros(len(DC))
+        for per, t, lu, lo, pl, vs in entries:
+            m = collections.Counter()
+            for c in pl.values(): m.update(c)
+            z += W.base(lo, m)[[W.C[k] for k in DC]]
+        return z
+    for g in sorted(G, key=lambda g: g[1]):
         f = f"{out}/g/{g[0]}.json"
         if not os.path.exists(f): continue
-        E = json.load(open(f))["e"]; tids = sorted({e[1] for e in E})
+        F = json.load(open(f)); E = F["e"]; z = totals(E)
+        run[0] = run[0] + z; run[1] = run[1] + z - totals(F.get("gt", []))
+        days[g[1]] = [[round(float(x), 1) for x in r_] for r_ in run]
+        tids = sorted({e[1] for e in E})
         if len(tids) != 2: continue
         # team id -> abbreviation, from the boxscore pairing of the two teams in this game
         U, I = collections.defaultdict(set), {}
@@ -80,6 +93,7 @@ if __name__ == "__main__":
     os.makedirs(f"{out}/adj", exist_ok=True)
     for t, A in adj_out.items():
         json.dump({"team": abbr[t], "cols": wowy_adjust.COLS, "e": A}, open(f"{out}/adj/{abbr[t]}.json", "w"), separators=(",", ":"))
+    json.dump({"cols": DC, "days": days}, open(f"{out}/days.json", "w"), separators=(",", ":"))
     status = {k: ("noisy" if v["noisy"] else "weak" if v["hold_corr"] < 0.10 else "signal") for k, v in T.items()}
     meta = {"season": s, "cols": W.COLS, "min_poss": MIN_POSS,
             "test": {k: {"K": v["K"], "status": status[k], "corr": v["hold_corr"]} for k, v in T.items()},

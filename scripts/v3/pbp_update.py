@@ -25,6 +25,10 @@ def patch_pbpstats():
             ev = ev.previous_event
         raise ValueError(f"rebound {self.event_num}: no earlier missed shot")
     LiveRebound.missed_shot = property(_missed_shot)
+    # Dec 2026 feeds log missed end-of-period heaves as their own "heave" event (a team attempt, no player). The rebound
+    # that follows is a placeholder, not a real rebound; without this the whole possession's stats failed
+    real = LiveRebound.is_real_rebound.fget
+    LiveRebound.is_real_rebound = property(lambda self: isinstance(self.missed_shot, (FieldGoal, FreeThrow)) and real(self))
     # some violations carry no subType; pbpstats' possession stats read it
     LiveEnhancedPbpItem.stripped_sub_type = property(lambda self: str(getattr(self, "sub_type", "") or "").replace("-", "").replace(" ", ""))
 
@@ -80,6 +84,38 @@ def closing_lineup(actions, per, team, roster=None):
             elif a["subType"] == "in" and a["personId"] not in on: on.append(a["personId"])
     return on
 
+# feed errors with one clear answer: game -> {actionNumber: (right personId, why)}
+FEED_FIXES = {
+    "0022600142": {519: (1631204, "substitution credited to Sasser: Washington was already off the floor")},
+}
+
+def feed_fixes(gid, d):
+    if gid not in FEED_FIXES: return None
+    f = f"{d}/pbp/live_{gid}.json"; raw = json.load(open(f)); why = []
+    for a in raw["game"]["actions"]:
+        fix = FEED_FIXES[gid].get(a["actionNumber"])
+        if fix and a["personId"] != fix[0]: a["personId"] = fix[0]; why.append(fix[1])
+    json.dump(raw, open(f, "w")); return "; ".join(why) or None
+
+def clock_order(gid, d, tol=2, least=5):
+    """late-logged plays: when a game has several events whose clock runs backwards, put each period back in clock order
+    (ties keep the feed's order) and recount the running score. Returns a label, or None when the game is fine"""
+    f = f"{d}/pbp/live_{gid}.json"; raw = json.load(open(f)); A = raw["game"]["actions"]
+    low, bad = {}, 0
+    for a in A:
+        c = secs(a["clock"]); p = a["period"]
+        if p in low and c > low[p] + tol: bad += 1
+        low[p] = min(low.get(p, 1e9), c)
+    if bad < least: return None
+    edge = lambda a: 0 if a["actionType"] != "period" else -1 if a.get("subType") == "start" else 1
+    idx = {id(a): i for i, a in enumerate(A)}
+    A.sort(key=lambda a: (a["period"], 1 if edge(a) == 1 else 0, -secs(a["clock"]), idx[id(a)]))
+    b = json.load(open(f"{d}/game_details/live_{gid}.json"))["game"]; home = b["homeTeam"]["teamId"]; sc = [0, 0]
+    for a in A:
+        if a.get("shotResult") == "Made": sc[0 if a.get("teamId") == home else 1] += {"3pt": 3, "2pt": 2, "freethrow": 1}.get(a["actionType"], 0)
+        a["scoreHome"], a["scoreAway"] = str(sc[0]), str(sc[1])
+    json.dump(raw, open(f, "w")); return f"{bad} late-logged plays put back in clock order"
+
 def repair(gid, d, step, err):
     """apply the next repair; returns a short label, or None when nothing is left to try"""
     f = f"{d}/pbp/live_{gid}.json"; raw = json.load(open(f)); A = raw["game"]["actions"]
@@ -114,7 +150,7 @@ def build_game(gid, d, web=True, fn=None):
     something else from the same parsed game (e.g. WOWY Viewer lineup stats) instead of possession rows"""
     from pbpstats.client import Client
     if web: download(gid, d)
-    fixes, step, err = [], 0, None
+    fixes, step, err = [x for x in (feed_fixes(gid, d), clock_order(gid, d)) if x], 0, None
     for attempt in range(10):
         try:
             client = Client({"dir": d, "Possessions": {"source": "file", "data_provider": "live"}})
