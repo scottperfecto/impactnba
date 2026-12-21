@@ -10,8 +10,9 @@ IMPACT model developed by Scott Perfecto. Follow on X [@beermonkey](https://x.co
 |---|---|
 | `index.html` | The leaderboard (tabs: Leaderboard, Pair matrix, Scatter; player cards; pair game logs; copy/download). |
 | `about.html` | Public methodology page. |
-| `spurs/index.html`, `spurs/calc.js` | Unlisted page at impactnba.com/spurs: game log, player combos and usage tracker for any team, from the WOWY per-game files. |
-| `assets/snap.js` | Snapshot images drawn from a page's tables and charts (used by `/spurs`). |
+| `spurs/index.html` | Unlisted page at impactnba.com/spurs: game log, player combos and usage tracker for any team, from the WOWY per-game files. |
+| `assets/snap.js` | Snapshot images drawn from a page's tables and charts (used by Combos and `/spurs`). |
+| `assets/combos.js`, `assets/teamdata.js` | The Combos tool (WOWY Viewer tab and `/spurs`) and the team data and math behind it. |
 | `impact.js` | The IMPACT calculation, run in the browser. |
 | `data/` | Season files (`<season>_rs.json`, `<season>_po.json`), per-game files (`<season>_rs_games.json`), `positions.json`, `index.json` (manifest). |
 | `scripts/refresh.py` | Daily refresh: fetches new games and current-season lineups from the pbpstats API. Python standard library only. |

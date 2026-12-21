@@ -52,8 +52,10 @@ def garbage_possessions(game):
 
 
 def garbage_entries(game):
+    """(entries for garbage time, seconds left in the fourth quarter when it began); ([], None) when there was none"""
     ids = garbage_possessions(game)
-    return game_entries(game, ids)[0] if ids else []
+    if not ids: return [], None
+    return game_entries(game, ids)[0], max(_secs(p.start_time) for p in game.possessions.items if id(p) in ids)
 
 
 def game_entries(game, only=None):

@@ -1,5 +1,7 @@
-// Data loading and calculations for impactnba.com/spurs (Game Log, Combos, USG Tracker). No page code here, so it can be tested in Node.
-// Entry: [game index, [five player indexes], team counts (TK), opponent [pts fga fta tov], [five player rows (PK)]]
+// One team's games as lineup entries, and the math on them: used by the WOWY Viewer's Combos tab and by /spurs.
+// No page code here, so it can be tested in Node.
+// Entry: [game index, [five player indexes], team counts (TK), opponent [pts fga fta tov], [five player rows (PK)],
+//         IMPACT-adjusted [possessions on offense, on defense, points for, points against]]
 const TK = "pts fga fta tov oreb orebch dreb drebch offp defp sec".split(" ");
 const PK = "pts fga fgm fg3a fg3m fta ftm ast tov stl blk oreb dreb pf".split(" ");
 const zero = n => new Array(n).fill(0);
@@ -8,12 +10,13 @@ const div = (a, b) => b ? a / b : null;
 
 // Team results over every lineup that passes test(ids), in the games of the Set gs
 function teamLine(D, gs, test) {
-  const t = zero(11), o = zero(4);
-  for (const [g, ids, a, b] of D.ents) if (gs.has(g) && test(ids)) { add(t, a); add(o, b); }
+  const t = zero(11), o = zero(4), j = zero(4);
+  for (const [g, ids, a, b, , c] of D.ents) if (gs.has(g) && test(ids)) { add(t, a); add(o, b); if (c) add(j, c); }
   const x = Object.fromEntries(TK.map((k, i) => [k, t[i]]));
   const r = { min: x.sec / 60, poss: (x.offp + x.defp) / 2, pf: x.pts, pa: o[0], o: div(100 * x.pts, x.offp), d: div(100 * o[0], x.defp),
     ts: div(x.pts / 2, x.fga + .44 * x.fta), tov: div(x.tov, x.offp), orb: div(x.oreb, x.orebch),
     dts: div(o[0] / 2, o[1] + .44 * o[2]), dtov: div(o[3], x.defp), dorb: x.drebch ? 1 - x.dreb / x.drebch : null, raw: x };
+  r.ao = div(100 * j[2], j[0]); r.ad = div(100 * j[3], j[1]); r.anet = r.ao == null || r.ad == null ? null : r.ao - r.ad;
   r.net = r.o == null || r.d == null ? null : r.o - r.d;
   return r;
 }
@@ -83,26 +86,28 @@ function counts(c) {
 }
 const SUF = new Set(["Jr.", "Sr.", "II", "III", "IV"]);
 const shortName = n => { const w = n.split(" ").filter(x => !SUF.has(x)); return w.slice(1).join(" ") || n; };
-// files: one parsed g/<gid>.json per game, in order. Returns {all, ng}: every minute, and without garbage time
-function buildTeam(meta, days, pos, abbr, files) {
+// files: one parsed g/<gid>.json per game, in order; adj: parsed adj/<TEAM>.json. Returns {all, ng}: every minute, and
+// without garbage time
+function buildTeam(meta, days, pos, abbr, files, adj = { e: {}, gt: {} }) {
   const T = meta.teams[abbr], P = new Map(), games = [], views = { all: [], ng: [] };
   const pid = id => { if (!P.has(id)) P.set(id, P.size); return P.get(id); };
   T.games.forEach(([gid, d, opp, away], gi) => {
     const F = files[gi], agg = new Map(); let us = 0, th = 0;
-    const eat = (E, sign, view) => { for (const [, t, lu, lo, pl, vs] of E) {
+    const eat = (E, sign, A) => { for (const [per, t, lu, lo, pl, vs] of E) {
       if (t !== T.id) continue; const ids = lu.split("-"); if (ids.length !== 5) continue;
       const all = {}; for (const c of Object.values(pl)) for (const k in c) all[k] = (all[k] || 0) + c[k];
       const a = counts(all), o = counts(vs), opts = lo.OpponentPoints || 0; let orc = 0, drc = 0;
       for (const k in lo) if (!k.startsWith("SecondChance")) { if (k.endsWith("OffReboundOpportunities")) orc += lo[k]; else if (k.endsWith("DefReboundOpportunities")) drc += lo[k]; }
-      const x = agg.get(lu) || [ids.map(pid), zero(11), zero(4), ids.map(() => zero(14))]; agg.set(lu, x);
+      const x = agg.get(lu) || [ids.map(pid), zero(11), zero(4), ids.map(() => zero(14)), zero(4)]; agg.set(lu, x);
+      const j = A && A[`${gid}|${per}|${lu}`]; if (j) add(x[4], [j[0], j[1], j[4], j[5]].map(v => v * sign));
       const s = v => v.map(y => y * sign);
       add(x[1], s([a.pts, a.fga, a.fta, a.tov, a.oreb, orc, a.dreb, drc, lo.OffPoss || 0, lo.DefPoss || 0, (lo.SecondsPlayedOff || 0) + (lo.SecondsPlayedDef || 0)]));
       add(x[2], s([opts, o.fga, o.fta, o.tov]));
       ids.forEach((p, j) => { const v = counts(pl[p] || {}); add(x[3][j], s(PK.map(k => v[k]))); });
       if (sign > 0) { us += a.pts; th += opts; }
     } };
-    const put = view => { for (const [ids, t, o, r] of agg.values()) if (t[10] > .5 || t[8] + t[9] > .01) views[view].push([gi, ids, t.slice(), o.slice(), r.map(q => q.slice())]); };
-    eat(F.e, 1); put("all"); eat(F.gt || [], -1); put("ng");
+    const put = view => { for (const [ids, t, o, r, j] of agg.values()) if (t[10] > .5 || t[8] + t[9] > .01) views[view].push([gi, ids, t.slice(), o.slice(), r.map(q => q.slice()), j.slice()]); };
+    eat(F.e, 1, adj.e); put("all"); eat(F.gt || [], -1, adj.gt); put("ng");
     games.push({ id: gid, d, o: opp, h: !away, us: Math.round(us), th: Math.round(th), gt: (F.gt || []).length > 0 });
   });
   const players = [...P.keys()].map(id => ({ id, n: meta.players[id] || id, s: shortName(meta.players[id] || id), pos: pos[id] || "F" }));
