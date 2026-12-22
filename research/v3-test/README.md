@@ -12,7 +12,7 @@ The production engine that builds the site's numbers each day is separate, in [`
 | --- | --- |
 | `data_build/` | Turning play-by-play into one row per possession (who was on the floor for each side, points, shots) |
 | `harness/` | Ratings, scoring, bootstrap intervals, and each step of the test |
-| `results/` | The output files from the final run (corrected data, Dec 13); `results/first-run/` holds the first run, before the data fix |
+| `results/` | The output files from the latest run (corrected data, Dec 21; the skeptic, playoff and box-score files are from Dec 13); `results/dec13-run/` holds the Dec 13 re-run and `results/first-run/` the first run |
 
 ## Order the steps ran
 
@@ -39,6 +39,10 @@ The production engine that builds the site's numbers each day is separate, in [`
 ## The Dec 13 data fix
 
 The first run credited every point in a possession to the lineups on the floor when it began, so points scored after a mid-possession substitution went to the wrong lineup, and in the 2020s possessions where a side read as four players were dropped. The builders now use pbpstats' own per-lineup possession stats through [`scripts/v3/pp_rows.py`](../../scripts/v3/pp_rows.py), which reproduces pbpstats.com's numbers exactly. Each row is one lineup pair's part of a possession, with its possession share as a weight, and the engines use that weight. Every season was rebuilt and steps 1 to 3 were re-run with the same settings (`harness/pipeline.sh`). The original builders (`build_zip.py`, `build_old.py`, `build_old_po.py`) are kept for reference.
+
+## The Dec 21 data fix
+
+In NBA.com's feed (2020-21 on), between-quarter substitutions are sometimes listed before the period starts, and the builder read the quarter's first possession as the other team's and dropped it. [`scripts/v3/pp_rows.py`](../../scripts/v3/pp_rows.py) now takes the offense from pbpstats' possession stats. Steps 1 to 3 were re-run with the same settings and seeds; see the last rows of the test plan.
 
 ## Known limits
 

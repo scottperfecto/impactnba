@@ -1,0 +1,28 @@
+AR  acc   fix   2.823 raw   3.411 diff -0.588 [-0.628, -0.548] helped 0/21 eras {"2000s": -0.458, "2010s": -0.578, "2020s": -0.667} chosen ['A=0.25,Acush=100,Ahist=3yr321', 'A=0.25,Acush=100,Ahist=3yr321', 'A=0.25,Acush=100,Ahist=3yr321', 'A=0.25,Acush=100,Ahist=3yr321', 'A=0.25,Acush=100,Ahist=3yr321']
+AR  stab  fix   0.395 raw   0.317 diff +0.078 [+0.063, +0.093] helped 19/21 eras {"2000s": 0.05, "2010s": 0.074, "2020s": 0.114} chosen ['A=0.25,Acush=100,Ahist=3yr321', 'A=0.25,Acush=100,Ahist=3yr321', 'A=0.25,Acush=100,Ahist=3yr321', 'A=0.25,Acush=100,Ahist=3yr321', 'A=0.25,Acush=100,Ahist=3yr321']
+AR  pred  fix   0.290 raw   0.245 diff +0.045 [+0.024, +0.068] helped 17/21 eras {"2000s": 0.036, "2010s": 0.06, "2020s": 0.036} chosen ['A=0.25,Acush=100,Ahist=3yr321', 'A=0.25,Acush=100,Ahist=3yr321', 'A=0.25,Acush=100,Ahist=3yr321', 'A=0.25,Acush=100,Ahist=3yr321', 'A=0.25,Acush=100,Ahist=3yr321']
+   movement {"A=0.25,Acush=100,Ahist=3yr321": {"median_abs_change": 1.2452845480907513, "share_over_2": 0.285878081406459, "players": 5233}}
+B4  acc   fix   2.421 raw   3.411 diff -0.990 [-1.042, -0.937] helped 0/21 eras {"2000s": -1.023, "2010s": -1.076, "2020s": -0.882} chosen ['B=100', 'B=100', 'B=100', 'B=100', 'B=100']
+B4  stab  fix   0.458 raw   0.317 diff +0.141 [+0.129, +0.154] helped 21/21 eras {"2000s": 0.122, "2010s": 0.156, "2020s": 0.12} chosen ['B=100', 'B=100', 'B=100', 'B=100', 'B=100']
+B4  pred  fix   0.298 raw   0.245 diff +0.053 [+0.035, +0.073] helped 20/21 eras {"2000s": 0.068, "2010s": 0.053, "2020s": 0.047} chosen ['B=100', 'B=100', 'B=100', 'B=100', 'B=100']
+   movement {"B=100": {"median_abs_change": 2.1822604191669797, "share_over_2": 0.5453850563730174, "players": 5233}}
+C   acc   fix   3.306 raw   3.411 diff -0.106 [-0.119, -0.093] helped 1/21 eras {"2000s": -0.109, "2010s": -0.09, "2020s": -0.119} chosen ['C=sched', 'C=sched', 'C=sched', 'C=sched', 'C=sched']
+C   stab  fix   0.331 raw   0.317 diff +0.014 [+0.010, +0.018] helped 20/21 eras {"2000s": 0.02, "2010s": 0.01, "2020s": 0.015} chosen ['C=sched', 'C=sched', 'C=sched', 'C=sched', 'C=sched']
+C   pred  fix   0.249 raw   0.245 diff +0.005 [+0.000, +0.010] helped 12/21 eras {"2000s": 0.013, "2010s": 0.009, "2020s": -0.003} chosen ['C=sched', 'C=sched', 'C=sched', 'C=sched', 'C=sched']
+   movement {"C=games": {"median_abs_change": 0.7844189675173681, "share_over_2": 0.20676476208675712, "players": 5233}, "C=sched": {"median_abs_change": 0.35219746652119, "share_over_2": 0.003630804509841391, "players": 5233}}
+D   acc   fix   3.390 raw   3.411 diff -0.021 [-0.039, -0.001] helped 4/21 eras {"2000s": -0.013, "2010s": -0.014, "2020s": -0.037} chosen ['D=0.5', 'D=0.5', 'D=0.5', 'D=0.5', 'D=0.5']
+D   stab  fix   0.304 raw   0.317 diff -0.012 [-0.020, -0.005] helped 8/21 eras {"2000s": -0.017, "2010s": -0.012, "2020s": -0.005} chosen ['D=0.5', 'D=0.5', 'D=0.5', 'D=0.5', 'D=0.5']
+D   pred  fix   0.232 raw   0.245 diff -0.012 [-0.021, -0.004] helped 5/21 eras {"2000s": -0.027, "2010s": -0.018, "2020s": -0.001} chosen ['D=0.5', 'D=0.5', 'D=0.5', 'D=0.5', 'D=0.5']
+   movement {"D=0.5": {"median_abs_change": 0.43677632991624193, "share_over_2": 0.01012803363271546, "players": 5233}, "D=0.0": {"median_abs_change": 0.917030399526169, "share_over_2": 0.17733613605962162, "players": 5233}}
+E   acc   fix   3.699 raw   3.676 diff +0.023 [+0.016, +0.029] helped 15/15 eras {"2000s": 0.03, "2010s": 0.019} chosen ['E=fit', 'E=fit', 'E=fit', 'E=fit', 'E=fit']
+E   stab  fix   0.327 raw   0.332 diff -0.005 [-0.006, -0.003] helped 1/15 eras {"2000s": -0.008, "2010s": -0.003} chosen ['E=fit', 'E=fit', 'E=fit', 'E=fit', 'E=fit']
+E   pred  fix   0.323 raw   0.329 diff -0.006 [-0.008, -0.003] helped 2/15 eras {"2000s": -0.008, "2010s": -0.005} chosen ['E=fit', 'E=fit', 'E=fit', 'E=fit', 'E=fit']
+   movement {"E=fit": {"median_abs_change": 0.13272361244949593, "share_over_2": 0.0, "players": 3695}}
+F   acc   fix   4.871 raw   3.411 diff +1.460 [+1.378, +1.536] helped 21/21 eras {"2000s": 1.426, "2010s": 1.698, "2020s": 1.236} chosen ['F=1000', 'F=1000', 'F=1000', 'F=1000', 'F=1000']
+F   stab  fix   0.269 raw   0.317 diff -0.048 [-0.058, -0.039] helped 1/21 eras {"2000s": -0.047, "2010s": -0.051, "2020s": -0.036} chosen ['F=30000', 'F=30000', 'F=30000', 'F=30000', 'F=30000']
+F   pred  fix   0.198 raw   0.245 diff -0.046 [-0.063, -0.031] helped 2/21 eras {"2000s": -0.062, "2010s": -0.047, "2020s": -0.038} chosen ['F=30000', 'F=1000', 'F=1000', 'F=30000', 'F=30000']
+   movement {"F=30000": {"median_abs_change": 2.124183025031749, "share_over_2": 0.5249378941333843, "players": 5233}, "F=1000": {"median_abs_change": 1.8322066346407784, "share_over_2": 0.46321421746608066, "players": 5233}}
+G1  acc   fix   2.978 raw   3.411 diff -0.433 [-0.466, -0.404] helped 0/21 eras {"2000s": -0.42, "2010s": -0.477, "2020s": -0.392} chosen ['G1=400', 'G1=400', 'G1=400', 'G1=400', 'G1=400']
+G1  stab  fix   0.324 raw   0.317 diff +0.007 [+0.005, +0.009] helped 18/21 eras {"2000s": 0.007, "2010s": 0.008, "2020s": 0.006} chosen ['G1=400', 'G1=400', 'G1=400', 'G1=400', 'G1=400']
+G1  pred  fix   0.320 raw   0.245 diff +0.076 [+0.047, +0.108] helped 19/21 eras {"2000s": 0.061, "2010s": 0.07, "2020s": 0.08} chosen ['G1=400', 'G1=400', 'G1=400', 'G1=400', 'G1=400']
+   movement {"G1=400": {"median_abs_change": 0.3618472183310777, "share_over_2": 0.0024842346646283204, "players": 5233}}

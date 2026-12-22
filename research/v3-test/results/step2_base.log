@@ -1,7 +1,7 @@
-base AB : pred 0.466 | vs Dec10 0.466 vs 0.470  diff -0.004 [-0.041, +0.032]  helped 11/17
-base A  : pred 0.532 | vs A+B 0.532 vs 0.466  diff +0.066 [+0.037, +0.095]  helped 14/17 | vs Dec10 0.532 vs 0.470  diff +0.062 [+0.036, +0.086]  helped 15/17
-base B  : pred 0.445 | vs A+B 0.445 vs 0.466  diff -0.021 [-0.036, -0.006]  helped 5/17 | vs Dec10 0.445 vs 0.470  diff -0.025 [-0.062, +0.011]  helped 8/17
-base raw: pred 0.482 | vs A+B 0.482 vs 0.466  diff +0.016 [-0.016, +0.048]  helped 10/17 | vs Dec10 0.482 vs 0.470  diff +0.012 [-0.014, +0.038]  helped 11/17
-RULE fold-chosen vs A+B: 0.532 vs 0.466  diff +0.066 [+0.037, +0.093]  helped 14/17 ['{"kind": "projected", "base": "A", "K": 400, "Kp": 3000, "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 3000, "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 3000, "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 3000, "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 3000, "hist": [3, 2, 1], "tc": 1.0}']
+base AB : pred 0.468 | vs Dec10 0.468 vs 0.473  diff -0.005 [-0.042, +0.031]  helped 11/17
+base A  : pred 0.534 | vs A+B 0.534 vs 0.468  diff +0.067 [+0.039, +0.095]  helped 15/17 | vs Dec10 0.534 vs 0.473  diff +0.061 [+0.036, +0.087]  helped 15/17
+base B  : pred 0.446 | vs A+B 0.446 vs 0.468  diff -0.021 [-0.036, -0.006]  helped 5/17 | vs Dec10 0.446 vs 0.473  diff -0.026 [-0.063, +0.011]  helped 7/17
+base raw: pred 0.483 | vs A+B 0.483 vs 0.468  diff +0.016 [-0.017, +0.048]  helped 11/17 | vs Dec10 0.483 vs 0.473  diff +0.011 [-0.016, +0.037]  helped 10/17
+RULE fold-chosen vs A+B: 0.534 vs 0.468  diff +0.067 [+0.038, +0.094]  helped 15/17 ['{"kind": "projected", "base": "A", "K": 400, "Kp": 3000, "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 3000, "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 3000, "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 3000, "hist": [3, 2, 1], "tc": 1.0}', '{"kind": "projected", "base": "A", "K": 400, "Kp": 3000, "hist": [3, 2, 1], "tc": 1.0}']
   (info) stab base AB: 0.832
-  (info) stab base A: 0.734
+  (info) stab base A: 0.733

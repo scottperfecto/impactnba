@@ -5,7 +5,7 @@ import json, re, subprocess, html, glob, os
 about = open("about.html").read()
 style = about[about.index("<style>"):about.index("</style>", about.index(":root")) + 8]   # theme switch snippet + main styles
 head_links = about[about.index('<link rel="icon"'):about.index("<style>")]
-top = re.search(r'<div class="top">.*?</div>\n', about, re.S).group(0).replace(' aria-current="page" class="lg"', ' class="lg"')
+top = re.search(r'<div class="top">.*?</div>\n', about, re.S).group(0).replace(' aria-current="page"', '')
 def page(title, desc, url, body):
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -55,18 +55,18 @@ body = f"""
   <h2 id="versions">Versions</h2>
   <div style="overflow-x:auto"><table class="vers">
     <tr><th>Version</th><th>Status</th><th>What it was</th></tr>
-    <tr><td><strong>v3.0</strong></td><td>Live. Test plan Dec 10, 2026; final run and sign-off Dec 12, 2026</td><td>Two numbers built on a better on/off: Actual IMPACT (shooting luck and opposing lineups adjusted, pulled toward average for small samples) and Projected IMPACT (this season blended with the last three). Regular seasons from 2000-01. <a href="about.html">Methodology</a> · <a href="test-plan.html">test plan</a></td></tr>
+    <tr><td><strong>v3.0</strong></td><td>Live. Test plan Dec 10, 2026; final run and sign-off Dec 12, 2026. Data corrected Dec 21, 2026 (v3.0.1): <a href="about.html#v3-dec21">what changed</a></td><td>Two numbers built on a better on/off: Actual IMPACT (shooting luck and opposing lineups adjusted, pulled toward average for small samples) and Projected IMPACT (this season blended with the last three). Regular seasons from 2000-01. <a href="about.html">Methodology</a> · <a href="test-plan.html">test plan</a></td></tr>
     <tr><td><strong>v2.0</strong></td><td>Tested, not shipped. Frozen Dec 8, 2026; retired Dec 10, 2026</td><td>v1.2's pairs with fixes for luck, opponents and sample size. Passed its own test, but plain on/off with the same fixes did as well. <a href="about.html#v20">Methodology and holdout results</a> · <a href="blog/back-to-the-drawing-board/">why it didn't ship</a></td></tr>
     <tr><td><strong>v1.2</strong></td><td>Live until v3.0. Still runs in the leaderboard's v1.2 explorer, for seasons before 2000-01 and for playoffs</td><td>On/off broken into teammate pairs and recombined, weighted by shared possessions and how much the team depended on each teammate. <a href="about.html#v12">Methodology</a></td></tr>
   </table></div>
 
   <h2 id="final">The v3.0 final run, season by season</h2>
-  <p>Four seasons that were locked away before any testing began: 2004-05, 2007-08, 2008-09 and 2009-10. These are the results after the December 13 data fix, re-run with every setting unchanged; the first run is logged in the test plan. Steadiness is the correlation between ratings from alternating two-week halves of the season (1 = perfect). Prediction rates players on the first 84 days and scores how much of the variation in later lineup results the ratings capture, in percent; weekly does the same one week at a time. Lineup results are noisy, so these numbers are small for every rating; compare the rows, not the size. Steadiness for the Dec 10 reference and Projected IMPACT is higher partly because both halves share the same history.</p>
+  <p>Four seasons that were locked away before any testing began: 2004-05, 2007-08, 2008-09 and 2009-10. These are the results after the December 13 and December 21 data fixes, re-run with every setting unchanged; the earlier runs are logged in the test plan. Steadiness is the correlation between ratings from alternating two-week halves of the season (1 = perfect). Prediction rates players on the first 84 days and scores how much of the variation in later lineup results the ratings capture, in percent; weekly does the same one week at a time. Lineup results are noisy, so these numbers are small for every rating; compare the rows, not the size. Steadiness for the Dec 10 reference and Projected IMPACT is higher partly because both halves share the same history.</p>
   {''.join(tbl)}
   <p>Both v3.0 numbers passed their ship rules (Actual IMPACT against plain on/off and v1.2 on every measure; Projected IMPACT against Actual IMPACT on prediction). The plan, every logged change and the rules are in the <a href="test-plan.html">published test plan</a>. v2.0's locked test and its results are on its <a href="about.html#v20">methodology tab</a>.</p>
 
   <h2 id="snapshot">Top 25 snapshot: 2025-26</h2>
-  <p>The 2025-26 regular season under each model, frozen at v3.0's launch and never updated. Players with {snap['min_minutes']:,}+ minutes, NET per 100 possessions, one row per player per team. v1.2 at its default settings (unpadded).</p>
+  <p>The 2025-26 regular season under each model, frozen at v3.0's launch and never updated, so it predates the December 21 data fix. Players with {snap['min_minutes']:,}+ minutes, NET per 100 possessions, one row per player per team. v1.2 at its default settings (unpadded).</p>
   <div class="snap">{sl('v12', 'v1.2 NET-IMPACT')}{sl('actual', 'v3.0 Actual IMPACT')}{sl('projected', 'v3.0 Projected IMPACT')}</div>
 
   <h2 id="downloads">Season downloads (v3.0)</h2>
