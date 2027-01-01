@@ -1,9 +1,11 @@
 // One team's games as lineup entries, and the math on them: used by the WOWY Viewer's Combos tab and by /spurs.
 // No page code here, so it can be tested in Node.
 // Entry: [game index, [five player indexes], team counts (TK), opponent [pts fga fta tov], [five player rows (PK)],
-//         IMPACT-adjusted [possessions on offense, on defense, points for, points against]]
+//         IMPACT-adjusted [possessions on offense, on defense, points for, points against],
+//         shot detail (XK) as [opponent, five players]: used by Time Splits (periods.js); nothing else reads it]
 const TK = "pts fga fta tov oreb orebch dreb drebch offp defp sec".split(" ");
 const PK = "pts fga fgm fg3a fg3m fta ftm ast tov stl blk oreb dreb pf".split(" ");
+const XK = "astd pfd rim_a rim_m paint_a paint_m mid_a mid_m corner3_a corner3_m above3_a above3_m".split(" ");
 const zero = n => new Array(n).fill(0);
 const add = (a, b) => { for (let i = 0; i < b.length; i++) a[i] += b[i]; return a; };
 const div = (a, b) => b ? a / b : null;
@@ -84,6 +86,13 @@ function counts(c) {
   }
   return v;
 }
+// Shot detail the PK rows leave out (same definitions as the WOWY Viewer): assisted makes, fouls drawn, attempts and makes by zone
+function xcounts(c) {
+  const g = k => c[k] || 0, v = zero(12);
+  ZONES.forEach((z, i) => { const m = g("Assisted" + z) + g("Unassisted" + z); v[0] += g("Assisted" + z); v[2 + 2 * i] = m + g("Missed" + z) + g(z + "Blocked"); v[3 + 2 * i] = m; });
+  for (const k in c) if (k.endsWith(" Fouls Drawn") && k !== "Double Fouls Drawn") v[1] += c[k];
+  return v;
+}
 const SUF = new Set(["Jr.", "Sr.", "II", "III", "IV"]);
 const shortName = n => { const w = n.split(" ").filter(x => !SUF.has(x)); return w.slice(1).join(" ") || n; };
 // files: one parsed g/<gid>.json per game, in order; adj: parsed adj/<TEAM>.json. Returns {all, ng}: every minute, and
@@ -98,15 +107,16 @@ function buildTeam(meta, days, pos, abbr, files, adj = { e: {}, gt: {} }) {
       const all = {}; for (const c of Object.values(pl)) for (const k in c) all[k] = (all[k] || 0) + c[k];
       const a = counts(all), o = counts(vs), opts = lo.OpponentPoints || 0; let orc = 0, drc = 0;
       for (const k in lo) if (!k.startsWith("SecondChance")) { if (k.endsWith("OffReboundOpportunities")) orc += lo[k]; else if (k.endsWith("DefReboundOpportunities")) drc += lo[k]; }
-      const x = agg.get(lu) || [ids.map(pid), zero(11), zero(4), ids.map(() => zero(14)), zero(4)]; agg.set(lu, x);
+      const x = agg.get(lu) || [ids.map(pid), zero(11), zero(4), ids.map(() => zero(14)), zero(4), [zero(12), ...ids.map(() => zero(12))]]; agg.set(lu, x);
       const j = A && A[`${gid}|${per}|${lu}`]; if (j) add(x[4], [j[0], j[1], j[4], j[5]].map(v => v * sign));
       const s = v => v.map(y => y * sign);
       add(x[1], s([a.pts, a.fga, a.fta, a.tov, a.oreb, orc, a.dreb, drc, lo.OffPoss || 0, lo.DefPoss || 0, (lo.SecondsPlayedOff || 0) + (lo.SecondsPlayedDef || 0)]));
       add(x[2], s([opts, o.fga, o.fta, o.tov]));
-      ids.forEach((p, j) => { const v = counts(pl[p] || {}); add(x[3][j], s(PK.map(k => v[k]))); });
+      ids.forEach((p, j) => { const v = counts(pl[p] || {}); add(x[3][j], s(PK.map(k => v[k]))); add(x[5][j + 1], s(xcounts(pl[p] || {}))); });
+      add(x[5][0], s(xcounts(vs)));
       if (sign > 0) { us += a.pts; th += opts; }
     } };
-    const put = view => { for (const [ids, t, o, r, j] of agg.values()) if (t[10] > .5 || t[8] + t[9] > .01) views[view].push([gi, ids, t.slice(), o.slice(), r.map(q => q.slice()), j.slice()]); };
+    const put = view => { for (const [ids, t, o, r, j, xs] of agg.values()) if (t[10] > .5 || t[8] + t[9] > .01) views[view].push([gi, ids, t.slice(), o.slice(), r.map(q => q.slice()), j.slice(), xs.map(q => q.slice())]); };
     eat(F.e, 1, adj.e); put("all"); eat(F.gt || [], -1, adj.gt); put("ng");
     games.push({ id: gid, d, o: opp, h: !away, us: Math.round(us), th: Math.round(th), gt: (F.gt || []).length > 0 });
   });

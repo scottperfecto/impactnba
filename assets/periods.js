@@ -12,22 +12,24 @@ const PERIODS = (() => {
   const zero = n => new Array(n).fill(0), add = (a, b) => { for (let i = 0; i < b.length; i++) a[i] += b[i]; return a; };
   const div = (a, b) => b ? a / b : null;
   const TK = "pts fga fta tov oreb orebch dreb drebch offp defp sec".split(" "), OK = "pts fga fta tov".split(" ");
+  const XK = "astd pfd rim_a rim_m paint_a paint_m mid_a mid_m corner3_a corner3_m above3_a above3_m".split(" ");
   const JK = "offp defp pf pa".split(" "), PK = "pts fga fgm fg3a fg3m fta ftm ast tov stl blk oreb dreb pf".split(" ");
   const obj = (keys, v) => Object.fromEntries(keys.map((k, i) => [k, v[i]]));
   const pass = (r, ids) => (!r.on.length || (r.any ? r.on.some(p => ids.includes(p)) : r.on.every(p => ids.includes(p)))) && !r.off.some(p => ids.includes(p));
 
   // Everything over the lineup entries in the games of the Set gs that pass test(ids); with p, only entries with p on the floor.
   // T: team counts, O: opponent counts, J: IMPACT-adjusted possessions and points, B: the team's box (its players' rows added up),
-  // P: p's own row
+  // P: p's own row; TX, OX, PX: shot detail (zones, assisted makes, fouls drawn) for the team, the opponent and p
   function line(D, gs, test, p) {
-    const t = zero(11), o = zero(4), j = zero(4), b = zero(14), r = zero(14); let n = 0;
-    for (const [g, ids, a, c, rows, adj] of D.ents) {
+    const t = zero(11), o = zero(4), j = zero(4), b = zero(14), r = zero(14), tx = zero(12), ox = zero(12), px = zero(12); let n = 0;
+    for (const [g, ids, a, c, rows, adj, xs] of D.ents) {
       if (!gs.has(g) || !test(ids)) continue;
       const k = p == null ? -1 : ids.indexOf(p); if (p != null && k < 0) continue;
-      add(t, a); add(o, c); if (adj) add(j, adj); for (const row of rows) add(b, row); if (k >= 0) add(r, rows[k]); n++;
+      add(t, a); add(o, c); if (adj) add(j, adj); for (const row of rows) add(b, row); if (k >= 0) add(r, rows[k]);
+      if (xs) { add(ox, xs[0]); for (let i = 1; i < xs.length; i++) add(tx, xs[i]); if (k >= 0) add(px, xs[k + 1]); } n++;
     }
     const T = obj(TK, t);
-    return { n, T, O: obj(OK, o), J: obj(JK, j), B: obj(PK, b), P: p == null ? null : obj(PK, r), min: T.sec / 60, poss: (T.offp + T.defp) / 2 };
+    return { n, T, O: obj(OK, o), J: obj(JK, j), B: obj(PK, b), P: p == null ? null : obj(PK, r), TX: obj(XK, tx), OX: obj(XK, ox), PX: p == null ? null : obj(XK, px), min: T.sec / 60, poss: (T.offp + T.defp) / 2 };
   }
 
   // [key, column label, long label, group, kind, f(line, adjusted), lower is better]
@@ -55,6 +57,28 @@ const PERIODS = (() => {
     ["dftr", "OPP FT rate", "Opponent free throws per field goal attempt", "Team defense", "pct", L => div(L.O.fta, L.O.fga), 1],
     ["stl", "STL/100", "Team steals per 100 opponent possessions", "Team defense", "r100", L => div(100 * L.B.stl, L.T.defp)],
     ["blk", "BLK/100", "Team blocks per 100 opponent possessions", "Team defense", "r100", L => div(100 * L.B.blk, L.T.defp)],
+    ["t_rim_f", "Rim freq", "Team Rim frequency (share of shots)", "Team shot diet", "pct", L => div(L.TX.rim_a, L.TX.rim_a + L.TX.paint_a + L.TX.mid_a + L.TX.corner3_a + L.TX.above3_a)],
+    ["t_paint_f", "Paint freq", "Team Paint frequency (share of shots)", "Team shot diet", "pct", L => div(L.TX.paint_a, L.TX.rim_a + L.TX.paint_a + L.TX.mid_a + L.TX.corner3_a + L.TX.above3_a)],
+    ["t_mid_f", "Mid-range freq", "Team Mid-range frequency (share of shots)", "Team shot diet", "pct", L => div(L.TX.mid_a, L.TX.rim_a + L.TX.paint_a + L.TX.mid_a + L.TX.corner3_a + L.TX.above3_a)],
+    ["t_corner3_f", "Corner 3 freq", "Team Corner 3 frequency (share of shots)", "Team shot diet", "pct", L => div(L.TX.corner3_a, L.TX.rim_a + L.TX.paint_a + L.TX.mid_a + L.TX.corner3_a + L.TX.above3_a)],
+    ["t_above3_f", "Above-break 3 freq", "Team Above-break 3 frequency (share of shots)", "Team shot diet", "pct", L => div(L.TX.above3_a, L.TX.rim_a + L.TX.paint_a + L.TX.mid_a + L.TX.corner3_a + L.TX.above3_a)],
+    ["t_rim_p", "Rim FG%", "Team FG% Rim", "Team shot diet", "pct", L => div(L.TX.rim_m, L.TX.rim_a)],
+    ["t_paint_p", "Paint FG%", "Team FG% Paint", "Team shot diet", "pct", L => div(L.TX.paint_m, L.TX.paint_a)],
+    ["t_mid_p", "Mid-range FG%", "Team FG% Mid-range", "Team shot diet", "pct", L => div(L.TX.mid_m, L.TX.mid_a)],
+    ["t_corner3_p", "Corner 3 FG%", "Team FG% Corner 3", "Team shot diet", "pct", L => div(L.TX.corner3_m, L.TX.corner3_a)],
+    ["t_above3_p", "Above-break 3 FG%", "Team FG% Above-break 3", "Team shot diet", "pct", L => div(L.TX.above3_m, L.TX.above3_a)],
+    ["t_pfd", "Fouls drawn/100", "Team fouls drawn per 100 possessions", "Team shot diet", "r100", L => div(100 * L.TX.pfd, L.T.offp)],
+    ["o_rim_f", "Rim freq", "Opponent Rim frequency (share of shots)", "Opponent shot diet", "pct", L => div(L.OX.rim_a, L.OX.rim_a + L.OX.paint_a + L.OX.mid_a + L.OX.corner3_a + L.OX.above3_a)],
+    ["o_paint_f", "Paint freq", "Opponent Paint frequency (share of shots)", "Opponent shot diet", "pct", L => div(L.OX.paint_a, L.OX.rim_a + L.OX.paint_a + L.OX.mid_a + L.OX.corner3_a + L.OX.above3_a)],
+    ["o_mid_f", "Mid-range freq", "Opponent Mid-range frequency (share of shots)", "Opponent shot diet", "pct", L => div(L.OX.mid_a, L.OX.rim_a + L.OX.paint_a + L.OX.mid_a + L.OX.corner3_a + L.OX.above3_a)],
+    ["o_corner3_f", "Corner 3 freq", "Opponent Corner 3 frequency (share of shots)", "Opponent shot diet", "pct", L => div(L.OX.corner3_a, L.OX.rim_a + L.OX.paint_a + L.OX.mid_a + L.OX.corner3_a + L.OX.above3_a)],
+    ["o_above3_f", "Above-break 3 freq", "Opponent Above-break 3 frequency (share of shots)", "Opponent shot diet", "pct", L => div(L.OX.above3_a, L.OX.rim_a + L.OX.paint_a + L.OX.mid_a + L.OX.corner3_a + L.OX.above3_a)],
+    ["o_rim_p", "Rim FG%", "Opponent FG% Rim", "Opponent shot diet", "pct", L => div(L.OX.rim_m, L.OX.rim_a), 1],
+    ["o_paint_p", "Paint FG%", "Opponent FG% Paint", "Opponent shot diet", "pct", L => div(L.OX.paint_m, L.OX.paint_a), 1],
+    ["o_mid_p", "Mid-range FG%", "Opponent FG% Mid-range", "Opponent shot diet", "pct", L => div(L.OX.mid_m, L.OX.mid_a), 1],
+    ["o_corner3_p", "Corner 3 FG%", "Opponent FG% Corner 3", "Opponent shot diet", "pct", L => div(L.OX.corner3_m, L.OX.corner3_a), 1],
+    ["o_above3_p", "Above-break 3 FG%", "Opponent FG% Above-break 3", "Opponent shot diet", "pct", L => div(L.OX.above3_m, L.OX.above3_a), 1],
+    ["pf", "PF/100", "Team fouls per 100 opponent possessions", "Team defense", "r100", L => div(100 * L.B.pf, L.T.defp), 1],
     ["p_pts", "PTS/100", "His points per 100 team possessions", "Player", "r100", L => div(100 * L.P.pts, L.T.offp)],
     ["p_usg", "USG%", "Share of the team's plays he used (FGA + 0.44 FTA + TOV)", "Player", "pct", L => div(plays(L.P), plays(L.T))],
     ["p_ts", "TS%", "His true shooting %", "Player", "pct", L => div(L.P.pts / 2, L.P.fga + .44 * L.P.fta)],
@@ -71,13 +95,33 @@ const PERIODS = (() => {
     ["p_stl", "STL/100", "His steals per 100 opponent possessions", "Player", "r100", L => div(100 * L.P.stl, L.T.defp)],
     ["p_blk", "BLK/100", "His blocks per 100 opponent possessions", "Player", "r100", L => div(100 * L.P.blk, L.T.defp)],
     ["p_pf", "PF/100", "His fouls per 100 opponent possessions", "Player", "r100", L => div(100 * L.P.pf, L.T.defp), 1],
+    ["p_fga", "FGA/100", "His shot attempts per 100 team possessions", "Player", "r100", L => div(100 * L.P.fga, L.T.offp)],
+    ["p_fg3a", "3PA/100", "His 3-point attempts per 100 team possessions", "Player", "r100", L => div(100 * L.P.fg3a, L.T.offp)],
+    ["p_fta", "FTA/100", "His free-throw attempts per 100 team possessions", "Player", "r100", L => div(100 * L.P.fta, L.T.offp)],
+    ["p_pfd", "Fouls drawn/100", "Fouls he drew per 100 team possessions", "Player", "r100", L => div(100 * L.PX.pfd, L.T.offp)],
+    ["p_astd", "Assisted freq", "Share of his made shots that were assisted", "Player", "pct", L => div(L.PX.astd, L.P.fgm)],
+    ["p_oreb", "OREB/100", "His offensive rebounds per 100 team possessions", "Player", "r100", L => div(100 * L.P.oreb, L.T.offp)],
+    ["p_dreb", "DREB/100", "His defensive rebounds per 100 opponent possessions", "Player", "r100", L => div(100 * L.P.dreb, L.T.defp)],
+    ["p_rim_f", "Rim freq", "His Rim frequency (share of shots)", "Player shot diet", "pct", L => div(L.PX.rim_a, L.PX.rim_a + L.PX.paint_a + L.PX.mid_a + L.PX.corner3_a + L.PX.above3_a)],
+    ["p_paint_f", "Paint freq", "His Paint frequency (share of shots)", "Player shot diet", "pct", L => div(L.PX.paint_a, L.PX.rim_a + L.PX.paint_a + L.PX.mid_a + L.PX.corner3_a + L.PX.above3_a)],
+    ["p_mid_f", "Mid-range freq", "His Mid-range frequency (share of shots)", "Player shot diet", "pct", L => div(L.PX.mid_a, L.PX.rim_a + L.PX.paint_a + L.PX.mid_a + L.PX.corner3_a + L.PX.above3_a)],
+    ["p_corner3_f", "Corner 3 freq", "His Corner 3 frequency (share of shots)", "Player shot diet", "pct", L => div(L.PX.corner3_a, L.PX.rim_a + L.PX.paint_a + L.PX.mid_a + L.PX.corner3_a + L.PX.above3_a)],
+    ["p_above3_f", "Above-break 3 freq", "His Above-break 3 frequency (share of shots)", "Player shot diet", "pct", L => div(L.PX.above3_a, L.PX.rim_a + L.PX.paint_a + L.PX.mid_a + L.PX.corner3_a + L.PX.above3_a)],
+    ["p_rim_p", "Rim FG%", "His FG% Rim", "Player shot diet", "pct", L => div(L.PX.rim_m, L.PX.rim_a)],
+    ["p_paint_p", "Paint FG%", "His FG% Paint", "Player shot diet", "pct", L => div(L.PX.paint_m, L.PX.paint_a)],
+    ["p_mid_p", "Mid-range FG%", "His FG% Mid-range", "Player shot diet", "pct", L => div(L.PX.mid_m, L.PX.mid_a)],
+    ["p_corner3_p", "Corner 3 FG%", "His FG% Corner 3", "Player shot diet", "pct", L => div(L.PX.corner3_m, L.PX.corner3_a)],
+    ["p_above3_p", "Above-break 3 FG%", "His FG% Above-break 3", "Player shot diet", "pct", L => div(L.PX.above3_m, L.PX.above3_a)],
   ].map(([k, h, long, grp, kind, f, inv]) => ({ k, h, long, grp, kind, f, inv: !!inv }));
   const BY = Object.fromEntries(STATS.map(s => [s.k, s]));
   const PRESETS = {
     "Ratings": ["min", "ortg", "drtg", "net"],
     "Four factors": ["min", "efg", "tov", "orb", "ftr", "dts", "dtov", "dorb", "dftr"],
     "Shooting": ["min", "efg", "ts", "3par", "3p", "ftr", "astp"],
-    "Player": ["min", "p_pts", "p_usg", "p_ts", "p_3par", "p_ast", "p_tov"],
+    "Shot diet": ["min", "t_rim_f", "t_paint_f", "t_mid_f", "t_corner3_f", "t_above3_f", "t_rim_p", "t_paint_p", "t_mid_p", "t_corner3_p", "t_above3_p"],
+    "Opponent shots": ["min", "o_rim_f", "o_paint_f", "o_mid_f", "o_corner3_f", "o_above3_f", "o_rim_p", "o_paint_p", "o_mid_p", "o_corner3_p", "o_above3_p"],
+    "Player": ["min", "p_pts", "p_usg", "p_ts", "p_3par", "p_astd", "p_ast", "p_tov", "p_pfd"],
+    "Player shots": ["min", "p_rim_f", "p_paint_f", "p_mid_f", "p_corner3_f", "p_above3_f", "p_rim_p", "p_paint_p", "p_mid_p", "p_corner3_p", "p_above3_p"],
   };
 
   // The games (indexes into D.games) in a period
@@ -148,12 +192,13 @@ const PERIODS = (() => {
     <details style="margin-top:18px"><summary>How to read this table</summary><div class="tp-grp tp-mut" style="max-width:90ch">
       <p><b>This tab only describes what happened.</b> It adds up the minutes these players shared in each stretch of games and shows how the team did, side by side. Nothing is shrunk, and there are no "likely real" labels: those come from a test on single-teammate splits and haven't been checked for groups or stretches of games. A big shift here happened; it isn't a forecast.</p>
       <p><b>Down the side</b> are the players you're combining. "All" rows count every minute those players shared; "only" and "solo" rows leave out minutes with the others you picked. <b>Total team</b> is every minute that passes the "only count minutes with" filter. <b>Shift</b> is the second stretch minus the first. Percentages shift in percentage points. For DRTG, TOV%, and the opponent columns, a negative shift is better (and shows in blue).</p>
-      <p><b>Stats of</b> a player shows his own numbers in each row's minutes, and the team's numbers with him on the floor. Rows without him are blank. <b>Raw</b> ratings are points per 100 possessions exactly as they happened; <b>Adjusted</b> takes out shooting luck and accounts for the opposing lineups, as in Adj NetRtg. Only the ratings change with it.</p></div></details>`;
+      <p><b>Stats of</b> a player shows his own numbers in each row's minutes, and the team's numbers with him on the floor. Rows without him are blank. <b>Raw</b> ratings are points per 100 possessions exactly as they happened; <b>Adjusted</b> takes out shooting luck and accounts for the opposing lineups, as in Adj NetRtg. Only the ratings change with it.</p>
+      <p><b>Shot diet</b> columns use the WOWY Viewer's zones (rim, paint outside the rim area, mid-range, corner 3, above-break 3); frequencies are shares of shots, and FG% is makes over attempts in that zone. Assisted frequency and fouls drawn use the WOWY Viewer's definitions too. Opponent shot diet is what the other team took and made in these minutes.</p></div></details>`;
     const X = k => root.querySelector(`[data-x="${k}"]`); let D, T, NG = false, ROWS = [], PER = [];
     const nm = p => esc(D.players[p].s), join = (a, w) => { a = a.map(nm); return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + ` ${w} ` + a[a.length - 1]; };
     const ctxName = c => (c.on.length ? join(c.on, c.any ? "or" : "and") + " on" : "") + (c.off.length ? `${c.on.length ? ", " : ""}${join(c.off, "and")} off` : "") || "Everyone";
     const press = (box, attr, v) => box.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset[attr] === v));
-    const cols = () => T.stats.map(k => BY[k]).filter(s => s && (T.who !== "team" || s.grp !== "Player"));
+    const cols = () => T.stats.map(k => BY[k]).filter(s => s && (T.who !== "team" || !s.grp.startsWith("Player")));
     function rows() {
       const r = T.rp, k = r.length, out = [["Total team", { on: [], off: [], any: true }]], sets = [];
       for (let m = 1; m < 1 << k; m++) sets.push(r.filter((_, i) => m >> i & 1));
@@ -203,10 +248,10 @@ const PERIODS = (() => {
       X("who").innerHTML = `<option value="team">The team</option>` + D.order.map(p => `<option value="${p}" ${String(T.who) === String(p) ? "selected" : ""}>${nm(p)}</option>`).join("");
       X("adjn").textContent = T.adj ? "Ratings: shooting luck taken out, opposing lineups accounted for." : "Ratings: points per 100 possessions, exactly as they happened.";
       const C = cols(), cur = C.map(s => s.k).join();
-      X("pre").innerHTML = Object.keys(PRESETS).filter(k => T.who !== "team" || k !== "Player").map(k => `<button class="tp-chip" type="button" data-tppre="${esc(k)}" aria-pressed="${PRESETS[k].join() === cur}">${esc(k)}</button>`).join("")
-        + `<button class="tp-chip" type="button" data-tppre="*" aria-pressed="${STATS.filter(s => T.who !== "team" || s.grp !== "Player").map(s => s.k).join() === cur}">Everything</button>`;
-      const groups = [...new Set(STATS.map(s => s.grp))].filter(g => T.who !== "team" || g !== "Player");
-      X("stats").innerHTML = groups.map(g => `<div><div class="tp-lab">${g === "Player" ? `${nm(+T.who)}'s own numbers` : g}</div><div class="tp-chips" style="margin-top:4px">${STATS.filter(s => s.grp === g).map(s => `<button class="tp-chip" type="button" data-tps="${s.k}" aria-pressed="${T.stats.includes(s.k)}" title="${esc(s.long)}">${esc(s.h)}</button>`).join("")}</div></div>`).join("");
+      X("pre").innerHTML = Object.keys(PRESETS).filter(k => T.who !== "team" || !k.startsWith("Player")).map(k => `<button class="tp-chip" type="button" data-tppre="${esc(k)}" aria-pressed="${PRESETS[k].join() === cur}">${esc(k)}</button>`).join("")
+        + `<button class="tp-chip" type="button" data-tppre="*" aria-pressed="${STATS.filter(s => T.who !== "team" || !s.grp.startsWith("Player")).map(s => s.k).join() === cur}">Everything</button>`;
+      const groups = [...new Set(STATS.map(s => s.grp))].filter(g => T.who !== "team" || !g.startsWith("Player"));
+      X("stats").innerHTML = groups.map(g => `<div><div class="tp-lab">${g === "Player" ? `${nm(+T.who)}'s own numbers` : g === "Player shot diet" ? `${nm(+T.who)}'s shot diet` : g}</div><div class="tp-chips" style="margin-top:4px">${STATS.filter(s => s.grp === g).map(s => `<button class="tp-chip" type="button" data-tps="${s.k}" aria-pressed="${T.stats.includes(s.k)}" title="${esc(s.long)}">${esc(s.h)}</button>`).join("")}</div></div>`).join("");
       X("pickn").textContent = `${C.length} column${C.length === 1 ? "" : "s"} picked`;
       X("h").innerHTML = `${T.rp.length ? join(T.rp, "and") : "Team"} · ${esc(ctxName(T.ctx))}`;
       X("hs").textContent = [T.who === "team" ? "Team numbers" : `${D.players[+T.who].s}'s numbers`, T.adj ? "adjusted ratings" : "raw ratings", NG ? "garbage time excluded" : ""].filter(Boolean).join(" · ");
@@ -234,7 +279,7 @@ const PERIODS = (() => {
       else if (d.tpany != null) T.ctx.any = !!d.tpany;
       else if (d.tpc) { const c = T.ctx, p = +d.tpc; if (c.on.includes(p)) { c.on = c.on.filter(x => x !== p); c.off.push(p); } else if (c.off.includes(p)) c.off = c.off.filter(x => x !== p); else c.on.push(p); }
       else if (d.tpk2) { const P = T[d.tpk2]; if (P.k === d.v) return; T[d.tpk2] = d.v === "last" ? { k: "last", n: P.n || 10 } : d.v === "games" ? { k: "games", from: 1, to: D.games.length } : d.v === "dates" ? { k: "dates", from: D.games[0].d, to: D.games[D.games.length - 1].d } : { k: "season" }; }
-      else if (d.tppre) { const all = STATS.filter(s => T.who !== "team" || s.grp !== "Player").map(s => s.k); T.stats = d.tppre === "*" ? all : PRESETS[d.tppre].slice(); }
+      else if (d.tppre) { const all = STATS.filter(s => T.who !== "team" || !s.grp.startsWith("Player")).map(s => s.k); T.stats = d.tppre === "*" ? all : PRESETS[d.tppre].slice(); }
       else if (d.tps) { const order = STATS.map(s => s.k), n = flip(T.stats, d.tps); T.stats = order.filter(k => n.includes(k)); }
       else return;
       const open = X("pick").open, q = ["tpr", "tpc", "tpk", "tpa", "tpany", "tps", "tppre", "tpk2", "v"].filter(k => d[k] != null).map(k => `[data-${k}="${CSS.escape(d[k])}"]`).join("");
@@ -243,7 +288,7 @@ const PERIODS = (() => {
     });
     const onField = e => {
       const el = e.target, d = el.dataset;
-      if (el === X("who")) { T.who = el.value === "team" ? "team" : +el.value; if (T.who === "team") T.stats = T.stats.filter(k => BY[k].grp !== "Player"); else if (!T.stats.some(k => BY[k].grp === "Player")) T.stats = PRESETS.Player.slice(); }
+      if (el === X("who")) { T.who = el.value === "team" ? "team" : +el.value; if (T.who === "team") T.stats = T.stats.filter(k => !BY[k].grp.startsWith("Player")); else if (!T.stats.some(k => BY[k].grp.startsWith("Player"))) T.stats = PRESETS.Player.slice(); }
       else if (d.tpp) { const P = T[d.tpp]; if (d.f === "n") P.n = +el.value; else P[d.f] = P.k === "games" ? +el.value : el.value;
         if (P.k === "games" && P.from > P.to) { const x = P.from; P.from = P.to; P.to = x; } if (P.k === "dates" && P.from && P.to && P.from > P.to) { const x = P.from; P.from = P.to; P.to = x; } }
       else return;
