@@ -160,6 +160,7 @@ const PERIODS = (() => {
 .tpx .tp-card input[type=range]{width:min(240px,55vw);min-height:44px;accent-color:var(--pos)}.tpx .tp-card input[type=date]{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px;color:var(--ink)}
 .tpx select{width:auto;min-height:44px}.tpx h2{font:700 20px/1.15 "Space Grotesk",sans-serif;margin:0}.tpx section{margin-top:24px}.tpx section .tp-row{margin-bottom:8px}
 .tpx .tp-grp{display:grid;gap:6px}.tpx details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.tpx .tp-mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;min-height:36px;padding:0 10px;font:500 13px Inter,sans-serif;cursor:pointer}.tpx .tp-mini:hover{background:var(--hi)}
 .tpx .tp-snap{display:inline-flex;align-items:center;gap:8px}.tpx .tp-chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}.tpx .tp-chk input{width:20px;height:20px;min-height:0;accent-color:var(--pos)}
 .tpx table th,.tpx table td{padding:8px 9px}.tpx table tr:hover td{background:none}.tpx table th small{display:block;font-weight:400;color:var(--mut);font-size:12px}
 .tpx table td.l,.tpx table th.l{position:sticky;left:0;background:var(--card);z-index:1;font-weight:600;text-align:left}
@@ -252,7 +253,7 @@ const PERIODS = (() => {
       X("pre").innerHTML = Object.keys(PRESETS).filter(k => T.who !== "team" || !k.startsWith("Player")).map(k => `<button class="tp-chip" type="button" data-tppre="${esc(k)}" aria-pressed="${PRESETS[k].join() === cur}">${esc(k)}</button>`).join("")
         + `<button class="tp-chip" type="button" data-tppre="*" aria-pressed="${STATS.filter(s => T.who !== "team" || !s.grp.startsWith("Player")).map(s => s.k).join() === cur}">Everything</button>`;
       const groups = [...new Set(STATS.map(s => s.grp))].filter(g => T.who !== "team" || !g.startsWith("Player"));
-      X("stats").innerHTML = groups.map(g => `<div><div class="tp-lab">${g === "Player" ? `${nm(+T.who)}'s own numbers` : g === "Player shot diet" ? `${nm(+T.who)}'s shot diet` : g}</div><div class="tp-chips" style="margin-top:4px">${STATS.filter(s => s.grp === g).map(s => `<button class="tp-chip" type="button" data-tps="${s.k}" aria-pressed="${T.stats.includes(s.k)}" title="${esc(s.long)}">${esc(s.h)}</button>`).join("")}</div></div>`).join("");
+      X("stats").innerHTML = `<div class="tp-row" style="gap:8px"><button class="tp-mini" type="button" data-tpall="*">Select all</button><button class="tp-mini" type="button" data-tpnone="*">Clear all</button></div>` + groups.map(g => `<div><div class="tp-row" style="gap:8px"><span class="tp-lab">${g === "Player" ? `${nm(+T.who)}'s own numbers` : g === "Player shot diet" ? `${nm(+T.who)}'s shot diet` : g}</span><button class="tp-mini" type="button" data-tpall="${esc(g)}" aria-label="Select all ${esc(g)}">All</button><button class="tp-mini" type="button" data-tpnone="${esc(g)}" aria-label="Clear ${esc(g)}">None</button></div><div class="tp-chips" style="margin-top:4px">${STATS.filter(s => s.grp === g).map(s => `<button class="tp-chip" type="button" data-tps="${s.k}" aria-pressed="${T.stats.includes(s.k)}" title="${esc(s.long)}">${esc(s.h)}</button>`).join("")}</div></div>`).join("");
       X("pickn").textContent = `${C.length} column${C.length === 1 ? "" : "s"} picked`;
       X("h").innerHTML = `${T.rp.length ? join(T.rp, "and") : "Team"}` + (T.ctx.on.length || T.ctx.off.length ? ` · with ${esc(ctxName(T.ctx))}` : "");
       X("hs").textContent = [T.who === "team" ? "Team numbers" : `${D.players[+T.who].s}'s numbers`, T.adj ? "adjusted ratings" : "raw ratings", NG ? "garbage time excluded" : ""].filter(Boolean).join(" · ");
@@ -281,9 +282,11 @@ const PERIODS = (() => {
       else if (d.tpc) { const c = T.ctx, p = +d.tpc; if (c.on.includes(p)) { c.on = c.on.filter(x => x !== p); c.off.push(p); } else if (c.off.includes(p)) c.off = c.off.filter(x => x !== p); else c.on.push(p); }
       else if (d.tpk2) { const P = T[d.tpk2]; if (P.k === d.v) return; T[d.tpk2] = d.v === "last" ? { k: "last", n: P.n || 10 } : d.v === "games" ? { k: "games", from: 1, to: D.games.length } : d.v === "dates" ? { k: "dates", from: D.games[0].d, to: D.games[D.games.length - 1].d } : { k: "season" }; }
       else if (d.tppre) { const all = STATS.filter(s => T.who !== "team" || !s.grp.startsWith("Player")).map(s => s.k); T.stats = d.tppre === "*" ? all : PRESETS[d.tppre].slice(); }
+      else if (d.tpall || d.tpnone) { const g = d.tpall || d.tpnone, keys = STATS.filter(x => (T.who !== "team" || !x.grp.startsWith("Player")) && (g === "*" || x.grp === g)).map(x => x.k);
+        const n = d.tpall ? [...new Set([...T.stats, ...keys])] : T.stats.filter(k => !keys.includes(k)); T.stats = STATS.map(x => x.k).filter(k => n.includes(k)); }
       else if (d.tps) { const order = STATS.map(s => s.k), n = flip(T.stats, d.tps); T.stats = order.filter(k => n.includes(k)); }
       else return;
-      const open = X("pick").open, q = ["tpr", "tpc", "tpk", "tpa", "tpany", "tps", "tppre", "tpk2", "v"].filter(k => d[k] != null).map(k => `[data-${k}="${CSS.escape(d[k])}"]`).join("");
+      const open = X("pick").open, q = ["tpr", "tpc", "tpk", "tpa", "tpany", "tps", "tppre", "tpk2", "v", "tpall", "tpnone"].filter(k => d[k] != null).map(k => `[data-${k}="${CSS.escape(d[k])}"]`).join("");
       redo(); X("pick").open = open;
       if (q && !b.isConnected) { const n = root.querySelector(q); n && n.focus({ preventScroll: true }); }
     });
