@@ -191,7 +191,7 @@ const PERIODS = (() => {
       <p class="tp-mut" data-x="foot" style="margin-top:10px;max-width:90ch"></p></section>
     <details style="margin-top:18px"><summary>How to read this table</summary><div class="tp-grp tp-mut" style="max-width:90ch">
       <p><b>This tab only describes what happened.</b> It adds up the minutes these players shared in each stretch of games and shows how the team did, side by side. Nothing is shrunk, and there are no "likely real" labels: those come from a test on single-teammate splits and haven't been checked for groups or stretches of games. A big shift here happened; it isn't a forecast.</p>
-      <p><b>Down the side</b> are the players you're combining. "All" rows count every minute those players shared; "only" and "solo" rows leave out minutes with the others you picked. <b>Total team</b> is every minute that passes the "only count minutes with" filter. <b>Shift</b> is the second stretch minus the first. Percentages shift in percentage points. For DRTG, TOV%, and the opponent columns, a negative shift is better (and shows in blue).</p>
+      <p><b>Down the side</b> are the players you're combining. "All" rows count every minute those players shared; "only" and "solo" rows leave out minutes with the others you picked. The last row ("Off", "Both Off" or "All Off") is every minute with none of them on the floor. <b>Total team</b> is every minute that passes the "only count minutes with" filter. <b>Shift</b> is the second stretch minus the first. Percentages shift in percentage points. For DRTG, TOV%, and the opponent columns, a negative shift is better (and shows in blue).</p>
       <p><b>Stats of</b> a player shows his own numbers in each row's minutes, and the team's numbers with him on the floor. Rows without him are blank. <b>Raw</b> ratings are points per 100 possessions exactly as they happened; <b>Adjusted</b> takes out shooting luck and accounts for the opposing lineups, as in Adj NetRtg. Only the ratings change with it.</p>
       <p><b>Shot diet</b> columns use the WOWY Viewer's zones (rim, paint outside the rim area, mid-range, corner 3, above-break 3); frequencies are shares of shots, and FG% is makes over attempts in that zone. Assisted frequency and fouls drawn use the WOWY Viewer's definitions too. Opponent shot diet is what the other team took and made in these minutes.</p></div></details>`;
     const X = k => root.querySelector(`[data-x="${k}"]`); let D, T, NG = false, ROWS = [], PER = [];
@@ -207,6 +207,7 @@ const PERIODS = (() => {
       out.push([k === 1 ? `All ${nm(full[0])}` : k === 2 ? `All ${full.map(nm).join("/")}` : `All ${k}`, { on: full, off: [], any: false }, 1]);
       if (T.rkind !== "only") for (const s of sets) out.push([`All ${s.map(nm).join("/")}`, { on: s, off: [], any: false }]);
       if (T.rkind !== "all") { let first = 1; for (const s of [...sets].sort((a, b) => b.length - a.length)) { out.push([s.length > 1 ? `${s.map(nm).join("/")} only` : `${nm(s[0])} solo`, { on: s, off: r.filter(p => !s.includes(p)), any: false }, first]); first = 0; } }
+      out.push([k === 1 ? `${nm(r[0])} Off` : k === 2 ? "Both Off" : "All Off", { on: [], off: r, any: false }, 1]);
       return out;
     }
     function table() {
@@ -216,7 +217,7 @@ const PERIODS = (() => {
         + `<tr><th class="l"></th>${PER.map(() => C.map((s, i) => `<th class="${i ? "" : "b"}" title="${esc(s.long)}">${A && s.kind === "rtg" ? "ADJ " : ""}${esc(s.h)}</th>`).join("")).join("")}${SH.map((s, i) => `<th class="${i ? "" : "b"}" title="${esc(s.long)}">${A && s.kind === "rtg" ? "ADJ " : ""}${esc(s.h)}</th>`).join("")}</tr></thead><tbody>`;
       for (const [lab, r, sep] of ROWS) {
         const L = sets.map(gs => line(D, gs, ids => pass(T.ctx, ids) && pass(r, ids), who)), few = l => !l.n || l.poss < opt.thin;
-        const v = (s, l) => l.n ? s.f(l, A) : null;
+        const v = (s, l) => l.n && l.poss >= .5 ? s.f(l, A) : null;
         h += `<tr class="${sep ? "sep" : ""}"><td class="l">${lab}</td>`;
         for (const l of L) { const z = few(l) ? "thin" : ""; h += C.map((s, i) => { const x = v(s, l); return `<td class="${i ? "" : "b"} ${z} ${s.k === "net" ? "net " + cls(x) : ""}">${val(s, x)}</td>`; }).join(""); }
         const z = L.some(few) ? "thin" : "";
