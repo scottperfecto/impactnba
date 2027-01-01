@@ -198,7 +198,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   </div>
 
   <div class="tabs">
-    <div class="seg" id="tabs" role="tablist"><button role="tab" data-t="league" aria-selected="true">League View</button><button role="tab" data-t="team" aria-selected="false">Team View</button><button role="tab" data-t="combos" aria-selected="false">Combos</button></div>
+    <div class="seg" id="tabs" role="tablist"><button role="tab" data-t="league" aria-selected="true">League View</button><button role="tab" data-t="team" aria-selected="false">Team View</button><button role="tab" data-t="combos" aria-selected="false">Combos</button><button role="tab" data-t="splits" aria-selected="false">Time Splits</button></div>
     <div class="seg" id="preset" role="group" aria-label="Columns"></div>
     <div class="acts" aria-label="Snapshot"><button class="btn" data-x="copyimg" data-s="view" type="button" title="Copy as image" aria-label="Copy as image"><svg class="cam" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><button class="btn" data-x="copy" data-s="view" type="button">Copy data</button><button class="btn dl" data-x="csv" data-s="view" type="button" hidden>CSV</button><button class="btn dl" data-x="png" data-s="view" type="button" hidden>Image</button></div>
   </div>
@@ -235,6 +235,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     <div class="scroll"><table id="tvt"><thead id="tvth"></thead><tbody id="tvtb"></tbody></table></div>
   </div>
   <div id="combosv" hidden><div class="meta"><span id="cbmsg"></span></div><div id="cbroot"></div></div>
+  <div id="splitsv" hidden><div class="meta"><span id="tpmsg"></span></div><div id="tproot"></div></div>
 </div></section>
 
 <section class="band"><div class="wrap notes" id="notes">
@@ -249,6 +250,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 <script src="assets/teamdata.js"></script>
 <script src="assets/snap.js"></script>
 <script src="assets/combos.js"></script>
+<script src="assets/periods.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -538,54 +540,57 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   });
   $("tb").addEventListener("click", e => { const tr = e.target.closest("tr.row"); if (tr) pairDetail(st.view[+tr.dataset.i]); });
   $("tb").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest("tr.row"); if (tr) { e.preventDefault(); pairDetail(st.view[+tr.dataset.i]); } });
-  const rerender = () => st.tab === "combos" ? render() : st.tab === "team" ? (render(), renderTV()) : render();
+  const rerender = () => st.tab === "combos" || st.tab === "splits" ? render() : st.tab === "team" ? (render(), renderTV()) : render();
   $("preset").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) { st.preset = b.dataset.p; rerender(); } });
   $("mode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; st.mode = b.dataset.m; [...$("mode").children].forEach(x => x.setAttribute("aria-pressed", x === b)); rerender(); });
   $("rate").addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (!b) return; st.rate = b.dataset.r; [...$("rate").children].forEach(x => x.setAttribute("aria-pressed", x === b)); rerender(); });
-  const SUBS = { player: $("sub").textContent, combos: "How a team did with any group of players on the floor, next to any other group. Pick the players and see what happened." };
+  const SUBS = { player: $("sub").textContent, combos: "How a team did with any group of players on the floor, next to any other group. Pick the players and see what happened.", splits: "How a team did with any group of players in one stretch of games, next to another stretch. Pick the players and the games and see what changed." };
   function setTab(t) {
     st.tab = t; [...$("tabs").children].forEach(x => x.setAttribute("aria-selected", x.dataset.t === t));
-    const lg = t === "league", cb = t === "combos", hide = (el, h) => el.hidden = h;
-    hide($("league"), !lg); hide($("leaguemeta"), !lg); hide($("teamv"), t !== "team"); hide($("combosv"), !cb);
+    const lg = t === "league", cb = t === "combos" || t === "splits", hide = (el, h) => el.hidden = h;
+    hide($("league"), !lg); hide($("leaguemeta"), !lg); hide($("teamv"), t !== "team"); hide($("combosv"), t !== "combos"); hide($("splitsv"), t !== "splits");
     hide($("q").closest("label"), !lg); hide($("minp").closest("label"), !lg);
-    hide($("mode").closest(".ms"), cb); hide($("rate").closest(".ms"), cb); hide($("preset"), cb); hide($("key"), cb); hide($("ckey"), !cb); hide($("notes").parentElement, cb);
-    $("sub").textContent = cb ? SUBS.combos : SUBS.player;
+    hide($("mode").closest(".ms"), cb); hide($("rate").closest(".ms"), cb); hide($("preset"), cb); hide($("key"), cb); hide($("ckey"), t !== "combos"); hide($("notes").parentElement, cb);
+    $("sub").textContent = cb ? SUBS[t] : SUBS.player;
     $("team").options[0].textContent = lg ? "All teams" : "Pick a team"; if (lg) $("team").classList.remove("pickme");
-    try { history.replaceState(null, "", cb ? "#combos" : location.pathname + location.search); } catch (e) {}
+    try { history.replaceState(null, "", cb ? "#" + t : location.pathname + location.search); } catch (e) {}
     keyState(); if (lg) render(); else if (cb) openCombos(); else openTeam();
   }
   $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) setTab(b.dataset.t); });
-  addEventListener("hashchange", () => { if (location.hash === "#combos" && st.tab !== "combos" && st.data.meta) setTab("combos"); });
+  addEventListener("hashchange", () => { const h = location.hash.slice(1); if ((h === "combos" || h === "splits") && st.tab !== h && st.data.meta) setTab(h); });
 
   // ---------- Combos: team results for any group of players (assets/combos.js) ----------
-  const cb = { cache: {}, S: {}, ng: false, last: "" };
+  const cb = { cache: {}, S: {}, T: {}, ng: false, last: "" };
   const cbKey = () => st.season + "|" + st.team;
   const CB = COMBOS.mount($("cbroot"), { thin: 100, garbage: true, title: () => st.team, sub: () => `${st.team} · ${st.season} regular season`, onGarbage: on => { cb.ng = on; drawCombos(); }, track: k => track("wowy-combos-" + k, st.team) });
   const drawCombos = () => { const v = cb.cache[cbKey()]; if (v) CB.draw(v[cb.ng ? "ng" : "all"], cb.S[cbKey()], cb.ng); };
-  async function openCombos() {
-    const key = cbKey(), T = st.data.meta && st.data.meta.teams[st.team];
-    $("team").classList.toggle("pickme", !T); $("cbroot").hidden = true;
-    if (!T) { $("cbmsg").innerHTML = "Pick a team in the <b>Team</b> menu above to see how its players' groups did."; return; }
+  // ---------- Time Splits: the same team data, one stretch of games next to another (assets/periods.js) ----------
+  const TP = PERIODS.mount($("tproot"), { thin: 100, garbage: true, title: () => st.team, sub: () => `${st.team} · ${st.season} regular season`, onGarbage: on => { cb.ng = on; drawSplits(); }, track: k => track("wowy-" + k, st.team) });
+  const drawSplits = () => { const v = cb.cache[cbKey()]; if (v) TP.draw(v[cb.ng ? "ng" : "all"], cb.T[cbKey()], cb.ng); };
+  async function openCombos() {      // Combos and Time Splits
+    const key = cbKey(), T = st.data.meta && st.data.meta.teams[st.team], tab = st.tab, sp = tab === "splits", MSG = $(sp ? "tpmsg" : "cbmsg"), ROOT = $(sp ? "tproot" : "cbroot");
+    $("team").classList.toggle("pickme", !T); ROOT.hidden = true;
+    if (!T) { MSG.innerHTML = "Pick a team in the <b>Team</b> menu above to see how its players' groups did."; return; }
     if (!cb.cache[key]) {
       const base = `data/v3/wowy/${st.season}/`, J = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); }), meta = st.data.meta, F = []; let i = 0, done = 0;
-      const load = async () => { while (i < T.games.length) { const k = i++; F[k] = await J(base + `g/${T.games[k][0]}.json`); done++; if (cbKey() === key) $("cbmsg").textContent = `Loading ${st.team} games, ${done} of ${T.games.length}`; } };
+      const load = async () => { while (i < T.games.length) { const k = i++; F[k] = await J(base + `g/${T.games[k][0]}.json`); done++; if (cbKey() === key) MSG.textContent = `Loading ${st.team} games, ${done} of ${T.games.length}`; } };
       try {
         const [days, adj] = await Promise.all([J(base + "days.json"), J(base + `adj/${st.team}.json`), ...Array.from({ length: 8 }, load)]);
         const v = buildTeam(meta, days, {}, T === meta.teams[st.team] ? st.team : key.split("|")[1], F, adj), N = v.all.games.length, mn = playerLines(v.all, new Set(v.all.games.map((_, k) => k)));
         v.all.order = v.ng.order = v.all.players.map((_, k) => k).sort((a, b) => mn[b].sec - mn[a].sec);
-        cb.cache[key] = v; cb.S[key] = JSON.parse(JSON.stringify(Object.values(COMBOS.defaults(v.all))[0]));
-      } catch (e) { console.error(e); if (cbKey() === key) $("cbmsg").textContent = "Couldn't load this team's games. Pick the team again to retry."; return; }
+        cb.cache[key] = v; cb.S[key] = JSON.parse(JSON.stringify(Object.values(COMBOS.defaults(v.all))[0])); cb.T[key] = PERIODS.defaults(v.all);
+      } catch (e) { console.error(e); if (cbKey() === key) MSG.textContent = "Couldn't load this team's games. Pick the team again to retry."; return; }
     }
-    if (cbKey() !== key || st.tab !== "combos") return;      // another team was picked while this one loaded
+    if (cbKey() !== key || st.tab !== tab) return;      // another team or tab was picked while this one loaded
     const v = cb.cache[key].all, g = v.games, w = g.filter(x => x.us > x.th).length;
-    $("cbmsg").textContent = `${st.team} · ${st.season} · ${w}–${g.length - w}, ${g.length} games`; $("cbroot").hidden = false; drawCombos();
-    track("wowy-combos-view", st.team);
+    MSG.textContent = `${st.team} · ${st.season} · ${w}–${g.length - w}, ${g.length} games`; ROOT.hidden = false; sp ? drawSplits() : drawCombos();
+    track(sp ? "wowy-splits-view" : "wowy-combos-view", st.team);
   }
   // the key starts open on League View and folded on Team View; a viewer's own choice per tab is remembered
   let keySync = false;
-  function keyState() { let v = null; try { v = localStorage.getItem("wowyKey_" + st.tab); } catch (e) {} const o = v ? v === "1" : st.tab === "league"; if (st.tab === "combos") return; if ($("key").open !== o) { keySync = true; $("key").open = o; } }
+  function keyState() { let v = null; try { v = localStorage.getItem("wowyKey_" + st.tab); } catch (e) {} const o = v ? v === "1" : st.tab === "league"; if (st.tab === "combos" || st.tab === "splits") return; if ($("key").open !== o) { keySync = true; $("key").open = o; } }
   $("key").addEventListener("toggle", () => { if (keySync) { keySync = false; return; } try { localStorage.setItem("wowyKey_" + st.tab, $("key").open ? "1" : "0"); } catch (e) {} });
-  $("team").addEventListener("change", () => { st.team = $("team").value; if (st.tab === "team") openTeam(); else if (st.tab === "combos") openCombos(); else render(); });
+  $("team").addEventListener("change", () => { st.team = $("team").value; if (st.tab === "team") openTeam(); else if (st.tab === "combos" || st.tab === "splits") openCombos(); else render(); });
   $("minp").addEventListener("change", () => { st.minp = +$("minp").value; st.minAuto = false; render(); });
   let qt; $("q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { st.q = $("q").value; render(); }, 150); });
   $("season").addEventListener("change", async () => { st.season = $("season").value; await start(); });
@@ -766,7 +771,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
 
   async function start() {
     keyState(); $("count").textContent = "Loading…";
-    try { const d = await load(st.season); st.data.meta = d.meta; st.data.league = d.league; build(); render(); if (st.tab === "team") { tv.team = ""; await openTeam(); } else if (st.tab === "combos") await openCombos(); else if (!st.ready && location.hash === "#combos") setTab("combos"); st.ready = true; }
+    try { const d = await load(st.season); st.data.meta = d.meta; st.data.league = d.league; build(); render(); if (st.tab === "team") { tv.team = ""; await openTeam(); } else if (st.tab === "combos" || st.tab === "splits") await openCombos(); else if (!st.ready && (location.hash === "#combos" || location.hash === "#splits")) setTab(location.hash.slice(1)); st.ready = true; }
     catch (e) { $("tb").innerHTML = `<tr><td class="empty">Couldn't load the WOWY data for ${esc(st.season)}.</td></tr>`; $("count").textContent = ""; }
   }
   const SITE_URL = "impactnba.com";
@@ -901,8 +906,21 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
       await dlr.save({ filename: `${st.team}_combos_${st.season}.csv`, data: CB.text(",") + "\n\n" + stamp() }); say("Saved.");
     } catch (e) { say("Couldn't export that."); }
   }
+  async function exportSplits(kind) {
+    const say = t => { $("xmsg").textContent = t; setTimeout(() => $("xmsg").textContent = "", 4000); };
+    if (!cb.cache[cbKey()] || $("tproot").hidden) return say("Pick a team first.");
+    track(`wowy-export-${kind}-splits`);
+    try {
+      if (kind === "copyimg") return say(await SNAP.copy(TP.shot()) === "Copied" ? "Image copied. Paste it anywhere." : "Image saved.");
+      if (kind === "png") { await SNAP.save(TP.shot()); return say("Saved."); }
+      if (kind === "copy") { await navigator.clipboard.writeText(TP.text("\t") + "\n\n" + stamp()); return say("Data copied. Paste into a sheet."); }
+      if (!dlr) return say("Downloads aren't available here.");
+      await dlr.save({ filename: `${st.team}_time_splits_${st.season}.csv`, data: TP.text(",") + "\n\n" + stamp() }); say("Saved.");
+    } catch (e) { say("Couldn't export that."); }
+  }
   async function doExport(btn) {
     if (btn.dataset.s === "view" && st.tab === "combos") return exportCombos(btn.dataset.x);
+    if (btn.dataset.s === "view" && st.tab === "splits") return exportSplits(btn.dataset.x);
     const scope = btn.dataset.s, kind = btn.dataset.x, msg = $(scope === "pair" ? "pmsg" : "xmsg"), o = snapshot(scope);
     track(`wowy-export-${kind}-${scope}`);
     const say = t => { msg.textContent = t; clearTimeout(msg._t); msg._t = setTimeout(() => msg.textContent = "", 4000); };

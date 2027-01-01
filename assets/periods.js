@@ -1,8 +1,8 @@
 /* Time Splits: how a team did with any group of players in one stretch of games, next to another stretch. Purely descriptive.
    Used by /spurs; built to drop into the WOWY Viewer as a tab later, like combos.js. Needs snap.js for images.
 
-   const t = PERIODS.mount(root, { thin, title(), sub(), changed(), track })
-     thin: fade numbers from fewer possessions than this;  title() / sub(): first words and subtitle of snapshots
+   const t = PERIODS.mount(root, { thin, garbage, title(), sub(), changed(), onGarbage(on), track })
+     thin: fade numbers from fewer possessions than this;  garbage: show an "Exclude garbage time" box here, which calls onGarbage;  title() / sub(): first words and subtitle of snapshots
    t.draw(D, T, ng)  D: one view from buildTeam (teamdata.js), with D.order; T: the state below, changed in place; ng: garbage time out
    PERIODS.defaults(D) -> state { rp, rkind, ctx: {on, off, any}, who, adj, stats, A, B }
      rp: up to 4 players down the side; ctx: the minutes every row is limited to (on / off the floor, any or all of them)
@@ -160,7 +160,7 @@ const PERIODS = (() => {
 .tpx .tp-card input[type=range]{width:min(240px,55vw);min-height:44px;accent-color:var(--pos)}.tpx .tp-card input[type=date]{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px;color:var(--ink)}
 .tpx select{width:auto;min-height:44px}.tpx h2{font:700 20px/1.15 "Space Grotesk",sans-serif;margin:0}.tpx section{margin-top:24px}.tpx section .tp-row{margin-bottom:8px}
 .tpx .tp-grp{display:grid;gap:6px}.tpx details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-.tpx .tp-snap{display:inline-flex;align-items:center;gap:8px}
+.tpx .tp-snap{display:inline-flex;align-items:center;gap:8px}.tpx .tp-chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}.tpx .tp-chk input{width:20px;height:20px;min-height:0;accent-color:var(--pos)}
 .tpx table th,.tpx table td{padding:8px 9px}.tpx table tr:hover td{background:none}.tpx table th small{display:block;font-weight:400;color:var(--mut);font-size:12px}
 .tpx table td.l,.tpx table th.l{position:sticky;left:0;background:var(--card);z-index:1;font-weight:600;text-align:left}
 .tpx table tr.g th{text-align:center;color:var(--ink);font-size:13px}.tpx table .b{border-left:2px solid var(--line)}.tpx table td.net{font-weight:600}
@@ -182,7 +182,7 @@ const PERIODS = (() => {
         <div class="tp-row"><div class="seg" data-x="kind"><button type="button" data-tpk="all">All minutes</button><button type="button" data-tpk="only">Only this combo</button><button type="button" data-tpk="both">Both</button></div><span class="tp-mut" data-x="kindn"></span></div></div>
       <div><div class="tp-row tp-sp" style="margin-bottom:6px"><div class="tp-lab">Only count minutes with: tap a player once for on the floor, twice for off, three times to clear</div><div class="seg" data-x="any"><button type="button" data-tpany="1">Any of them</button><button type="button" data-tpany="">All of them</button></div></div><div class="tp-chips" data-x="ctx"></div></div>
       <div class="tp-per" data-x="per"></div>
-      <div class="tp-row"><label class="tp-lab">Stats of <select data-x="who"></select></label><div class="seg" role="group" aria-label="Ratings" data-x="adj"><button type="button" data-tpa="">Raw</button><button type="button" data-tpa="1">Adjusted</button></div><span class="tp-mut" data-x="adjn"></span></div>
+      <div class="tp-row"><label class="tp-lab">Stats of <select data-x="who"></select></label><div class="seg" role="group" aria-label="Ratings" data-x="adj"><button type="button" data-tpa="">Raw</button><button type="button" data-tpa="1">Adjusted</button></div>${opt.garbage ? `<label class="tp-chk"><input type="checkbox" data-x="ng">Exclude garbage time</label>` : ""}<span class="tp-mut" data-x="adjn"></span></div>
       <div class="tp-grp"><div class="tp-row"><span class="tp-lab">Columns</span><div class="tp-chips" data-x="pre"></div></div>
         <details data-x="pick"><summary>Pick your own columns <span class="tp-mut" style="margin-left:8px" data-x="pickn"></span></summary><div class="tp-grp" data-x="stats" style="margin-top:6px"></div></details></div>
     </div>
@@ -240,7 +240,7 @@ const PERIODS = (() => {
       D = d; T = t; NG = !!ng;
       if (T.who !== "team" && !D.players[+T.who]) T.who = "team";
       PER = [T.A, T.B].map(P => { const ix = gamesOf(D, P); return { ix, lab: label(D, P, ix) }; });
-      ROWS = rows();
+      ROWS = rows(); if (opt.garbage) X("ng").checked = NG;
       X("rp").innerHTML = D.order.map(p => `<button class="tp-chip" type="button" data-tpr="${p}" aria-pressed="${T.rp.includes(p)}">${nm(p)}</button>`).join("");
       press(X("kind"), "tpk", T.rkind); press(X("adj"), "tpa", T.adj ? "1" : ""); press(X("any"), "tpany", T.ctx.any ? "1" : "");
       X("kindn").textContent = { all: "Each row counts every minute they shared, whoever else was on.", only: "Each row leaves out minutes with the other players you picked.", both: "All rows first, then the rows without the other players you picked." }[T.rkind];
@@ -297,6 +297,7 @@ const PERIODS = (() => {
       const n = root.querySelector(sel); n && n.focus({ preventScroll: true });
     };
     root.addEventListener("change", onField);
+    if (opt.garbage) X("ng").addEventListener("change", e => opt.onGarbage(e.target.checked));
     root.addEventListener("input", e => { const el = e.target; if (el.dataset.f === "n") el.nextElementSibling.textContent = `${el.value} games`; });
     return { draw, shot, text: grid };
   }
