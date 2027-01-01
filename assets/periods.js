@@ -112,7 +112,7 @@ const PERIODS = (() => {
     ["p_mid_p", "Mid-range FG%", "His FG% Mid-range", "Player shot diet", "pct", L => div(L.PX.mid_m, L.PX.mid_a)],
     ["p_corner3_p", "Corner 3 FG%", "His FG% Corner 3", "Player shot diet", "pct", L => div(L.PX.corner3_m, L.PX.corner3_a)],
     ["p_above3_p", "Above-break 3 FG%", "His FG% Above-break 3", "Player shot diet", "pct", L => div(L.PX.above3_m, L.PX.above3_a)],
-  ].map(([k, h, long, grp, kind, f, inv]) => ({ k, h, long, grp, kind, f, inv: !!inv }));
+  ].map(([k, h, long, grp, kind, f, inv]) => ({ k, h: grp === "Opponent shot diet" ? "OPP " + h : h, long, grp, kind, f, inv: !!inv }));
   const BY = Object.fromEntries(STATS.map(s => [s.k, s]));
   const PRESETS = {
     "Ratings": ["min", "ortg", "drtg", "net"],
@@ -212,9 +212,9 @@ const PERIODS = (() => {
     }
     function table() {
       const C = cols(), SH = C.filter(s => s.kind !== "min" && s.kind !== "poss"), who = T.who === "team" ? null : +T.who, A = T.adj;
-      const sets = PER.map(p => new Set(p.ix));
+      const sets = PER.map(p => new Set(p.ix)), hd = s => (A && s.kind === "rtg" ? "ADJ " : "") + (who != null && s.grp.startsWith("Player") ? D.players[who].s + " " : "") + s.h;
       let h = `<thead><tr class="g"><th class="l"></th>${PER.map(p => `<th colspan="${C.length}" class="b">${esc(p.lab.h)}<span hidden>: </span><small>${esc(p.lab.sub)}</small></th>`).join("")}${SH.length ? `<th colspan="${SH.length}" class="b">Shift<span hidden>, </span><small>second minus first</small></th>` : ""}</tr>`
-        + `<tr><th class="l"></th>${PER.map(() => C.map((s, i) => `<th class="${i ? "" : "b"}" title="${esc(s.long)}">${A && s.kind === "rtg" ? "ADJ " : ""}${esc(s.h)}</th>`).join("")).join("")}${SH.map((s, i) => `<th class="${i ? "" : "b"}" title="${esc(s.long)}">${A && s.kind === "rtg" ? "ADJ " : ""}${esc(s.h)}</th>`).join("")}</tr></thead><tbody>`;
+        + `<tr><th class="l"></th>${PER.map(() => C.map((s, i) => `<th class="${i ? "" : "b"}" title="${esc(s.long)}">${esc(hd(s))}</th>`).join("")).join("")}${SH.map((s, i) => `<th class="${i ? "" : "b"}" title="${esc(s.long)}">${esc(hd(s))}</th>`).join("")}</tr></thead><tbody>`;
       for (const [lab, r, sep] of ROWS) {
         const L = sets.map(gs => line(D, gs, ids => pass(T.ctx, ids) && pass(r, ids), who)), few = l => !l.n || l.poss < opt.thin;
         const v = (s, l) => l.n && l.poss >= .5 ? s.f(l, A) : null;
