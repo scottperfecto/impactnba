@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Team log · IMPACT</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="An unlisted NBA stats tool on impactnba.com. Compile box score, season average and on/off tables for any game or set of games, compare player combinations next to different teammates, and track usage game by game. Opens on the San Antonio Spurs; any team can be picked. Pale blue sports-page look with dense tables and snapshot buttons.">
+<meta name="claude:search" content="An unlisted NBA stats tool on impactnba.com. Compile box score, season average and on/off tables for any game or set of games, compare player combinations next to different teammates, compare any two stretches of games side by side, and track usage game by game. Opens on the San Antonio Spurs; any team can be picked. Pale blue sports-page look with dense tables and snapshot buttons.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -46,7 +46,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <a class="brand" href="../" aria-label="IMPACT home"><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><circle cx="25" cy="32" r="18" fill="#0b6f8f" fill-opacity=".92"/><circle cx="39" cy="32" r="18" fill="#ff2e7e" fill-opacity=".82"/></svg><span>IMP<i>Δ</i>CT</span></a>
 <div class="row sp"><div><h1 id="h1">Spurs log</h1><p class="mut" id="asof">Loading games…</p></div>
 <div class="row"><label class="chk"><input type="checkbox" id="ng">Exclude garbage time</label><label class="mut">Team <select id="team"><option>SAS</option></select></label></div></div>
-<div class="row" style="margin-top:12px"><div class="seg" role="tablist"><button role="tab" id="t-log" data-tab="log" aria-selected="true">Game Log</button><button role="tab" id="t-combos" data-tab="combos" aria-selected="false">Combos</button><button role="tab" id="t-usage" data-tab="usage" aria-selected="false">USG Tracker</button></div></div>
+<div class="row" style="margin-top:12px"><div class="seg" role="tablist"><button role="tab" id="t-log" data-tab="log" aria-selected="true">Game Log</button><button role="tab" id="t-combos" data-tab="combos" aria-selected="false">Combos</button><button role="tab" id="t-splits" data-tab="splits" aria-selected="false">Time Splits</button><button role="tab" id="t-usage" data-tab="usage" aria-selected="false">USG Tracker</button></div></div>
 
 <style>
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
@@ -69,6 +69,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </div>
 
 <div id="combos" role="tabpanel" hidden></div>
+<div id="splits" role="tabpanel" hidden></div>
 <div id="usage" role="tabpanel" hidden>
  <div class="panel"><div><div class="lab">Players (up to 6)</div><div class="chips" id="up" style="margin-top:6px"></div></div>
   <div class="row"><div class="seg" id="um"><button data-u="usg">USG%</button><button data-u="pm">+/-</button></div><div class="row" id="ur"></div></div></div>
@@ -77,7 +78,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </div>
 <p class="mut" id="foot" style="margin-top:26px;max-width:85ch">Built from the same NBA.com play-by-play files that run the WOWY Viewer, and updated with them each morning. ORTG, DRTG and NETRTG are the team's rating with the player on the floor. TOV% is per possession. USG% uses Basketball-Reference's formula. BPM est. is our own estimate from the published BPM 2.0 method, so it won't equal Basketball-Reference's number. Garbage time follows Cleaning the Glass's rule: fourth quarter, a lead of 25 or more with 12 to 9 minutes left, 20 with 9 to 6 or 10 after that, and no more than two starters on the floor. Everything here describes what happened; none of it is a forecast. Single games can still be wild in a few minutes of floor time.</p>
 </main>
-<script src="../assets/teamdata.js"></script><script src="../assets/snap.js"></script><script src="../assets/combos.js"></script>
+<script src="../assets/teamdata.js"></script><script src="../assets/snap.js"></script><script src="../assets/combos.js"></script><script src="../assets/periods.js"></script>
 <script>
 {
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -251,12 +252,15 @@ function shot(k) {
 const chipsFor = on => D.order.map(p => `<button class="chip" data-p="${p}" aria-pressed="${on(p)}">${nm(p)}</button>`).join("");
 const CB = COMBOS.mount($("combos"), { thin: 50, title: () => NICK[X.team], sub: () => `${NICK[X.team]} · ${SEASON} regular season`, changed: () => save() });
 const drawCombos = () => CB.draw(D, S, X.ng);
-const TABS = { log: drawLog, combos: drawCombos, usage: drawUsage };
+// ---------- time splits (assets/periods.js): any group of players, one stretch of games next to another ----------
+const TP = PERIODS.mount($("splits"), { thin: 100, title: () => NICK[X.team], sub: () => `${NICK[X.team]} · ${SEASON} regular season`, changed: () => save() });
+const drawSplits = () => TP.draw(D, S.tp, X.ng);
+const TABS = { log: drawLog, combos: drawCombos, splits: drawSplits, usage: drawUsage };
 const draw = () => { const t = X.tab; for (const k in TABS) { $(k).hidden = k !== t; $("t-" + k).setAttribute("aria-selected", k === t); } TABS[t](); save(); };
 const flip = (a, p) => a.includes(p) ? a.filter(x => x !== p) : [...a, p];
 
 document.addEventListener("click", async e => {
-  if (e.target.closest("#combos")) return;     // combos.js handles its own
+  if (e.composedPath().some(n => n.id === "combos" || n.id === "splits")) return;     // combos.js and periods.js handle their own (the path survives their redraw)
   const b = e.target.closest("button"); if (!b || !D) return; const d = b.dataset, box = b.parentElement.id;
   if (d.snap) {
     const s = b.querySelector("span"), was = s.textContent; if (b.disabled) return; b.disabled = true; s.textContent = "Working…";
@@ -286,15 +290,16 @@ $("ng").onchange = e => { X.ng = e.target.checked; D = V[X.ng ? "ng" : "all"]; d
 $("team").onchange = e => openTeam(e.target.value);
 document.addEventListener("change", e => { const d = e.target.dataset; if (!d.r) return; let [a, b] = stretch(d.r); d.e === "from" ? a = +e.target.value : b = +e.target.value; if (a > b) d.e === "from" ? b = a : a = b; S[d.r] = { from: a, to: b === N ? 0 : b }; const id = e.target.id; draw(); $(id)?.focus({ preventScroll: true }); });
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (D && TABS[h]) { X.tab = h; draw(); } });
-let RW = innerWidth; addEventListener("resize", () => { if (D && innerWidth !== RW) { RW = innerWidth; if (X.tab !== "combos") draw(); } });
+let RW = innerWidth; addEventListener("resize", () => { if (D && innerWidth !== RW) { RW = innerWidth; if (X.tab !== "combos" && X.tab !== "splits") draw(); } });
 
 function setup(saved) {
   const mins = playerLines(V.all, range(0, N - 1)); V.all.order = V.ng.order = D.players.map((_, i) => i).sort((a, b) => mins[b].sec - mins[a].sec);
   const PRE = COMBOS.defaults(D), first = Object.values(PRE)[0], g3 = first.rp;
-  S = { v: D.players.map(p => p.id).join(), mode: "one", games: [N - 1], lp: g3, up: [...g3], um: "usg", nr: {}, ur: {}, oscope: "season", ...structuredClone(first) };
+  S = { v: D.players.map(p => p.id).join(), mode: "one", games: [N - 1], lp: g3, up: [...g3], um: "usg", nr: {}, ur: {}, oscope: "season", ...structuredClone(first), tp: PERIODS.defaults(D) };
   // saved players are kept by id, since the list can grow
   if (saved && saved.v) { const old = saved.v.split(","), m = p => p == null ? null : nid(old[p]), ok = a => Array.isArray(a) && a.every(p => p == null || m(p) >= 0);
-    if (ok(saved.lp) && ok(saved.rp) && ok(saved.up) && (saved.cols || []).every(c => ok(c.on) && ok(c.off))) Object.assign(S, saved, { v: S.v, mode: "one", games: [N - 1], thru: 0, lp: saved.lp.map(m), rp: saved.rp.map(m), up: saved.up.map(m), cols: saved.cols.map(c => ({ ...c, on: c.on.map(m), off: c.off.map(m) })) }); }
+    if (ok(saved.lp) && ok(saved.rp) && ok(saved.up) && (saved.cols || []).every(c => ok(c.on) && ok(c.off))) Object.assign(S, saved, { v: S.v, mode: "one", games: [N - 1], thru: 0, lp: saved.lp.map(m), rp: saved.rp.map(m), up: saved.up.map(m), cols: saved.cols.map(c => ({ ...c, on: c.on.map(m), off: c.off.map(m) })) });
+    const t = saved.tp; S.tp = t && ok(t.rp) && t.ctx && ok(t.ctx.on) && ok(t.ctx.off) && t.A && t.B && Array.isArray(t.stats) ? { ...t, rp: t.rp.map(m), ctx: { ...t.ctx, on: t.ctx.on.map(m), off: t.ctx.off.map(m) }, who: t.who === "team" || m(t.who) < 0 ? "team" : m(t.who) } : PERIODS.defaults(D); }
 }
 const J = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 async function openTeam(t, saved) {

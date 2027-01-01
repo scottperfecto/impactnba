@@ -1,0 +1,260 @@
+/* Time Splits: how a team did with any group of players in one stretch of games, next to another stretch. Purely descriptive.
+   Used by /spurs; built to drop into the WOWY Viewer as a tab later, like combos.js. Needs snap.js for images.
+
+   const t = PERIODS.mount(root, { thin, title(), sub(), changed(), track })
+     thin: fade numbers from fewer possessions than this;  title() / sub(): first words and subtitle of snapshots
+   t.draw(D, T, ng)  D: one view from buildTeam (teamdata.js), with D.order; T: the state below, changed in place; ng: garbage time out
+   PERIODS.defaults(D) -> state { rp, rkind, ctx: {on, off, any}, who, adj, stats, A, B }
+     rp: up to 4 players down the side; ctx: the minutes every row is limited to (on / off the floor, any or all of them)
+     who: "team" or a player index (his own numbers in each row); A, B: { k: "season" | "last" | "games" | "dates", n, from, to }
+   PERIODS.line / gamesOf / STATS: the math, with no page code, so it can be checked in Node. */
+const PERIODS = (() => {
+  const zero = n => new Array(n).fill(0), add = (a, b) => { for (let i = 0; i < b.length; i++) a[i] += b[i]; return a; };
+  const div = (a, b) => b ? a / b : null;
+  const TK = "pts fga fta tov oreb orebch dreb drebch offp defp sec".split(" "), OK = "pts fga fta tov".split(" ");
+  const JK = "offp defp pf pa".split(" "), PK = "pts fga fgm fg3a fg3m fta ftm ast tov stl blk oreb dreb pf".split(" ");
+  const obj = (keys, v) => Object.fromEntries(keys.map((k, i) => [k, v[i]]));
+  const pass = (r, ids) => (!r.on.length || (r.any ? r.on.some(p => ids.includes(p)) : r.on.every(p => ids.includes(p)))) && !r.off.some(p => ids.includes(p));
+
+  // Everything over the lineup entries in the games of the Set gs that pass test(ids); with p, only entries with p on the floor.
+  // T: team counts, O: opponent counts, J: IMPACT-adjusted possessions and points, B: the team's box (its players' rows added up),
+  // P: p's own row
+  function line(D, gs, test, p) {
+    const t = zero(11), o = zero(4), j = zero(4), b = zero(14), r = zero(14); let n = 0;
+    for (const [g, ids, a, c, rows, adj] of D.ents) {
+      if (!gs.has(g) || !test(ids)) continue;
+      const k = p == null ? -1 : ids.indexOf(p); if (p != null && k < 0) continue;
+      add(t, a); add(o, c); if (adj) add(j, adj); for (const row of rows) add(b, row); if (k >= 0) add(r, rows[k]); n++;
+    }
+    const T = obj(TK, t);
+    return { n, T, O: obj(OK, o), J: obj(JK, j), B: obj(PK, b), P: p == null ? null : obj(PK, r), min: T.sec / 60, poss: (T.offp + T.defp) / 2 };
+  }
+
+  // [key, column label, long label, group, kind, f(line, adjusted), lower is better]
+  // kind: min / poss = whole numbers, no shift;  rtg = per 100 possessions;  pct = share, shown x100, shift in percentage points;
+  //       r100 = per 100 possessions (player counts)
+  const rt = (L, a, side) => a ? div(100 * L.J[side === "o" ? "pf" : "pa"], L.J[side === "o" ? "offp" : "defp"]) : div(100 * (side === "o" ? L.T.pts : L.O.pts), L.T[side === "o" ? "offp" : "defp"]);
+  const plays = x => x.fga + .44 * x.fta + x.tov;
+  const STATS = [
+    ["min", "MIN", "Minutes", "Ratings", "min", L => L.min],
+    ["poss", "POSS", "Possessions (average of offense and defense)", "Ratings", "poss", L => L.poss],
+    ["ortg", "ORTG", "Offensive rating: points per 100 possessions", "Ratings", "rtg", (L, a) => rt(L, a, "o")],
+    ["drtg", "DRTG", "Defensive rating: points allowed per 100 possessions", "Ratings", "rtg", (L, a) => rt(L, a, "d"), 1],
+    ["net", "NETRTG", "Net rating", "Ratings", "rtg", (L, a) => { const o = rt(L, a, "o"), d = rt(L, a, "d"); return o == null || d == null ? null : o - d; }],
+    ["efg", "eFG%", "Effective field goal %", "Team offense", "pct", L => div(L.B.fgm + .5 * L.B.fg3m, L.B.fga)],
+    ["ts", "TS%", "True shooting %", "Team offense", "pct", L => div(L.T.pts / 2, L.T.fga + .44 * L.T.fta)],
+    ["tov", "TOV%", "Turnovers per possession", "Team offense", "pct", L => div(L.T.tov, L.T.offp), 1],
+    ["orb", "ORB%", "Offensive rebound %", "Team offense", "pct", L => div(L.T.oreb, L.T.orebch)],
+    ["ftr", "FT rate", "Free throws per field goal attempt", "Team offense", "pct", L => div(L.T.fta, L.T.fga)],
+    ["3par", "3PA freq", "Share of shots that are 3s", "Team offense", "pct", L => div(L.B.fg3a, L.B.fga)],
+    ["3p", "3P%", "3-point %", "Team offense", "pct", L => div(L.B.fg3m, L.B.fg3a)],
+    ["astp", "AST%", "Share of made shots assisted", "Team offense", "pct", L => div(L.B.ast, L.B.fgm)],
+    ["dts", "OPP TS%", "Opponent true shooting %", "Team defense", "pct", L => div(L.O.pts / 2, L.O.fga + .44 * L.O.fta), 1],
+    ["dtov", "OPP TOV%", "Opponent turnovers per possession (forced)", "Team defense", "pct", L => div(L.O.tov, L.T.defp)],
+    ["dorb", "OPP ORB%", "Opponent offensive rebound %", "Team defense", "pct", L => L.T.drebch ? 1 - L.T.dreb / L.T.drebch : null, 1],
+    ["dftr", "OPP FT rate", "Opponent free throws per field goal attempt", "Team defense", "pct", L => div(L.O.fta, L.O.fga), 1],
+    ["stl", "STL/100", "Team steals per 100 opponent possessions", "Team defense", "r100", L => div(100 * L.B.stl, L.T.defp)],
+    ["blk", "BLK/100", "Team blocks per 100 opponent possessions", "Team defense", "r100", L => div(100 * L.B.blk, L.T.defp)],
+    ["p_pts", "PTS/100", "His points per 100 team possessions", "Player", "r100", L => div(100 * L.P.pts, L.T.offp)],
+    ["p_usg", "USG%", "Share of the team's plays he used (FGA + 0.44 FTA + TOV)", "Player", "pct", L => div(plays(L.P), plays(L.T))],
+    ["p_ts", "TS%", "His true shooting %", "Player", "pct", L => div(L.P.pts / 2, L.P.fga + .44 * L.P.fta)],
+    ["p_efg", "eFG%", "His effective field goal %", "Player", "pct", L => div(L.P.fgm + .5 * L.P.fg3m, L.P.fga)],
+    ["p_3par", "3PA freq", "Share of his shots that are 3s", "Player", "pct", L => div(L.P.fg3a, L.P.fga)],
+    ["p_3p", "3P%", "His 3-point %", "Player", "pct", L => div(L.P.fg3m, L.P.fg3a)],
+    ["p_ftr", "FT rate", "His free throws per field goal attempt", "Player", "pct", L => div(L.P.fta, L.P.fga)],
+    ["p_ft", "FT%", "His free-throw %", "Player", "pct", L => div(L.P.ftm, L.P.fta)],
+    ["p_ast", "AST/100", "His assists per 100 team possessions", "Player", "r100", L => div(100 * L.P.ast, L.T.offp)],
+    ["p_tov", "TOV/100", "His turnovers per 100 team possessions", "Player", "r100", L => div(100 * L.P.tov, L.T.offp), 1],
+    ["p_tovp", "TOV% of plays", "His turnovers as a share of his plays", "Player", "pct", L => div(L.P.tov, plays(L.P)), 1],
+    ["p_orb", "ORB%", "His offensive rebound %", "Player", "pct", L => div(L.P.oreb, L.T.orebch)],
+    ["p_drb", "DRB%", "His defensive rebound %", "Player", "pct", L => div(L.P.dreb, L.T.drebch)],
+    ["p_stl", "STL/100", "His steals per 100 opponent possessions", "Player", "r100", L => div(100 * L.P.stl, L.T.defp)],
+    ["p_blk", "BLK/100", "His blocks per 100 opponent possessions", "Player", "r100", L => div(100 * L.P.blk, L.T.defp)],
+    ["p_pf", "PF/100", "His fouls per 100 opponent possessions", "Player", "r100", L => div(100 * L.P.pf, L.T.defp), 1],
+  ].map(([k, h, long, grp, kind, f, inv]) => ({ k, h, long, grp, kind, f, inv: !!inv }));
+  const BY = Object.fromEntries(STATS.map(s => [s.k, s]));
+  const PRESETS = {
+    "Ratings": ["min", "ortg", "drtg", "net"],
+    "Four factors": ["min", "efg", "tov", "orb", "ftr", "dts", "dtov", "dorb", "dftr"],
+    "Shooting": ["min", "efg", "ts", "3par", "3p", "ftr", "astp"],
+    "Player": ["min", "p_pts", "p_usg", "p_ts", "p_3par", "p_ast", "p_tov"],
+  };
+
+  // The games (indexes into D.games) in a period
+  function gamesOf(D, P) {
+    const N = D.games.length, all = D.games.map((_, i) => i), cl = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    if (P.k === "last") { const n = cl(P.n || 10, 1, N); return all.slice(N - n); }
+    if (P.k === "games") { let a = cl(P.from || 1, 1, N), b = cl(P.to || N, 1, N); if (a > b) [a, b] = [b, a]; return all.slice(a - 1, b); }
+    if (P.k === "dates") { const a = P.from || D.games[0].d, b = P.to || D.games[N - 1].d; return all.filter(i => D.games[i].d >= a && D.games[i].d <= b); }
+    return all;
+  }
+  const md = d => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  function label(D, P, ix) {
+    const N = D.games.length, n = ix.length, span = n ? `games ${ix[0] + 1}–${ix[n - 1] + 1} · ${md(D.games[ix[0]].d)} – ${md(D.games[ix[n - 1]].d)}` : "no games";
+    const h = P.k === "last" ? (n === 1 ? "Last game" : `Last ${n} games`) : P.k === "games" ? (n ? `Games ${ix[0] + 1}–${ix[n - 1] + 1}` : "No games")
+      : P.k === "dates" ? `${md(P.from || D.games[0].d)} – ${md(P.to || D.games[N - 1].d)}` : `Full season`;
+    return { h, sub: n ? `${n} game${n > 1 ? "s" : ""} · ${span}` : "no games in this stretch" };
+  }
+
+  function defaults(D) {
+    const id = q => D.players.findIndex(p => p.id === q), [fox, har, cas, wem] = ["1628368", "1642844", "1642264", "1641705"].map(id);
+    const base = { rkind: "both", who: "team", adj: false, stats: PRESETS.Ratings.slice(), A: { k: "season" }, B: { k: "last", n: 10 } };
+    if (D.team === "SAS" && [fox, har, cas, wem].every(p => p >= 0)) return { ...base, rp: [fox, har, cas], ctx: { on: [wem], off: [], any: true } };
+    return { ...base, rp: D.order.slice(0, 3), ctx: { on: [], off: [], any: true } };
+  }
+
+  // ---------- page ----------
+  const STYLE = `
+.tpx .tp-panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px;display:grid;gap:14px}
+.tpx .tp-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.tpx .tp-sp{justify-content:space-between}
+.tpx .tp-lab{font-size:13px;font-weight:600;color:var(--mut)}.tpx .tp-mut{color:var(--mut);font-size:14px;margin:0}
+.tpx .tp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tpx .tp-chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;min-height:38px}
+.tpx .tp-chip.on,.tpx .tp-chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tpx .tp-chip.off{border-color:var(--neg);color:var(--neg);text-decoration:line-through}
+.tpx .tp-per{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+.tpx .tp-card{display:grid;gap:10px;align-content:start;border:1px solid var(--line);border-radius:10px;padding:12px}.tpx .tp-card strong{font-size:15px}
+.tpx .tp-card input[type=range]{width:min(240px,55vw);min-height:44px;accent-color:var(--pos)}.tpx .tp-card input[type=date]{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px;color:var(--ink)}
+.tpx select{width:auto;min-height:44px}.tpx h2{font:700 20px/1.15 "Space Grotesk",sans-serif;margin:0}.tpx section{margin-top:24px}.tpx section .tp-row{margin-bottom:8px}
+.tpx .tp-grp{display:grid;gap:6px}.tpx details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.tpx .tp-snap{display:inline-flex;align-items:center;gap:8px}
+.tpx table th,.tpx table td{padding:8px 9px}.tpx table tr:hover td{background:none}.tpx table th small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.tpx table td.l,.tpx table th.l{position:sticky;left:0;background:var(--card);z-index:1;font-weight:600;text-align:left}
+.tpx table tr.g th{text-align:center;color:var(--ink);font-size:13px}.tpx table .b{border-left:2px solid var(--line)}.tpx table td.net{font-weight:600}
+.tpx table td.thin{opacity:.45}.tpx table tr.sep td{border-top:2px solid var(--line)}
+@media(max-width:700px){.tpx .seg button{padding:0 10px}}`;
+  const CAM = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
+  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+  const val = (s, x) => x == null || !isFinite(x) ? "–" : s.kind === "min" || s.kind === "poss" ? String(Math.round(x)) : s.kind === "pct" ? f1(100 * x) : s.k === "net" ? sgn(x) : f1(x);
+  const sgn = x => x == null || !isFinite(x) ? "–" : (x > .049 ? "+" : "") + f1(x);
+  const cls = (x, inv) => x == null || Math.abs(x) < .05 ? "" : (x > 0) !== !!inv ? "p" : "n";
+  const clone = x => JSON.parse(JSON.stringify(x)), flip = (a, p) => a.includes(p) ? a.filter(x => x !== p) : [...a, p];
+
+  function mount(root, opt) {
+    if (!document.getElementById("tp-css")) { const s = document.createElement("style"); s.id = "tp-css"; s.textContent = STYLE; document.head.append(s); }
+    root.classList.add("tpx");
+    root.innerHTML = `<div class="tp-panel">
+      <div><div class="tp-lab">Down the side: players to combine (up to 4)</div><div class="tp-chips" data-x="rp" style="margin:6px 0 10px"></div>
+        <div class="tp-row"><div class="seg" data-x="kind"><button type="button" data-tpk="all">All minutes</button><button type="button" data-tpk="only">Only this combo</button><button type="button" data-tpk="both">Both</button></div><span class="tp-mut" data-x="kindn"></span></div></div>
+      <div><div class="tp-row tp-sp" style="margin-bottom:6px"><div class="tp-lab">Only count minutes with: tap a player once for on the floor, twice for off, three times to clear</div><div class="seg" data-x="any"><button type="button" data-tpany="1">Any of them</button><button type="button" data-tpany="">All of them</button></div></div><div class="tp-chips" data-x="ctx"></div></div>
+      <div class="tp-per" data-x="per"></div>
+      <div class="tp-row"><label class="tp-lab">Stats of <select data-x="who"></select></label><div class="seg" role="group" aria-label="Ratings" data-x="adj"><button type="button" data-tpa="">Raw</button><button type="button" data-tpa="1">Adjusted</button></div><span class="tp-mut" data-x="adjn"></span></div>
+      <div class="tp-grp"><div class="tp-row"><span class="tp-lab">Columns</span><div class="tp-chips" data-x="pre"></div></div>
+        <details data-x="pick"><summary>Pick your own columns <span class="tp-mut" style="margin-left:8px" data-x="pickn"></span></summary><div class="tp-grp" data-x="stats" style="margin-top:6px"></div></details></div>
+    </div>
+    <section><div class="tp-row tp-sp"><div><h2 data-x="h"></h2><p class="tp-mut" data-x="hs"></p></div><div class="tp-row"><button class="btn" type="button" data-tpx="copy">Copy table</button><button class="btn" type="button" data-tpx="csv">CSV</button><button class="btn tp-snap" type="button" data-tpx="snap">${CAM}<span>Snapshot</span></button><button class="btn" type="button" data-tpx="png">Save image</button></div></div>
+      <div class="scroll"><table data-x="t"></table></div>
+      <p class="tp-mut" data-x="foot" style="margin-top:10px;max-width:90ch"></p></section>
+    <details style="margin-top:18px"><summary>How to read this table</summary><div class="tp-grp tp-mut" style="max-width:90ch">
+      <p><b>This tab only describes what happened.</b> It adds up the minutes these players shared in each stretch of games and shows how the team did, side by side. Nothing is shrunk, and there are no "likely real" labels: those come from a test on single-teammate splits and haven't been checked for groups or stretches of games. A big shift here happened; it isn't a forecast.</p>
+      <p><b>Down the side</b> are the players you're combining. "All" rows count every minute those players shared; "only" and "solo" rows leave out minutes with the others you picked. <b>Total team</b> is every minute that passes the "only count minutes with" filter. <b>Shift</b> is the second stretch minus the first. Percentages shift in percentage points. For DRTG, TOV%, and the opponent columns, a negative shift is better (and shows in blue).</p>
+      <p><b>Stats of</b> a player shows his own numbers in each row's minutes, and the team's numbers with him on the floor. Rows without him are blank. <b>Raw</b> ratings are points per 100 possessions exactly as they happened; <b>Adjusted</b> takes out shooting luck and accounts for the opposing lineups, as in Adj NetRtg. Only the ratings change with it.</p></div></details>`;
+    const X = k => root.querySelector(`[data-x="${k}"]`); let D, T, NG = false, ROWS = [], PER = [];
+    const nm = p => esc(D.players[p].s), join = (a, w) => { a = a.map(nm); return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + ` ${w} ` + a[a.length - 1]; };
+    const ctxName = c => (c.on.length ? join(c.on, c.any ? "or" : "and") + " on" : "") + (c.off.length ? `${c.on.length ? ", " : ""}${join(c.off, "and")} off` : "") || "Everyone";
+    const press = (box, attr, v) => box.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset[attr] === v));
+    const cols = () => T.stats.map(k => BY[k]).filter(s => s && (T.who !== "team" || s.grp !== "Player"));
+    function rows() {
+      const r = T.rp, k = r.length, out = [["Total team", { on: [], off: [], any: true }]], sets = [];
+      for (let m = 1; m < 1 << k; m++) sets.push(r.filter((_, i) => m >> i & 1));
+      sets.sort((a, b) => (b.length === k) - (a.length === k) || a.length - b.length);
+      const full = sets.shift(); if (!full) return out;
+      out.push([k === 1 ? `All ${nm(full[0])}` : k === 2 ? `All ${full.map(nm).join("/")}` : `All ${k}`, { on: full, off: [], any: false }, 1]);
+      if (T.rkind !== "only") for (const s of sets) out.push([`All ${s.map(nm).join("/")}`, { on: s, off: [], any: false }]);
+      if (T.rkind !== "all") { let first = 1; for (const s of [...sets].sort((a, b) => b.length - a.length)) { out.push([s.length > 1 ? `${s.map(nm).join("/")} only` : `${nm(s[0])} solo`, { on: s, off: r.filter(p => !s.includes(p)), any: false }, first]); first = 0; } }
+      return out;
+    }
+    function table() {
+      const C = cols(), SH = C.filter(s => s.kind !== "min" && s.kind !== "poss"), who = T.who === "team" ? null : +T.who, A = T.adj;
+      const sets = PER.map(p => new Set(p.ix));
+      let h = `<thead><tr class="g"><th class="l"></th>${PER.map(p => `<th colspan="${C.length}" class="b">${esc(p.lab.h)}<span hidden>: </span><small>${esc(p.lab.sub)}</small></th>`).join("")}${SH.length ? `<th colspan="${SH.length}" class="b">Shift<span hidden>, </span><small>second minus first</small></th>` : ""}</tr>`
+        + `<tr><th class="l"></th>${PER.map(() => C.map((s, i) => `<th class="${i ? "" : "b"}" title="${esc(s.long)}">${A && s.kind === "rtg" ? "ADJ " : ""}${esc(s.h)}</th>`).join("")).join("")}${SH.map((s, i) => `<th class="${i ? "" : "b"}" title="${esc(s.long)}">${A && s.kind === "rtg" ? "ADJ " : ""}${esc(s.h)}</th>`).join("")}</tr></thead><tbody>`;
+      for (const [lab, r, sep] of ROWS) {
+        const L = sets.map(gs => line(D, gs, ids => pass(T.ctx, ids) && pass(r, ids), who)), few = l => !l.n || l.poss < opt.thin;
+        const v = (s, l) => l.n ? s.f(l, A) : null;
+        h += `<tr class="${sep ? "sep" : ""}"><td class="l">${lab}</td>`;
+        for (const l of L) { const z = few(l) ? "thin" : ""; h += C.map((s, i) => { const x = v(s, l); return `<td class="${i ? "" : "b"} ${z} ${s.k === "net" ? "net " + cls(x) : ""}">${val(s, x)}</td>`; }).join(""); }
+        const z = L.some(few) ? "thin" : "";
+        h += SH.map((s, i) => { const a = v(s, L[0]), b = v(s, L[1]), d = a == null || b == null ? null : (b - a) * (s.kind === "pct" ? 100 : 1); return `<td class="${i ? "" : "b"} ${z} ${s.k === "net" ? "net" : ""} ${cls(d, s.inv)}">${sgn(d)}</td>`; }).join("");
+        h += "</tr>";
+      }
+      return h + "</tbody>";
+    }
+    function perCard(i) {
+      const P = i ? T.B : T.A, N = D.games.length, w = i ? "B" : "A", g = D.games;
+      const opts = (sel, fn) => g.map((x, j) => `<option value="${j + 1}" ${fn(j + 1) ? "selected" : ""}>game ${j + 1} · ${x.h ? "" : "@"}${esc(x.o)} · ${md(x.d)}</option>`).join("");
+      let body = "";
+      if (P.k === "last") body = `<div class="tp-row"><input type="range" min="1" max="${N}" value="${Math.min(P.n || 10, N)}" data-tpp="${w}" data-f="n" aria-label="Number of recent games"><span class="tp-mut">${Math.min(P.n || 10, N)} games</span></div>`;
+      if (P.k === "games") body = `<div class="tp-row"><label class="tp-mut">From <select data-tpp="${w}" data-f="from">${opts(0, v => v === (P.from || 1))}</select></label><label class="tp-mut">to <select data-tpp="${w}" data-f="to">${opts(0, v => v === Math.min(P.to || N, N))}</select></label></div>`;
+      if (P.k === "dates") body = `<div class="tp-row"><label class="tp-mut">From <input type="date" min="${g[0].d}" max="${g[N - 1].d}" value="${P.from || g[0].d}" data-tpp="${w}" data-f="from"></label><label class="tp-mut">to <input type="date" min="${g[0].d}" max="${g[N - 1].d}" value="${P.to || g[N - 1].d}" data-tpp="${w}" data-f="to"></label></div>`;
+      return `<div class="tp-card"><div class="tp-row tp-sp"><strong>${i ? "Second" : "First"} stretch: ${esc(PER[i].lab.h)}</strong><span class="tp-mut">${esc(PER[i].lab.sub)}</span></div>
+        <div class="seg">${[["season", "Full season"], ["last", "Last N games"], ["games", "Game range"], ["dates", "Dates"]].map(([k, l]) => `<button type="button" data-tpk2="${w}" data-v="${k}" aria-pressed="${P.k === k}">${l}</button>`).join("")}</div>${body}</div>`;
+    }
+    function draw(d, t, ng) {
+      D = d; T = t; NG = !!ng;
+      if (T.who !== "team" && !D.players[+T.who]) T.who = "team";
+      PER = [T.A, T.B].map(P => { const ix = gamesOf(D, P); return { ix, lab: label(D, P, ix) }; });
+      ROWS = rows();
+      X("rp").innerHTML = D.order.map(p => `<button class="tp-chip" type="button" data-tpr="${p}" aria-pressed="${T.rp.includes(p)}">${nm(p)}</button>`).join("");
+      press(X("kind"), "tpk", T.rkind); press(X("adj"), "tpa", T.adj ? "1" : ""); press(X("any"), "tpany", T.ctx.any ? "1" : "");
+      X("kindn").textContent = { all: "Each row counts every minute they shared, whoever else was on.", only: "Each row leaves out minutes with the other players you picked.", both: "All rows first, then the rows without the other players you picked." }[T.rkind];
+      X("ctx").innerHTML = D.order.map(p => { const z = T.ctx.on.includes(p) ? "on" : T.ctx.off.includes(p) ? "off" : ""; return `<button class="tp-chip ${z}" type="button" data-tpc="${p}" aria-label="${nm(p)}${z ? ", " + z + " the floor" : ""}">${nm(p)}</button>`; }).join("");
+      X("per").innerHTML = perCard(0) + perCard(1);
+      X("who").innerHTML = `<option value="team">The team</option>` + D.order.map(p => `<option value="${p}" ${String(T.who) === String(p) ? "selected" : ""}>${nm(p)}</option>`).join("");
+      X("adjn").textContent = T.adj ? "Ratings: shooting luck taken out, opposing lineups accounted for." : "Ratings: points per 100 possessions, exactly as they happened.";
+      const C = cols(), cur = C.map(s => s.k).join();
+      X("pre").innerHTML = Object.keys(PRESETS).filter(k => T.who !== "team" || k !== "Player").map(k => `<button class="tp-chip" type="button" data-tppre="${esc(k)}" aria-pressed="${PRESETS[k].join() === cur}">${esc(k)}</button>`).join("")
+        + `<button class="tp-chip" type="button" data-tppre="*" aria-pressed="${STATS.filter(s => T.who !== "team" || s.grp !== "Player").map(s => s.k).join() === cur}">Everything</button>`;
+      const groups = [...new Set(STATS.map(s => s.grp))].filter(g => T.who !== "team" || g !== "Player");
+      X("stats").innerHTML = groups.map(g => `<div><div class="tp-lab">${g === "Player" ? `${nm(+T.who)}'s own numbers` : g}</div><div class="tp-chips" style="margin-top:4px">${STATS.filter(s => s.grp === g).map(s => `<button class="tp-chip" type="button" data-tps="${s.k}" aria-pressed="${T.stats.includes(s.k)}" title="${esc(s.long)}">${esc(s.h)}</button>`).join("")}</div></div>`).join("");
+      X("pickn").textContent = `${C.length} column${C.length === 1 ? "" : "s"} picked`;
+      X("h").innerHTML = `${T.rp.length ? join(T.rp, "and") : "Team"} · ${esc(ctxName(T.ctx))}`;
+      X("hs").textContent = [T.who === "team" ? "Team numbers" : `${D.players[+T.who].s}'s numbers`, T.adj ? "adjusted ratings" : "raw ratings", NG ? "garbage time excluded" : ""].filter(Boolean).join(" · ");
+      X("t").innerHTML = C.length ? table() : `<tbody><tr><td class="l">Pick at least one column.</td></tr></tbody>`;
+      const ov = PER[0].ix.filter(i => PER[1].ix.includes(i)).length;
+      X("foot").textContent = `Faded numbers come from under ${opt.thin} possessions in that stretch.` + (ov ? ` The two stretches share ${ov} game${ov > 1 ? "s" : ""}, which count in both, so the shift understates how different the rest of the first stretch was.` : "") + " What happened in these minutes, not a prediction.";
+    }
+    const redo = () => { draw(D, T, NG); opt.changed && opt.changed(); };
+    const grid = sep => [...X("t").rows].map(r => [...r.cells].map(c => { const t = c.textContent.trim(); return (sep === "," && /[",]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t) + sep.repeat(c.colSpan - 1); }).join(sep)).join("\n");
+    function shot() {
+      const note = [T.who === "team" ? "" : `${D.players[+T.who].s}'s numbers`, T.adj ? "Ratings adjusted for shooting luck and opposing lineups" : "", NG ? "Garbage time excluded" : ""].filter(Boolean).join(" · ");
+      return { title: `${opt.title()} time splits: ${X("h").textContent}`, sub: opt.sub(), note, after: `What happened, not a prediction. Shift is the second stretch minus the first. Faded numbers come from under ${opt.thin} possessions.`, sections: [{ table: X("t") }] };
+    }
+    async function say(b, el, fn) { if (b.disabled) return; const was = el.textContent; b.disabled = true; el.textContent = "Working…"; try { el.textContent = await fn(); } catch (e) { console.error(e); el.textContent = "Didn't work"; } setTimeout(() => { el.textContent = was; b.disabled = false; }, 1600); }
+    root.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b || !D) return; const d = b.dataset;
+      if (d.tpx === "snap") { opt.track && opt.track("splits-image"); return say(b, b.querySelector("span"), () => SNAP.copy(shot())); }
+      if (d.tpx === "png") return say(b, b, async () => { await SNAP.save(shot()); return "Saved"; });
+      if (d.tpx === "csv") return say(b, b, async () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([grid(",")], { type: "text/csv" })); a.download = `${opt.title()} time splits.csv`.replace(/[^\w .-]/g, ""); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return "Downloaded"; });
+      if (d.tpx === "copy") return say(b, b, async () => { const t = X("t"), c = t.cloneNode(true); c.removeAttribute("data-x"); c.querySelectorAll("*").forEach(x => x.removeAttribute("class")); c.border = 1; const tx = grid("\t");
+        try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([c.outerHTML], { type: "text/html" }), "text/plain": new Blob([tx], { type: "text/plain" }) })]); } catch (x) { await navigator.clipboard.writeText(tx); } return "Copied"; });
+      if (d.tpr) { const n = flip(T.rp, +d.tpr); if (n.length > 4) return; T.rp = n; }
+      else if (d.tpk) T.rkind = d.tpk;
+      else if (d.tpa != null) T.adj = !!d.tpa;
+      else if (d.tpany != null) T.ctx.any = !!d.tpany;
+      else if (d.tpc) { const c = T.ctx, p = +d.tpc; if (c.on.includes(p)) { c.on = c.on.filter(x => x !== p); c.off.push(p); } else if (c.off.includes(p)) c.off = c.off.filter(x => x !== p); else c.on.push(p); }
+      else if (d.tpk2) { const P = T[d.tpk2]; if (P.k === d.v) return; T[d.tpk2] = d.v === "last" ? { k: "last", n: P.n || 10 } : d.v === "games" ? { k: "games", from: 1, to: D.games.length } : d.v === "dates" ? { k: "dates", from: D.games[0].d, to: D.games[D.games.length - 1].d } : { k: "season" }; }
+      else if (d.tppre) { const all = STATS.filter(s => T.who !== "team" || s.grp !== "Player").map(s => s.k); T.stats = d.tppre === "*" ? all : PRESETS[d.tppre].slice(); }
+      else if (d.tps) { const order = STATS.map(s => s.k), n = flip(T.stats, d.tps); T.stats = order.filter(k => n.includes(k)); }
+      else return;
+      const open = X("pick").open, q = ["tpr", "tpc", "tpk", "tpa", "tpany", "tps", "tppre", "tpk2", "v"].filter(k => d[k] != null).map(k => `[data-${k}="${CSS.escape(d[k])}"]`).join("");
+      redo(); X("pick").open = open;
+      if (q && !b.isConnected) { const n = root.querySelector(q); n && n.focus({ preventScroll: true }); }
+    });
+    const onField = e => {
+      const el = e.target, d = el.dataset;
+      if (el === X("who")) { T.who = el.value === "team" ? "team" : +el.value; if (T.who === "team") T.stats = T.stats.filter(k => BY[k].grp !== "Player"); else if (!T.stats.some(k => BY[k].grp === "Player")) T.stats = PRESETS.Player.slice(); }
+      else if (d.tpp) { const P = T[d.tpp]; if (d.f === "n") P.n = +el.value; else P[d.f] = P.k === "games" ? +el.value : el.value;
+        if (P.k === "games" && P.from > P.to) { const x = P.from; P.from = P.to; P.to = x; } if (P.k === "dates" && P.from && P.to && P.from > P.to) { const x = P.from; P.from = P.to; P.to = x; } }
+      else return;
+      const open = X("pick").open, sel = d.tpp ? `[data-tpp="${d.tpp}"][data-f="${d.f}"]` : `[data-x="who"]`; redo(); X("pick").open = open;
+      const n = root.querySelector(sel); n && n.focus({ preventScroll: true });
+    };
+    root.addEventListener("change", onField);
+    root.addEventListener("input", e => { const el = e.target; if (el.dataset.f === "n") el.nextElementSibling.textContent = `${el.value} games`; });
+    return { draw, shot, text: grid };
+  }
+  return { mount, defaults, line, gamesOf, label, STATS, PRESETS, pass };
+})();
+if (typeof window !== "undefined") window.PERIODS = PERIODS;
+if (typeof module !== "undefined") module.exports = PERIODS;
