@@ -254,7 +254,7 @@ const PERIODS = (() => {
       const groups = [...new Set(STATS.map(s => s.grp))].filter(g => T.who !== "team" || !g.startsWith("Player"));
       X("stats").innerHTML = groups.map(g => `<div><div class="tp-lab">${g === "Player" ? `${nm(+T.who)}'s own numbers` : g === "Player shot diet" ? `${nm(+T.who)}'s shot diet` : g}</div><div class="tp-chips" style="margin-top:4px">${STATS.filter(s => s.grp === g).map(s => `<button class="tp-chip" type="button" data-tps="${s.k}" aria-pressed="${T.stats.includes(s.k)}" title="${esc(s.long)}">${esc(s.h)}</button>`).join("")}</div></div>`).join("");
       X("pickn").textContent = `${C.length} column${C.length === 1 ? "" : "s"} picked`;
-      X("h").innerHTML = `${T.rp.length ? join(T.rp, "and") : "Team"} · ${esc(ctxName(T.ctx))}`;
+      X("h").innerHTML = `${T.rp.length ? join(T.rp, "and") : "Team"}` + (T.ctx.on.length || T.ctx.off.length ? ` · with ${esc(ctxName(T.ctx))}` : "");
       X("hs").textContent = [T.who === "team" ? "Team numbers" : `${D.players[+T.who].s}'s numbers`, T.adj ? "adjusted ratings" : "raw ratings", NG ? "garbage time excluded" : ""].filter(Boolean).join(" · ");
       X("t").innerHTML = C.length ? table() : `<tbody><tr><td class="l">Pick at least one column.</td></tr></tbody>`;
       const ov = PER[0].ix.filter(i => PER[1].ix.includes(i)).length;
