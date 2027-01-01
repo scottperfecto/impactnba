@@ -785,7 +785,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   const cellDec = (o, i, v) => o.dec && o.dec[i] != null && typeof v === "number" && isFinite(v) ? v.toFixed(o.dec[i]) : cellTxt(v);
   const cellTxt = (v, d = 1) => v == null || (typeof v === "number" && !isFinite(v)) ? "" : typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(d)) : String(v);
   const today = () => new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-  const stamp = () => `${CREDIT} · Data: pbpstats.com · ${today()}`;
+  const stamp = () => `${CREDIT} · Data: pbpstats.com/NBA.com · ${today()}`;
   const toText = (o, sep) => {
     const q = v => sep === "," && /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
     const line = row => row.map((v, i) => q(cellDec(o, i, v))).join(sep);
@@ -803,7 +803,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     ctx.fillStyle = "#06222e"; ctx.fillRect(0, H - 50, W, 50);
     drawMark(ctx, 36, H - 25, 11);
     ctx.fillStyle = "#ffffff"; ctx.font = "600 12px Inter, sans-serif"; ctx.fillText("IMPACT model developed by Scott Perfecto. Follow on X @beermonkey", 58, H - 29);
-    ctx.fillStyle = "#93b4c0"; ctx.font = "11px Inter, sans-serif"; ctx.fillText(`Data: pbpstats.com · ${today()}`, 58, H - 12);
+    ctx.fillStyle = "#93b4c0"; ctx.font = "11px Inter, sans-serif"; ctx.fillText(`Data: pbpstats.com/NBA.com · ${today()}`, 58, H - 12);
     ctx.fillStyle = "#ffffff"; ctx.font = "700 16px 'Space Grotesk', Inter, sans-serif"; ctx.textAlign = "right"; ctx.fillText(SITE_URL, W - 24, H - 19); ctx.textAlign = "left";
     ctx.font = "700 16px 'Space Grotesk', Inter, sans-serif"; ctx.textAlign = "right";
     const wx = W - 24; ctx.fillStyle = "#06222e"; ctx.fillText("CT", wx, 38); const w1 = ctx.measureText("CT").width;
@@ -951,6 +951,6 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   start();
 })();
 </script>
-<footer class="band"><div class="wrap foot">Data: <a href="https://www.pbpstats.com">pbpstats.com</a> (NBA.com play-by-play) · By Scott Perfecto · <a href="https://x.com/beermonkey">@beermonkey</a></div></footer>
+<footer class="band"><div class="wrap foot">Data: <a href="https://www.pbpstats.com">pbpstats.com</a>/<a href="https://www.nba.com/stats">NBA.com</a> · By Scott Perfecto · <a href="https://x.com/beermonkey">@beermonkey</a></div></footer>
 </body>
 </html>

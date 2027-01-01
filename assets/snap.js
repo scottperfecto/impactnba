@@ -17,7 +17,7 @@ window.SNAP = (() => {
     if (o.note) { c.fillStyle = "#06222e"; c.font = `600 12px ${F}`; c.fillText(o.note, 24, 78); }
     c.fillStyle = "#06222e"; c.fillRect(0, H - 50, W, 50); mark(c, 36, H - 25, 11);
     c.fillStyle = "#fff"; c.font = `600 12px ${F}`; c.fillText("IMPACT model developed by Scott Perfecto. Follow on X @beermonkey", 58, H - 29);
-    c.fillStyle = "#93b4c0"; c.font = `11px ${F}`; c.fillText(`Data: pbpstats.com · ${today()}`, 58, H - 12);
+    c.fillStyle = "#93b4c0"; c.font = `11px ${F}`; c.fillText(`Data: pbpstats.com/NBA.com · ${today()}`, 58, H - 12);
     c.textAlign = "right"; c.font = `700 16px ${G}`; c.fillStyle = "#fff"; c.fillText(URL_, W - 24, H - 19);
     let x = W - 24; for (const [t, f] of [["CT", "#06222e"], ["Δ", "#ff2e7e"], ["IMP", "#06222e"]]) { c.fillStyle = f; c.fillText(t, x, 38); x -= c.measureText(t).width; }
     c.textAlign = "left";
