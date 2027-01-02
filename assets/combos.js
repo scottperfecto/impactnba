@@ -155,7 +155,7 @@ window.COMBOS = (() => {
       else if (d.cbrm) S.cols.splice(+d.cbrm, 1);
       else if (d.cbadd) S.cols.push({ on: [], off: [], any: false });
       else return;
-      const q = ["cbr", "cbc", "p", "any", "cbk", "cba", "cbpr", "cbs", "cball", "cbnone"].filter(k => d[k] != null).map(k => `[data-${k}="${CSS.escape(d[k])}"]`).join(""); const open = X("pick").open; redo(); X("pick").open = open;
+      const q = ["cbr", "cbc", "p", "any", "cbk", "cba", "cbpr", "cbs", "cball", "cbnone"].filter(k => d[k] != null).map(k => `[data-${k}="${window.CSS.escape(d[k])}"]`).join(""); const open = X("pick").open; redo(); X("pick").open = open;
       if (q && !b.isConnected) { const n = root.querySelector(q); n && n.focus({ preventScroll: true }); }
     });
     X("thru").addEventListener("change", e => { S.thru = +e.target.value || 0; redo(); });
