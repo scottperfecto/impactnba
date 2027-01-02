@@ -77,6 +77,7 @@ window.COMBOS = (() => {
       out.push([k === 1 ? `All ${nm(full[0])}` : k === 2 ? full.map(nm).join("/") : `All ${k}`, { on: full, off: [] }]);
       if (S.rkind !== "only") for (const s of sets) out.push([`All ${s.map(nm).join("/")}`, { on: s, off: [] }]);
       if (S.rkind !== "all") for (const s of [...sets].sort((a, b) => b.length - a.length)) out.push([s.length > 1 ? `${s.map(nm).join("/")} only` : `${nm(s[0])} solo`, { on: s, off: r.filter(p => !s.includes(p)) }, 1]);
+      out.push([k === 1 ? `${nm(r[0])} Off` : k === 2 ? "Both Off" : "All Off", { on: [], off: r }, 2]);   // none of them on the floor, as in Time Splits
       return out;
     }
     const P = () => (typeof PERIODS !== "undefined" ? PERIODS : window.PERIODS), BY = () => Object.fromEntries(P().STATS.map(x => [x.k, x]));
@@ -89,7 +90,7 @@ window.COMBOS = (() => {
         + `<tr><th class="l"></th>${C.map(() => K.map((x, i) => `<th class="${i ? "" : "b"}" title="${esc(x.long)}">${esc(hd(x))}</th>`).join("")).join("")}${two ? SH.map((x, i) => `<th class="${i ? "" : "b"}" title="${esc(x.long)}">${esc(hd(x))}</th>`).join("") + `<th class="b">% of min</th>` : ""}</tr></thead><tbody>`;
       for (const [label, r, only] of rows()) {
         const L = C.map(c => P().line(D, gs, l => passes(r, l) && passes(c, l), who)), few = l => !l.n || l.poss < opt.thin, v = (x, l) => l.n && l.poss >= .5 ? x.f(l, S.adj) : null;
-        h += `<tr class="${only && !was ? "sep" : ""}"><td class="l">${label}</td>`; was = only;
+        h += `<tr class="${only && only !== was ? "sep" : ""}"><td class="l">${label}</td>`; was = only;
         for (const l of L) { const z = few(l) ? "thin" : ""; h += K.map((x, i) => { const y = v(x, l); return `<td class="${i ? "" : "b"} ${z} ${x.k === "net" ? "net " + cls(y) : ""}">${val(x, y)}</td>`; }).join(""); }
         if (two) { const [a, b] = L, z = few(a) || few(b) ? "thin" : "", m = a.min + b.min;
           h += SH.map((x, i) => { const p = v(x, a), q = v(x, b), d = p == null || q == null ? null : (p - q) * (x.kind === "pct" ? 100 : 1); return `<td class="${i ? "" : "b"} ${z} ${x.k === "net" ? "net" : ""} ${cls(d, x.inv)}">${sg(d)}</td>`; }).join("")
