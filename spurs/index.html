@@ -304,7 +304,7 @@ function setup(saved) {
 const J = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 async function openTeam(t, saved) {
   $("asof").textContent = `Loading ${NICK[t]} games…`; if (S) STATES[X.team] = S;
-  if (!CACHE[t]) { const G = META.teams[t].games, F = []; let i = 0; await Promise.all(Array.from({ length: 8 }, async () => { while (i < G.length) { const k = i++; F[k] = await J(BASE + `g/${G[k][0]}.json`); $("asof").textContent = `Loading ${NICK[t]} games, ${F.filter(Boolean).length} of ${G.length}`; } })); CACHE[t] = buildTeam(META, DAYS, POS, t, F, await J(BASE + `adj/${t}.json`)); }
+  if (!CACHE[t]) { const G = META.teams[t].games, F = []; let i = 0; await Promise.all(Array.from({ length: 8 }, async () => { while (i < G.length) { const k = i++; const sqf = fetch(BASE + `sq/${G[k][0]}.json`).then(r => r.ok ? r.json() : null).catch(() => null); F[k] = await J(BASE + `g/${G[k][0]}.json`); F[k].sq = await sqf; $("asof").textContent = `Loading ${NICK[t]} games, ${F.filter(Boolean).length} of ${G.length}`; } })); CACHE[t] = buildTeam(META, DAYS, POS, t, F, await J(BASE + `adj/${t}.json`)); }
   if (saved === undefined && $("team").value !== t) return;     // another team was picked while this one loaded
   X.team = t; V = CACHE[t]; D = V[X.ng ? "ng" : "all"]; N = D.games.length; const old = STATES[t]; setup(old ? null : saved); if (old) S = old;
   const g = D.games[N - 1], w = D.games.filter(x => x.us > x.th).length; $("h1").textContent = `${NICK[t]} log`; document.title = `${NICK[t]} log · IMPACT`; $("team").value = t;

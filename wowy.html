@@ -371,7 +371,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     const sc = u => u === "pp" ? 100 : 1;
     return SQG.filter(([, who]) => !team || who === "team").map(([g, , list]) => [g, list.map(([lab, f, u, inv]) => {
       const a = f(Q.on), b = f(Q.off), m = sc(u);
-      return [lab, a == null ? null : a * m, b == null ? null : b * m, a == null || b == null ? null : (a - b) * m, u, !!inv];
+      return [lab, a == null ? null : a * m, b == null ? null : b * m, a == null || b == null || u === "n" ? null : (a - b) * m, u, !!inv];   // counts: totals, no change
     }).filter(r => r[1] != null || r[2] != null)]).filter(([, r]) => r.length);
   }
 
@@ -640,7 +640,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     if (!T) { MSG.innerHTML = "Pick a team in the <b>Team</b> menu above to see how its players' groups did."; return; }
     if (!cb.cache[key]) {
       const base = `data/v3/wowy/${st.season}/`, J = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); }), meta = st.data.meta, F = []; let i = 0, done = 0;
-      const load = async () => { while (i < T.games.length) { const k = i++; F[k] = await J(base + `g/${T.games[k][0]}.json`); done++; if (cbKey() === key) MSG.textContent = `Loading ${st.team} games, ${done} of ${T.games.length}`; } };
+      const load = async () => { while (i < T.games.length) { const k = i++; const sqf = fetch(base + `sq/${T.games[k][0]}.json`).then(r => r.ok ? r.json() : null).catch(() => null); F[k] = await J(base + `g/${T.games[k][0]}.json`); F[k].sq = await sqf; done++; if (cbKey() === key) MSG.textContent = `Loading ${st.team} games, ${done} of ${T.games.length}`; } };
       try {
         const [days, adj] = await Promise.all([J(base + "days.json"), J(base + `adj/${st.team}.json`), ...Array.from({ length: 8 }, load)]);
         const v = buildTeam(meta, days, {}, T === meta.teams[st.team] ? st.team : key.split("|")[1], F, adj), N = v.all.games.length, mn = playerLines(v.all, new Set(v.all.games.map((_, k) => k)));

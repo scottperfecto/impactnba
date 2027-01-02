@@ -6,7 +6,8 @@
      title() / sub(): first words and subtitle of the snapshots;  changed(): the viewer changed something in the state
    c.draw(D, S, ng)  D: one view from buildTeam (all or ng), with D.order; S: the state below, changed in place
    c.shot(which)     a SNAP descriptor: "both", "season" or "last";  c.text(sep): both tables as text
-   COMBOS.defaults(D) -> { name: state } to start from;  state: { rp, rkind, cols: [{on, off, any}], lastn, thru, adj } */
+   COMBOS.defaults(D) -> { name: state } to start from;  state: { rp, rkind, cols: [{on, off, any}], lastn, thru, adj, view }
+     view: "sq" shows NBA shot quality (raw, NBA.com's shot model) in place of the ratings */
 window.COMBOS = (() => {
   const CSS = `
 .cbx .cb-panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px;display:grid;gap:14px}
@@ -54,7 +55,7 @@ window.COMBOS = (() => {
       <div><div class="cb-lab">Down the side: players to combine (up to 4)</div><div class="cb-chips" data-x="rp" style="margin:6px 0 10px"></div>
         <div class="cb-row"><div class="seg" data-x="kind"><button type="button" data-cbk="all">All minutes</button><button type="button" data-cbk="only">Only this combo</button><button type="button" data-cbk="both">Both</button></div><span class="cb-mut" data-x="kindn"></span></div></div>
       <div><div class="cb-lab" style="margin-bottom:6px">Across the top: tap a player once for on the floor, twice for off the floor, three times to clear</div><div class="cb-cols" data-x="cols"></div></div>
-      <div class="cb-row"><div class="seg" role="group" aria-label="Ratings" data-x="adj"><button type="button" data-cba="">Raw</button><button type="button" data-cba="1">Adjusted</button></div>${opt.garbage ? `<label class="cb-chk"><input type="checkbox" data-x="ng">Exclude garbage time</label>` : ""}<span class="cb-mut" data-x="adjn"></span></div>
+      <div class="cb-row"><div class="seg" role="group" aria-label="Show" data-x="view"><button type="button" data-cbv="">Ratings</button><button type="button" data-cbv="sq">Shot quality</button></div><div class="seg" role="group" aria-label="Ratings" data-x="adj"><button type="button" data-cba="">Raw</button><button type="button" data-cba="1">Adjusted</button></div>${opt.garbage ? `<label class="cb-chk"><input type="checkbox" data-x="ng">Exclude garbage time</label>` : ""}<span class="cb-mut" data-x="adjn"></span></div>
       <p class="cb-mut" data-x="over"></p></div>
       <section><div class="cb-row cb-sp"><h2 data-x="h1"></h2><div class="cb-row"><label class="cb-mut">Through <select data-x="thru"></select></label>${btns("season", "Snapshot")}</div></div><div class="scroll"><table data-x="t1"></table></div></section>
       <section><div class="cb-row cb-sp"><h2 data-x="h2"></h2><div class="cb-row"><input type="range" data-x="last" min="1" value="5" aria-label="Number of recent games">${btns("last", "Snapshot")}</div></div><div class="scroll"><table data-x="t2"></table></div></section>
@@ -73,14 +74,18 @@ window.COMBOS = (() => {
       return out;
     }
     function table(gs) {
-      const C = S.cols, two = C.length > 1, [o, d, n] = S.adj ? ["ao", "ad", "anet"] : ["o", "d", "net"], A = S.adj ? "ADJ " : "";
-      let was = 0, h = `<thead><tr class="g"><th class="l"></th>${C.map(c => `<th colspan="4" class="b">${name(c)}</th>`).join("")}${two ? `<th colspan="3" class="b">Shift</th><th class="b">2nd group</th>` : ""}</tr><tr><th class="l"></th>${C.map(() => `<th class="b">MIN</th><th>${A}ORTG</th><th>${A}DRTG</th><th>${A}NETRTG</th>`).join("")}${two ? `<th class="b">${A}ORTG</th><th>${A}DRTG</th><th>${A}NETRTG</th><th class="b">% of min</th>` : ""}</tr></thead><tbody>`;
+      const C = S.cols, two = C.length > 1, SQV = S.view === "sq", A = S.adj && !SQV ? "ADJ " : "";
+      // [key, header, percentage, lower is better]: ratings, or shot quality (eFG%s shown x100, shifts in percentage points)
+      const K = SQV ? [["xefg", "xeFG%", 1], ["make", "MAKING", 1], ["oxefg", "OPP xeFG%", 1, 1]]
+        : (S.adj ? [["ao", "ORTG"], ["ad", "DRTG", 0, 1], ["anet", "NETRTG"]] : [["o", "ORTG"], ["d", "DRTG", 0, 1], ["net", "NETRTG"]]).map(([k, hh, p, inv]) => [k, A + hh, p, inv]);
+      const sc = (x, p) => x == null ? null : p ? 100 * x : x, last = K[2][0];
+      let was = 0, h = `<thead><tr class="g"><th class="l"></th>${C.map(c => `<th colspan="4" class="b">${name(c)}</th>`).join("")}${two ? `<th colspan="3" class="b">Shift</th><th class="b">2nd group</th>` : ""}</tr><tr><th class="l"></th>${C.map(() => `<th class="b">MIN</th>${K.map(k => `<th>${k[1]}</th>`).join("")}`).join("")}${two ? `${K.map((k, i) => `<th class="${i ? "" : "b"}">${k[1]}</th>`).join("")}<th class="b">% of min</th>` : ""}</tr></thead><tbody>`;
       for (const [label, r, only] of rows()) {
         const L = C.map(c => teamLine(D, gs, l => passes(r, l) && passes(c, l))), few = t => t.poss < opt.thin;
         h += `<tr class="${only && !was ? "sep" : ""}"><td class="l">${label}</td>`; was = only;
-        for (const t of L) { const z = few(t) ? "thin" : ""; h += `<td class="b ${z}">${Math.round(t.min)}</td><td class="${z}">${f1(t[o])}</td><td class="${z}">${f1(t[d])}</td><td class="net ${z} ${cls(t[n])}">${sg(t[n])}</td>`; }
-        if (two) { const [a, b] = L, z = few(a) || few(b) ? "thin" : "", q = k => a[k] == null || b[k] == null ? null : a[k] - b[k], m = a.min + b.min;
-          h += `<td class="b ${z} ${cls(q(o))}">${sg(q(o))}</td><td class="${z} ${cls(q(d), 1)}">${sg(q(d))}</td><td class="net ${z} ${cls(q(n))}">${sg(q(n))}</td><td class="b">${m > .5 ? Math.round(100 * b.min / m) + "%" : "–"}</td>`; }
+        for (const t of L) { const z = few(t) ? "thin" : ""; h += `<td class="b ${z}">${Math.round(t.min)}</td>` + K.map(([k, , p, inv]) => k === last && !SQV ? `<td class="net ${z} ${cls(t[k])}">${sg(t[k])}</td>` : k === "make" ? `<td class="${z} ${cls(sc(t[k], 1))}">${sg(sc(t[k], 1))}</td>` : `<td class="${z}">${f1(sc(t[k], p))}</td>`).join(""); }
+        if (two) { const [a, b] = L, z = few(a) || few(b) ? "thin" : "", q = (k, p) => a[k] == null || b[k] == null ? null : sc(a[k] - b[k], p), m = a.min + b.min;
+          h += K.map(([k, , p, inv], i) => `<td class="${i ? "" : "b"} ${z} ${k === last && !SQV ? "net" : ""} ${cls(q(k, p), inv)}">${sg(q(k, p))}</td>`).join("") + `<td class="b">${m > .5 ? Math.round(100 * b.min / m) + "%" : "–"}</td>`; }
         h += "</tr>";
       }
       return h + "</tbody>";
@@ -89,9 +94,9 @@ window.COMBOS = (() => {
       D = d; S = s; NG = !!ng; N = D.games.length; PRE = defaults(D);
       X("pre").innerHTML = Object.keys(PRE).map(k => `<button class="btn" type="button" data-cbpre="${esc(k)}">${esc(k)}</button>`).join("");
       X("rp").innerHTML = D.order.map(p => `<button class="cb-chip ${S.rp.includes(p) ? "on" : ""}" type="button" data-cbr="${p}" aria-pressed="${S.rp.includes(p)}">${nm(p)}</button>`).join("");
-      press(X("kind"), "cbk", S.rkind); press(X("adj"), "cba", S.adj ? "1" : ""); if (opt.garbage) X("ng").checked = NG;
+      press(X("kind"), "cbk", S.rkind); press(X("adj"), "cba", S.adj ? "1" : ""); press(X("view"), "cbv", S.view === "sq" ? "sq" : ""); X("adj").hidden = S.view === "sq"; if (opt.garbage) X("ng").checked = NG;
       X("kindn").textContent = { all: "Each row counts every minute they shared, whoever else was on.", only: "Each row leaves out minutes with the other players you picked.", both: "All rows first, then the rows without the other players you picked." }[S.rkind];
-      X("adjn").textContent = S.adj ? "Shooting luck taken out and opposing lineups accounted for, as in Adj NetRtg." : "Points per 100 possessions, exactly as they happened.";
+      X("adjn").textContent = S.view === "sq" ? "Raw, from the NBA's shot model (NBA.com): expected eFG% of the team's shots (3s count 1.5), shot making (eFG% minus expected) and the opponents' expected eFG%. Graded shots only; 2026-27 on. Not rated." : S.adj ? "Shooting luck taken out and opposing lineups accounted for, as in Adj NetRtg." : "Points per 100 possessions, exactly as they happened.";
       X("cols").innerHTML = S.cols.map((c, i) => `<div class="cb-col"><div class="cb-row cb-sp"><strong>${name(c)}</strong><div class="cb-row"><div class="seg"><button type="button" data-cbc="${i}" data-any="1" aria-pressed="${!!c.any}">Any of them</button><button type="button" data-cbc="${i}" data-any="" aria-pressed="${!c.any}">All of them</button></div>${S.cols.length > 1 ? `<button class="btn" type="button" data-cbrm="${i}">Remove</button>` : ""}</div></div><div class="cb-chips">${D.order.map(p => { const z = c.on.includes(p) ? "on" : c.off.includes(p) ? "off" : ""; return `<button class="cb-chip ${z}" type="button" data-cbc="${i}" data-p="${p}" aria-label="${nm(p)}${z ? ", " + z + " the floor" : ""}">${nm(p)}</button>`; }).join("")}</div></div>`).join("") + (S.cols.length < 4 ? `<button class="btn cb-add" type="button" data-cbadd="1">Add a group</button>` : "");
       const key = D.team + "|" + D.games[0].id + "|" + N; if (sel !== key) { sel = key; X("thru").innerHTML = `<option value="">latest game</option>` + D.games.map((g, i) => `<option value="${i + 1}">game ${i + 1} (${g.h ? "" : "@"}${esc(g.o)})</option>`).slice(0, -1).reverse().join(""); }
       const thru = Math.min(S.thru || N, N), n = Math.min(S.lastn, thru); X("thru").value = thru === N ? "" : thru; X("last").max = thru; X("last").value = n;
@@ -104,7 +109,8 @@ window.COMBOS = (() => {
     const redo = () => { draw(D, S, NG); opt.changed && opt.changed(); };
     function shot(k) {
       const t = i => X(i).textContent, note = [S.adj ? "Adjusted for shooting luck and opposing lineups" : "", NG ? "Garbage time excluded" : ""].filter(Boolean).join(" · ");
-      const o = { sub: opt.sub() + (S.adj ? "" : " · raw ratings"), note, after: `What happened in these minutes, not a prediction. Faded numbers come from under ${opt.thin} possessions. Shift is the first group minus the second; for DRTG, negative is better.` };
+      const o = S.view === "sq" ? { sub: opt.sub() + " · shot quality (NBA.com shot model, raw)", note, after: `What happened in these minutes, not a prediction. xeFG%: expected eFG% from the NBA's shot model (3s count 1.5); making: eFG% minus expected, on graded shots only. Faded numbers come from under ${opt.thin} possessions. Shift is the first group minus the second; for OPP xeFG%, negative is better.` }
+        : { sub: opt.sub() + (S.adj ? "" : " · raw ratings"), note, after: `What happened in these minutes, not a prediction. Faded numbers come from under ${opt.thin} possessions. Shift is the first group minus the second; for DRTG, negative is better.` };
       if (k === "both") return { ...o, title: `${opt.title()} combos`, sections: [{ h: t("h1"), table: X("t1") }, { h: t("h2"), table: X("t2") }] };
       const [h, tb] = k === "season" ? ["h1", "t1"] : ["h2", "t2"]; return { ...o, title: `${opt.title()} combos: ${t(h).replace(/^\w/, c => c.toLowerCase())}`, sections: [{ table: X(tb) }] };
     }
@@ -120,12 +126,13 @@ window.COMBOS = (() => {
       else if (d.cbr) { const n = flip(S.rp, +d.cbr); if (!n.length || n.length > 4) return; S.rp = n; }
       else if (d.cbk) S.rkind = d.cbk;
       else if (d.cba != null) S.adj = !!d.cba;
+      else if (d.cbv != null) S.view = d.cbv;
       else if (d.any != null) S.cols[+d.cbc].any = !!d.any;
       else if (d.cbc) { const c = S.cols[+d.cbc], p = +d.p; if (c.on.includes(p)) { c.on = c.on.filter(x => x !== p); c.off.push(p); } else if (c.off.includes(p)) c.off = c.off.filter(x => x !== p); else c.on.push(p); }
       else if (d.cbrm) S.cols.splice(+d.cbrm, 1);
       else if (d.cbadd) S.cols.push({ on: [], off: [], any: false });
       else return;
-      const q = ["cbr", "cbc", "p", "any", "cbk", "cba"].filter(k => d[k] != null).map(k => `[data-${k}="${d[k]}"]`).join(""); redo();
+      const q = ["cbr", "cbc", "p", "any", "cbk", "cba", "cbv"].filter(k => d[k] != null).map(k => `[data-${k}="${d[k]}"]`).join(""); redo();
       if (q && !b.isConnected) { const n = root.querySelector(q); n && n.focus({ preventScroll: true }); }
     });
     X("thru").addEventListener("change", e => { S.thru = +e.target.value || 0; redo(); });

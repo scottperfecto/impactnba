@@ -14,22 +14,25 @@ const PERIODS = (() => {
   const TK = "pts fga fta tov oreb orebch dreb drebch offp defp sec".split(" "), OK = "pts fga fta tov".split(" ");
   const XK = "astd pfd rim_a rim_m paint_a paint_m mid_a mid_m corner3_a corner3_m above3_a above3_m".split(" ");
   const JK = "offp defp pf pa".split(" "), PK = "pts fga fgm fg3a fg3m fta ftm ast tov stl blk oreb dreb pf".split(" ");
+  const QK = "sA sM sX sXe sP s3A s3M s3X sD sT sO sH sE dA dM dX dXe dP".split(" ");   // NBA shot quality (teamdata.js)
   const obj = (keys, v) => Object.fromEntries(keys.map((k, i) => [k, v[i]]));
   const pass = (r, ids) => (!r.on.length || (r.any ? r.on.some(p => ids.includes(p)) : r.on.every(p => ids.includes(p)))) && !r.off.some(p => ids.includes(p));
 
   // Everything over the lineup entries in the games of the Set gs that pass test(ids); with p, only entries with p on the floor.
   // T: team counts, O: opponent counts, J: IMPACT-adjusted possessions and points, B: the team's box (its players' rows added up),
-  // P: p's own row; TX, OX, PX: shot detail (zones, assisted makes, fouls drawn) for the team, the opponent and p
+  // P: p's own row; TX, OX, PX: shot detail (zones, assisted makes, fouls drawn) for the team, the opponent and p;
+  // TQ, OQ, PQ: NBA shot quality counts for the team (its players added up), the opponent and p
   function line(D, gs, test, p) {
-    const t = zero(11), o = zero(4), j = zero(4), b = zero(14), r = zero(14), tx = zero(12), ox = zero(12), px = zero(12); let n = 0;
-    for (const [g, ids, a, c, rows, adj, xs] of D.ents) {
+    const t = zero(11), o = zero(4), j = zero(4), b = zero(14), r = zero(14), tx = zero(12), ox = zero(12), px = zero(12), tq = zero(18), oq = zero(18), pq = zero(18); let n = 0;
+    for (const [g, ids, a, c, rows, adj, xs, qs] of D.ents) {
       if (!gs.has(g) || !test(ids)) continue;
       const k = p == null ? -1 : ids.indexOf(p); if (p != null && k < 0) continue;
       add(t, a); add(o, c); if (adj) add(j, adj); for (const row of rows) add(b, row); if (k >= 0) add(r, rows[k]);
-      if (xs) { add(ox, xs[0]); for (let i = 1; i < xs.length; i++) add(tx, xs[i]); if (k >= 0) add(px, xs[k + 1]); } n++;
+      if (xs) { add(ox, xs[0]); for (let i = 1; i < xs.length; i++) add(tx, xs[i]); if (k >= 0) add(px, xs[k + 1]); }
+      if (qs) { add(oq, qs[0]); for (let i = 1; i < qs.length; i++) add(tq, qs[i]); if (k >= 0) add(pq, qs[k + 1]); } n++;
     }
     const T = obj(TK, t);
-    return { n, T, O: obj(OK, o), J: obj(JK, j), B: obj(PK, b), P: p == null ? null : obj(PK, r), TX: obj(XK, tx), OX: obj(XK, ox), PX: p == null ? null : obj(XK, px), min: T.sec / 60, poss: (T.offp + T.defp) / 2 };
+    return { n, T, O: obj(OK, o), J: obj(JK, j), B: obj(PK, b), P: p == null ? null : obj(PK, r), TX: obj(XK, tx), OX: obj(XK, ox), PX: p == null ? null : obj(XK, px), TQ: obj(QK, tq), OQ: obj(QK, oq), PQ: p == null ? null : obj(QK, pq), min: T.sec / 60, poss: (T.offp + T.defp) / 2 };
   }
 
   // [key, column label, long label, group, kind, f(line, adjusted), lower is better]
@@ -37,6 +40,27 @@ const PERIODS = (() => {
   //       r100 = per 100 possessions (player counts)
   const rt = (L, a, side) => a ? div(100 * L.J[side === "o" ? "pf" : "pa"], L.J[side === "o" ? "offp" : "defp"]) : div(100 * (side === "o" ? L.T.pts : L.O.pts), L.T[side === "o" ? "offp" : "defp"]);
   const plays = x => x.fga + .44 * x.fta + x.tov;
+  // NBA shot quality columns (raw; NBA.com's shot model via the postgame Blueprint reports, 2026-27 on; about 6% of shots aren't graded)
+  // pre: key prefix; K: TQ / OQ / PQ; grp: group; who: first word of the long labels. Opponent numbers: lower is better
+  function sqStats(pre, K, grp, who) {
+    const inv = K === "OQ" ? 1 : 0, q = L => L[K], e = x => x.sA ? (x.sM + .5 * x.s3M) / x.sA : null;
+    return [
+      [pre + "qa", "Graded FGA", `${who} shots the NBA's shot model graded`, grp, "poss", L => q(L).sA],
+      [pre + "qx", "xeFG%", `${who} expected eFG% (NBA shot model; 3s count 1.5)`, grp, "pct", L => div(q(L).sXe, q(L).sA), inv],
+      [pre + "qe", "eFG% (graded)", `${who} eFG% on the graded shots`, grp, "pct", L => e(q(L)), inv],
+      [pre + "qm", "Shot making", `${who} shot making: eFG% minus expected eFG%`, grp, "pct", L => q(L).sA ? e(q(L)) - q(L).sXe / q(L).sA : null, inv],
+      [pre + "qx3", "x3P%", `${who} expected 3P%`, grp, "pct", L => div(q(L).s3X, q(L).s3A), inv],
+      [pre + "qm3", "3P making", `${who} 3P% minus expected 3P%`, grp, "pct", L => q(L).s3A ? (q(L).s3M - q(L).s3X) / q(L).s3A : null, inv],
+      [pre + "qx2", "x2P%", `${who} expected 2P%`, grp, "pct", L => div(q(L).sX - q(L).s3X, q(L).sA - q(L).s3A), inv],
+      [pre + "qm2", "2P making", `${who} 2P% minus expected 2P%`, grp, "pct", L => q(L).sA - q(L).s3A ? (q(L).sM - q(L).s3M - q(L).sX + q(L).s3X) / (q(L).sA - q(L).s3A) : null, inv],
+      [pre + "qd", "Def dist (ft)", `${who} average closest-defender distance, in feet`, grp, "ft", L => q(L).sA ? q(L).sD / q(L).sA / 12 : null, inv ? 0 : 0],
+      [pre + "qt", "Tight freq", `${who} share of graded shots with the defender under 4 ft`, grp, "pct", L => div(q(L).sT, q(L).sA)],
+      [pre + "qo", "Open freq", `${who} share of graded shots with the defender 6 ft or more away`, grp, "pct", L => div(q(L).sO, q(L).sA)],
+      [pre + "qh", "Hard freq", `${who} share of graded shots that were hard (expected eFG under 45%)`, grp, "pct", L => div(q(L).sH, q(L).sA)],
+      [pre + "qv", "Average freq", `${who} share of graded shots that were average (expected eFG 45% to 65%)`, grp, "pct", L => q(L).sA ? (q(L).sA - q(L).sH - q(L).sE) / q(L).sA : null],
+      [pre + "qy", "Easy freq", `${who} share of graded shots that were easy (expected eFG 65% or more)`, grp, "pct", L => div(q(L).sE, q(L).sA)],
+    ];
+  }
   const STATS = [
     ["min", "MIN", "Minutes", "Ratings", "min", L => L.min],
     ["poss", "POSS", "Possessions (average of offense and defense)", "Ratings", "poss", L => L.poss],
@@ -112,7 +136,12 @@ const PERIODS = (() => {
     ["p_mid_p", "Mid-range FG%", "His FG% Mid-range", "Player shot diet", "pct", L => div(L.PX.mid_m, L.PX.mid_a)],
     ["p_corner3_p", "Corner 3 FG%", "His FG% Corner 3", "Player shot diet", "pct", L => div(L.PX.corner3_m, L.PX.corner3_a)],
     ["p_above3_p", "Above-break 3 FG%", "His FG% Above-break 3", "Player shot diet", "pct", L => div(L.PX.above3_m, L.PX.above3_a)],
-  ].map(([k, h, long, grp, kind, f, inv]) => ({ k, h: grp === "Opponent shot diet" ? "OPP " + h : h, long, grp, kind, f, inv: !!inv }));
+    ...sqStats("t_", "TQ", "Team shot quality", "Team"), ...sqStats("o_", "OQ", "Opponent shot quality", "Opponent"), ...sqStats("p_", "PQ", "Player shot quality", "His"),
+    ["p_qdA", "Shots defended", "Shots he defended as the closest defender (NBA shot model)", "Player shot quality", "poss", L => L.PQ.dA],
+    ["p_qdx", "Def xeFG%", "Expected eFG% on the shots he defended", "Player shot quality", "pct", L => div(L.PQ.dXe, L.PQ.dA), 1],
+    ["p_qde", "Def eFG%", "eFG% on the shots he defended", "Player shot quality", "pct", L => div(L.PQ.dP / 2, L.PQ.dA), 1],
+    ["p_qdm", "Def making", "Shot making allowed on the shots he defended (eFG% minus expected)", "Player shot quality", "pct", L => L.PQ.dA ? (L.PQ.dP / 2 - L.PQ.dXe) / L.PQ.dA : null, 1],
+  ].map(([k, h, long, grp, kind, f, inv]) => ({ k, h: grp === "Opponent shot diet" || grp === "Opponent shot quality" ? "OPP " + h : h, long, grp, kind, f, inv: !!inv }));
   const BY = Object.fromEntries(STATS.map(s => [s.k, s]));
   const PRESETS = {
     "Ratings": ["min", "ortg", "drtg", "net"],
@@ -121,6 +150,9 @@ const PERIODS = (() => {
     "Shot diet": ["min", "t_rim_f", "t_paint_f", "t_mid_f", "t_corner3_f", "t_above3_f", "t_rim_p", "t_paint_p", "t_mid_p", "t_corner3_p", "t_above3_p"],
     "Opponent shots": ["min", "o_rim_f", "o_paint_f", "o_mid_f", "o_corner3_f", "o_above3_f", "o_rim_p", "o_paint_p", "o_mid_p", "o_corner3_p", "o_above3_p"],
     "Player": ["min", "p_pts", "p_usg", "p_ts", "p_3par", "p_astd", "p_ast", "p_tov", "p_pfd"],
+    "Shot quality": ["min", "t_qa", "t_qx", "t_qe", "t_qm", "t_qd", "t_qt", "t_qo", "o_qx", "o_qe", "o_qm"],
+    "Shot difficulty": ["min", "t_qx3", "t_qm3", "t_qx2", "t_qm2", "t_qh", "t_qv", "t_qy", "o_qh", "o_qv", "o_qy"],
+    "Player shot quality": ["min", "p_qa", "p_qx", "p_qe", "p_qm", "p_qx3", "p_qm3", "p_qd", "p_qt", "p_qo", "p_qdA", "p_qdx", "p_qdm"],
     "Player shots": ["min", "p_rim_f", "p_paint_f", "p_mid_f", "p_corner3_f", "p_above3_f", "p_rim_p", "p_paint_p", "p_mid_p", "p_corner3_p", "p_above3_p"],
   };
 
