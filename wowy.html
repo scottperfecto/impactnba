@@ -317,6 +317,64 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   };
   const LOWER_BETTER = new Set(["on_drtg_raw", "pair_actual_d", "tov_per100", "tov_pct", "pf_per100"]);
 
+  // ---- NBA shot quality (pair cards only; raw and not rated: not in the shrinkage test, never in the sortable tables) ----
+  // q: { sA, sXe, ... } counts from scripts/v3/sq_rows.py (wowy_stats.SQ without the "q_" prefix). [label, value(q), unit, lower is better]
+  // unit: pp = percentage, shown x100, change in percentage points; ft = feet; n = count
+  const eP = (m, m3, a) => a > 0 ? (m + .5 * m3) / a : null, dv = (a, b) => b > 0 ? a / b : null;
+  const SQG = [
+    ["Shot quality: his shots", "own", [
+      ["Graded shots (FGA the NBA's model covers)", q => q.sA, "n"],
+      ["Expected eFG% (shot model; 3s × 1.5)", q => dv(q.sXe, q.sA), "pp"],
+      ["eFG% on those shots", q => eP(q.sM, q.s3M, q.sA), "pp"],
+      ["Shot making (eFG% minus expected)", q => q.sA > 0 ? eP(q.sM, q.s3M, q.sA) - q.sXe / q.sA : null, "pp"],
+      ["Expected 3P%", q => dv(q.s3X, q.s3A), "pp"],
+      ["3P making (3P% minus expected)", q => q.s3A > 0 ? (q.s3M - q.s3X) / q.s3A : null, "pp"],
+      ["Expected 2P%", q => dv(q.sX - q.s3X, q.sA - q.s3A), "pp"],
+      ["2P making (2P% minus expected)", q => q.sA - q.s3A > 0 ? (q.sM - q.s3M - (q.sX - q.s3X)) / (q.sA - q.s3A) : null, "pp"],
+      ["Average closest-defender distance (feet)", q => q.sA > 0 ? q.sD / q.sA / 12 : null, "ft"],
+      ["Tight shot frequency (defender under 4 ft)", q => dv(q.sT, q.sA), "pp", 1],
+      ["Open shot frequency (defender 6 ft or more)", q => dv(q.sO, q.sA), "pp"],
+      ["Hard shot frequency (expected eFG under 45%)", q => dv(q.sH, q.sA), "pp", 1],
+      ["Average shot frequency (45% to 65%)", q => q.sA > 0 ? (q.sA - q.sH - q.sE) / q.sA : null, "pp"],
+      ["Easy shot frequency (65% or more)", q => dv(q.sE, q.sA), "pp"],
+    ]],
+    ["Shot quality: shots he defended", "own", [
+      ["Shots defended (closest defender)", q => q.dA, "n"],
+      ["Expected eFG% allowed", q => dv(q.dXe, q.dA), "pp", 1],
+      ["eFG% allowed", q => q.dA > 0 ? q.dP / 2 / q.dA : null, "pp", 1],
+      ["Shot making allowed (eFG% minus expected)", q => q.dA > 0 ? (q.dP / 2 - q.dXe) / q.dA : null, "pp", 1],
+    ]],
+    ["Shot quality: team in his minutes", "team", [
+      ["Team expected eFG%", q => dv(q.tXe, q.tA), "pp"],
+      ["Team eFG% on graded shots", q => eP(q.tM, q.t3M, q.tA), "pp"],
+      ["Team shot making", q => q.tA > 0 ? eP(q.tM, q.t3M, q.tA) - q.tXe / q.tA : null, "pp"],
+      ["Opponent expected eFG%", q => dv(q.oXe, q.oA), "pp", 1],
+      ["Opponent eFG% on graded shots", q => eP(q.oM, q.o3M, q.oA), "pp", 1],
+      ["Opponent shot making", q => q.oA > 0 ? eP(q.oM, q.o3M, q.oA) - q.oXe / q.oA : null, "pp", 1],
+    ]],
+  ];
+  const SQK = ["sA", "sM", "sX", "sXe", "sP", "s3A", "s3M", "s3X", "sD", "sT", "sO", "sH", "sE", "dA", "dM", "dX", "dXe", "dP", "tA", "tXe", "tM", "t3M", "oA", "oXe", "oM", "o3M"];
+  const qObj = arr => Object.fromEntries(SQK.map((k, i) => [k, arr[i] || 0]));
+  // the pair's shot quality counts with and without, or null: from the Team View vectors, or from league_sq.json
+  async function sqFor(x) {
+    if (C.q_sA != null && x.on.length > C.q_sA) {
+      const pick = v => Object.fromEntries(SQK.map(k => [k, v[C["q_" + k]] || 0]));
+      const on = pick(x.on), off = pick(x.off); return on.sA + off.sA + on.tA + off.tA > 0 ? { on, off } : null;
+    }
+    const d = st.data[st.season] || st.data; if (!d.sq) d.sq = await fetch(`data/v3/wowy/${st.season}/league_sq.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+    const L = d.sq, key = `${x.team}|${x.b}|${x.a}`; if (!L || !L.on[key] || !L.tot[`${x.team}|${x.b}`]) return null;
+    const on = L.on[key], tot = L.tot[`${x.team}|${x.b}`];
+    return { on: qObj(on), off: qObj(tot.map((v, i) => v - (on[i] || 0))) };
+  }
+  // rows of the card's Shot Quality sections: [group, [[label, with, without, change, unit, lower better], ...]]
+  function sqRows(Q, team) {
+    const sc = u => u === "pp" ? 100 : 1;
+    return SQG.filter(([, who]) => !team || who === "team").map(([g, , list]) => [g, list.map(([lab, f, u, inv]) => {
+      const a = f(Q.on), b = f(Q.off), m = sc(u);
+      return [lab, a == null ? null : a * m, b == null ? null : b * m, a == null || b == null ? null : (a - b) * m, u, !!inv];
+    }).filter(r => r[1] != null || r[2] != null)]).filter(([, r]) => r.length);
+  }
+
   const test = k => (st.data.meta.test[k] || st.data.meta.test[{ pair_actual_o: PAIR, pair_actual_d: PAIR, on_net_raw: "on_ortg_raw" }[k]] || { K: 0, status: "signal" });
   const status = k => test(k).status;
   const label = k => SPECIAL[k] ? SPECIAL[k][0] : S[k][0];
@@ -442,8 +500,8 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
   }
 
   // ---- pair detail ----
-  function pairDetail(o, fl = "") {
-    const x = o.x, groups = Object.values(PRESETS);   // every section complete, so a stat in Overview also appears in its own section
+  async function pairDetail(o, fl = "") {
+    const x = o.x, groups = Object.values(PRESETS), Q = await sqFor(x).catch(() => null);   // every section complete, so a stat in Overview also appears in its own section
     const seen = new Set(); const secs = [];
     let html = ""; const RC = st.mode === "shrunk";
     for (const [g, ks] of groups) {
@@ -459,8 +517,17 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
         rowTags: rr.map(([k]) => status(k) === "signal" ? "" : status(k)),
         cellStyle: rr.map(([k, v]) => { const s_ = status(k), l = zlab(v); const c3 = s_ === "noisy" ? "nz" : l === "likely real" ? "lr" : (l === "too early" || l === "too few") ? "te" : ""; return RC ? ["", "", "", c3, "", ""] : ["", "", "", c3, ""]; }) });
     }
+    if (Q) for (const [g, rr] of sqRows(Q, o.kind === "team")) {
+      const f = (v, u, sign) => u === "n" ? (v == null ? "–" : (sign && v > 0 ? "+" : "") + Math.round(v).toLocaleString()) : fmt(v, 1, sign);
+      html += `<tr class="sec"><td class="l" colspan="${RC ? 6 : 5}">${g} <span class="cs0">(raw, NBA.com shot model)</span></td></tr>` + rr.map(([lab, a, b, c, u, inv]) =>
+        `<tr><td class="l">${esc(lab)}</td><td>${f(a, u, false)}</td><td>${f(b, u, false)}</td><td class="${u === "n" || c == null || Math.abs(c) < .05 ? "" : (c > 0) !== inv ? "p" : "n"}">${f(c, u, true)}</td>${RC ? `<td class="cs0">${f(c, u, true)}</td>` : ""}<td class="l cs0">not rated</td></tr>`).join("");
+      secs.push({ title: g + " (raw, NBA.com shot model)", headers: [g, "With", "Without", "Change", ...(RC ? ["Raw change"] : []), "Confidence"], align: RC ? "lrrrrl" : "lrrrl", color: [0, 0, 0, 1, ...(RC ? [0] : []), 0], dec: RC ? [, 1, 1, 1, 1, ] : [, 1, 1, 1, ],
+        rows: rr.map(([lab, a, b, c]) => [lab, a, b, c, ...(RC ? [c] : []), "not rated"]), rowSign: rr.map(r => r[5] ? -1 : 1), rowTags: rr.map(() => ""),
+        cellStyle: rr.map(() => RC ? ["", "", "", "nz", "", ""] : ["", "", "", "nz", ""]) });
+    }
+    const sqNote = Q ? " Shot quality: raw counts from the NBA's shot model (NBA.com Inside the Game), 2026-27 on; about 6% of shots aren't graded at the source. Not shrunk and not rated: it wasn't part of the shrinkage test." : "";
     st.pair = { title: `${x.nb} with and without ${x.na}`, sub: `${x.team} · ${st.season} · ${Math.round(x.pon)} possessions with, ${Math.round(x.poff)} without · ${st.mode} · ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}`, note: fl ? "Filters: " + fl : "", sections: secs,
-      after: `Change = with minus without. Frequencies and percentages in percentage points. Noisy stats show no labels; weak stats' labels are less reliable. Adj NetRtg: the team's net rating in his minutes with the teammate on minus without (shooting luck and opposing lineups adjusted); NetRtg, ORtg and DRtg are unadjusted.${st.mode === "shrunk" ? " For the adjusted ratings the with and without columns are unshrunk and only the change is pulled toward zero; for the other stats both sides are pulled toward his season. Raw change is the change before any shrinking." : ""}` };
+      after: `Change = with minus without. Frequencies and percentages in percentage points. Noisy stats show no labels; weak stats' labels are less reliable. Adj NetRtg: the team's net rating in his minutes with the teammate on minus without (shooting luck and opposing lineups adjusted); NetRtg, ORtg and DRtg are unadjusted.${st.mode === "shrunk" ? " For the adjusted ratings the with and without columns are unshrunk and only the change is pulled toward zero; for the other stats both sides are pulled toward his season. Raw change is the change before any shrinking." : ""}${sqNote}` };
     $("dlg").innerHTML = `<div class="hd"><div><h3 id="pd-h">${esc(x.nb)} with and without ${esc(x.na)}</h3>
       <p class="cs">${esc(x.team)} · ${st.season} · ${Math.round(x.pon).toLocaleString()} possessions with ${esc(x.na)} (${x.g[0]} game${x.g[0] === 1 ? "" : "s"}), ${Math.round(x.poff).toLocaleString()} without (${x.g[1]} game${x.g[1] === 1 ? "" : "s"}) · ${st.mode === "shrunk" ? "shrunk toward his season" : "raw"} · counts ${{ "100": "per 100 possessions", "36": "per 36 minutes", game: "per game", tot: "totals" }[st.rate]}${fl ? ` · <b>filters: ${esc(fl)}</b>` : ""}</p></div>
       <button class="btn" id="pdx" type="button" aria-label="Close">Close</button></div>
@@ -622,6 +689,13 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     return v;
   }
   const zeros = () => new Float64Array(st.data.meta.cols.length);
+  // shot quality counts into a vector (same as wowy_stats.sq_add): own = his (or the team's) counts, team / opp = both sides in that lineup
+  const SQ_OWN = ["sA", "sM", "sX", "sXe", "sP", "s3A", "s3M", "s3X", "sD", "sT", "sO", "sH", "sE", "dA", "dM", "dX", "dXe", "dP"];
+  function sqAdd(v, own, team, opp) {
+    for (const k of SQ_OWN) v[C["q_" + k]] += own[k] || 0;
+    for (const k of ["sA", "sXe", "sM", "s3M"]) { v[C["q_t" + k.slice(1)]] += team[k] || 0; v[C["q_o" + k.slice(1)]] += opp[k] || 0; }
+    return v;
+  }
   const addTo = (a, b) => { for (let i = 0; i < a.length; i++) a[i] += b[i]; return a; };
   async function loadTeam(team) {
     const key = st.season + "|" + team; if (tv.cache[key]) return tv.cache[key];
@@ -630,7 +704,9 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
     const games = T.games, E = [];
     let i = 0;
     const worker = async () => { while (i < games.length) { const gi = i++; const g = games[gi];
-      const d = await fetch(base + `g/${g[0]}.json`).then(r => r.ok ? r.json() : { e: [] }).catch(() => ({ e: [] }));
+      const [d, q] = await Promise.all([fetch(base + `g/${g[0]}.json`).then(r => r.ok ? r.json() : { e: [] }).catch(() => ({ e: [] })),
+        fetch(base + `sq/${g[0]}.json`).then(r => r.ok ? r.json() : { e: [] }).catch(() => ({ e: [] }))]);
+      const QM = {}; for (const [per, t, lu, qpl, qvs] of q.e) if (t === T.id) { const qt = {}; for (const c of Object.values(qpl)) for (const k in c) qt[k] = (qt[k] || 0) + c[k]; QM[per + "|" + lu] = [qpl, qt, qvs]; }
       for (const [per, t, lu, lo, pl, vs] of d.e) {
         if (t !== T.id) continue; const ids = lu.split("-"); if (ids.length !== 5) continue;
         const ad = adj.e[`${g[0]}|${per}|${lu}`];
@@ -639,6 +715,7 @@ td.name{z-index:1}th:nth-child(2){position:sticky;left:0;z-index:2}
         for (const p of ids) { pv[p] = baseJS(lo, pl[p] || {}); pv[p][C.t_fga] = tvv[C.fga]; pv[p][C.t_fta] = tvv[C.fta]; pv[p][C.t_tov] = tvv[C.tov]; }
         tvv[C.t_fga] = tvv[C.fga]; tvv[C.t_fta] = tvv[C.fta]; tvv[C.t_tov] = tvv[C.tov];
         if (ad) { [tvv, ...Object.values(pv)].forEach(v => ad.forEach((x, j) => v[C.t_offp + j] = x)); }
+        const qq = QM[per + "|" + lu]; if (qq && C.q_sA != null) { sqAdd(tvv, qq[1], qq[1], qq[2]); for (const p of ids) sqAdd(pv[p], qq[0][p] || {}, qq[1], qq[2]); }
         E.push({ gi, per, ids, tv: tvv, pv });
       } } };
     await Promise.all(Array.from({ length: 8 }, worker));

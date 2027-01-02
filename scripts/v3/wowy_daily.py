@@ -11,10 +11,12 @@ Writes <data>/v3/wowy/<season>/
                    the garbage-time part
   days.json        league totals through each date (cols in the file), all possessions and without garbage time, for
                    the league-average rows on /spurs
+  league_sq.json   NBA shot quality vectors (wowy_stats.SQ) for the same keys as league.json, for the pair cards (raw)
   league.json      League View: each player's season vector per team ("TEAM|pid") and each pair's vector with the
                    teammate on ("TEAM|B|A"), for pairs with 100+ possessions both with and without; off = season - on
 Vectors use the columns in wowy_stats.py.
-(Dec 14, 2026: first version. Dec 21, 2026: days.json, garbage time in adj.)
+(Dec 14, 2026: first version. Dec 21, 2026: days.json, garbage time in adj. Jan 1, 2027: NBA shot quality columns
+from <data>/v3/wowy/<season>/sq/, raw, for the pair cards.)
 """
 import sys, os, json, gzip, glob, argparse, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -63,6 +65,12 @@ if __name__ == "__main__":
         f = f"{out}/g/{g[0]}.json"
         if not os.path.exists(f): continue
         F = json.load(open(f)); E = F["e"]; z = totals(E)
+        sqf = f"{out}/sq/{g[0]}.json"; SQ = {}
+        if os.path.exists(sqf):          # NBA shot quality for this game's lineups (sq_rows.py), same keys as E
+            for per_, t_, lu_, qpl, qvs in json.load(open(sqf))["e"]:
+                qt = collections.Counter()
+                for c in qpl.values(): qt.update(c)
+                SQ[(per_, t_, lu_)] = (qpl, qt, qvs)
         run[0] = run[0] + z; run[1] = run[1] + z - totals(F.get("gt", []))
         days[g[1]] = [[round(float(x), 1) for x in r_] for r_ in run]
         tids = sorted({e[1] for e in E})
@@ -82,8 +90,10 @@ if __name__ == "__main__":
             merged = collections.Counter()
             for c in pl.values(): merged.update(c)
             tvec = W.base(lo, merged)          # the whole team's counts in this entry, for USG%
+            q = SQ.get((per, t, lu))
             for b in ids:
                 v = W.base(lo, pl.get(b, {}))
+                if q: W.sq_add(v, q[0].get(b, {}), q[1], q[2])
                 if ad: v[W.ADJ] = ad
                 v[W.C["t_fga"]], v[W.C["t_fta"]], v[W.C["t_tov"]] = tvec[W.C["fga"]], tvec[W.C["fta"]], tvec[W.C["tov"]]
                 tot[(t, b)] += v
@@ -110,15 +120,20 @@ if __name__ == "__main__":
                       for t, gl in games.items()},
             "players": {pid: names.get(pid, pid) for (t, pid) in tot}}
     json.dump(meta, open(f"{out}/meta.json", "w"), separators=(",", ":"))
-    r = lambda v: [round(float(x), 2) for x in v]
+    NB = len(W.COLS) - len(W.SQ)          # league.json keeps the tested columns; shot quality goes to league_sq.json,
+    r = lambda v: [round(float(x), 2) for x in v[:NB]]    # loaded only when a pair card opens (keeps League View's first load small)
+    rq = lambda v: [round(float(x), 2) for x in v[NB:]]
     poss = lambda v: (v[W.C["offp"]] + v[W.C["defp"]]) / 2
-    league = {"season": s, "cols": W.COLS, "tot": {f"{abbr[t]}|{b}": r(v) for (t, b), v in tot.items()}, "on": {}, "g": {}}
+    league = {"season": s, "cols": W.COLS[:NB], "tot": {f"{abbr[t]}|{b}": r(v) for (t, b), v in tot.items()}, "on": {}, "g": {}}
+    lsq = {"season": s, "cols": W.SQ, "tot": {f"{abbr[t]}|{b}": rq(v) for (t, b), v in tot.items() if v[NB]}, "on": {}}
     for (t, b, x), v in on.items():
         if poss(v) >= MIN_POSS and poss(tot[(t, b)] - v) >= MIN_POSS:
             k = f"{abbr[t]}|{b}|{x}"; league["on"][k] = r(v)
+            if v[NB] or tot[(t, b)][NB]: lsq["on"][k] = rq(v)
             # games with the teammate on at some point; games with some time without him (he missed it, or sat)
             league["g"][k] = [gon[(t, b, x)], gp[(t, b)] - gon[(t, b, x)] + gmix[(t, b, x)]]
     json.dump(league, open(f"{out}/league.json", "w"), separators=(",", ":"))
+    if lsq["tot"]: json.dump(lsq, open(f"{out}/league_sq.json", "w"), separators=(",", ":"))
     n = len(glob.glob(f"{out}/g/*.json"))
     print(s, "games", n, "teams", len(games), "players", len(tot), "League View pairs", len(league["on"]),
           "league.json KB", os.path.getsize(f"{out}/league.json") // 1024)

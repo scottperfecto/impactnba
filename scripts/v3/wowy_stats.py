@@ -8,6 +8,13 @@ ZN = ("rim", "paint", "mid", "corner3", "above3")
 COLS = ["offp", "defp", "orebch", "drebch", "pts", "fga", "fgm", "fg3a", "fg3m", "fta", "ftm", "ast", "tov", "stl", "blk",
         "oreb", "dreb", "pf", "pfd", "astd"] + [f"{z}_a" for z in ZN] + [f"{z}_m" for z in ZN] + \
        ["t_offp", "t_defp", "t_ptsf", "t_ptsa", "t_actf", "t_acta", "t_projf", "t_proja", "sec", "t_fga", "t_fta", "t_tov"]
+# NBA shot quality (sq_rows.py), appended so the columns above keep their places. q_s*: the player's own graded shots;
+# q_d*: shots he was the closest defender on; q_t*: the team's graded shots and q_o*: the opponents', while he was on.
+# Raw only: not in the shrinkage test (Scott, Jan 1, 2027: it's the NBA's model, shown as is).
+SQ_OWN = ["sA", "sM", "sX", "sXe", "sP", "s3A", "s3M", "s3X", "sD", "sT", "sO", "sH", "sE", "dA", "dM", "dX", "dXe", "dP"]
+SQ_SIDE = ["sA", "sXe", "sM", "s3M"]
+SQ = [f"q_{k}" for k in SQ_OWN] + [f"q_t{k[1:]}" for k in SQ_SIDE] + [f"q_o{k[1:]}" for k in SQ_SIDE]
+COLS = COLS + SQ
 C = {k: i for i, k in enumerate(COLS)}
 ADJ = slice(C["t_offp"], C["t_proja"] + 1)
 
@@ -35,4 +42,12 @@ def base(lo, c):
     v[C["dreb"]] = sum(x for k, x in c.items() if k.endswith("DefRebounds") and not k.startswith("SecondChance"))
     v[C["pf"]] = sum(x for k, x in c.items() if k.endswith(" Fouls") and k not in ("Double Fouls",) and "Technical" not in k)
     v[C["pfd"]] = sum(x for k, x in c.items() if k.endswith(" Fouls Drawn") and k not in ("Double Fouls Drawn",))
+    return v
+
+
+def sq_add(v, own, team, opp):
+    """add shot quality counts to a vector from base(): own = this player's sq counts (or the team's, for a team
+    vector), team / opp = the whole lineup's and the opponents' sq counts in the same entry"""
+    for k in SQ_OWN: v[C["q_" + k]] += own.get(k, 0)
+    for k in SQ_SIDE: v[C["q_t" + k[1:]]] += team.get(k, 0); v[C["q_o" + k[1:]]] += opp.get(k, 0)
     return v

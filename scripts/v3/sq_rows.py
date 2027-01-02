@@ -8,8 +8,9 @@ Join key: (game, play-by-play actionNumber). pbpstats' live events keep actionNu
 ngssEventId is the same number (155 of 155 on Dec 31, 2026, plus 9 more games checked). A row counts only if the
 event is a field goal by the same shooter.
 
-Writes <out>/<gid>.json: {"e": [[period, team, lineup, pl, vs], ...], "n": [rows, joined]}, never rewritten once
-built. Same keys as the g/ files: lineup is sorted ids joined by "-".
+Writes <out>/<gid>.json: {"e": [[period, team, lineup, pl, vs], ...], "gt": [the same, garbage-time possessions only],
+"n": [rows, joined]}, never rewritten once built. Same keys and garbage-time rule as the g/ files (wowy_rows.py), so a
+page can subtract "gt" the same way. Lineup is sorted ids joined by "-".
   pl  {player id: counts} for the shooters on offense, and for the closest defender on defense (the d* keys)
   vs  the opponents' shooting counts while this lineup was on defense (the s* keys, summed)
 Counts (xeFG = xFG, times 1.5 on threes; contest distance is in inches in the report):
@@ -19,11 +20,11 @@ Counts (xeFG = xFG, times 1.5 on threes; contest distance is in inches in the re
   sT sO             tight (defender under 4 ft) and open (6 ft or more) attempts
   sH sE             hard (xeFG under 45%) and easy (65% or more) attempts; average = the rest
   dA dM dX dXe dP   shots the player was the closest defender on (attempts, makes, xFG, xeFG, points)
-Data: NBA.com (shot model) and pbpstats.com (lineups). (Jan 1, 2027: first version.)
+Data: NBA.com (shot model) and pbpstats.com (lineups). (Jan 1, 2027: first version; same day, garbage-time entries.)
 """
 import sys, os, json, argparse, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wowy_rows import _lu
+from wowy_rows import _lu, garbage_possessions
 
 TIGHT, OPEN, HARD, EASY = 48, 72, 0.45, 0.65
 
@@ -42,8 +43,9 @@ def shot_counts(r):
     return c
 
 
-def game_sq(game, shots):
-    """entries for one parsed pbpstats game, given its report rows as dicts; returns (entries, rows joined)"""
+def game_sq(game, shots, only=None):
+    """entries for one parsed pbpstats game (or for the possessions whose id() is in only), given its report rows as
+    dicts; returns (entries, rows joined)"""
     from pbpstats.resources.enhanced_pbp import FieldGoal
     by_ev = {r["ev"]: r for r in shots if r["xfg"] is not None}
     E = {}; joined = 0
@@ -52,6 +54,7 @@ def game_sq(game, shots):
         if k not in E: E[k] = [collections.defaultdict(collections.Counter), collections.Counter()]
         return E[k]
     for p in game.possessions.items:
+        if only is not None and id(p) not in only: continue
         for e in p.events:
             if not isinstance(e, FieldGoal): continue
             r = by_ev.get(e.event_num)
@@ -85,8 +88,13 @@ if __name__ == "__main__":
         for gid in todo:
             S = json.load(open(f"{a.sq}/{gid}.json")); shots = [dict(zip(S["cols"], r)) for r in S["shots"]]
             try:
-                (E, j), _ = u.build_game(gid, a.pbp, web=True, fn=lambda client, g: game_sq(client.Game(g), shots))
-                json.dump({"e": E, "n": [len(shots), j]}, open(f"{a.out}/{gid}.json", "w"), separators=(",", ":"))
+                def both(client, g):
+                    game = client.Game(g); E, j = game_sq(game, shots); gp = garbage_possessions(game)
+                    return E, j, (game_sq(game, shots, gp)[0] if gp else [])
+                (E, j, GT), _ = u.build_game(gid, a.pbp, web=True, fn=both)
+                d = {"e": E, "n": [len(shots), j]}
+                if GT: d["gt"] = GT
+                json.dump(d, open(f"{a.out}/{gid}.json", "w"), separators=(",", ":"))
                 tot[0] += len(shots); tot[1] += j
             except Exception as ex: fails[gid] = repr(ex)[:200]
         print("joined", tot[1], "of", tot[0], "report rows", f"({tot[1] / max(1, tot[0]):.1%})", "| failed games", len(fails), flush=True)
